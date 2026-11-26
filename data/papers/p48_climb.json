@@ -1,0 +1,1543 @@
+{
+  "paper_id": "p48_climb",
+  "title": "CLIMB: Class-imbalanced Learning Benchmark on Tabular Data",
+  "blocks": [
+    {
+      "bid": "b0001",
+      "kind": "text",
+      "text": "CLIMB: Class-imbalanced Learning Benchmark on Tabular Data",
+      "section": "Front matter",
+      "page": 1
+    },
+    {
+      "bid": "b0002",
+      "kind": "text",
+      "text": "Zhining Liu1, Zihao Li1, Ze Yang1, Tianxin Wei1, Jian Kang2,3, Yada Zhu4, Hendrik Hamann4,5,6, Jingrui He1, Hanghang Tong1 1University of Illinois Urbana-Champaign 2 MBZUAI 3 University of Rochester 4 MIT-IBM Watson AI Lab, IBM Research 5 Stony Brook University 6 Brookhaven National Laboratory liu326@illinois.edu",
+      "section": "Front matter",
+      "page": 1
+    },
+    {
+      "bid": "b0003",
+      "kind": "heading",
+      "text": "Abstract",
+      "section": "Abstract",
+      "page": 1
+    },
+    {
+      "bid": "b0004",
+      "kind": "text",
+      "text": "Class-imbalanced learning (CIL) on tabular data is important in many realworld applications where the minority class holds the critical but rare outcomes. In this paper, we present CLIMB, a comprehensive benchmark for classimbalanced learning on tabular data. CLIMB includes 73 real-world datasets across diverse domains and imbalance levels, along with unified implementations of 29 representative CIL algorithms. Built on a high-quality open-source Python package with unified API designs, detailed documentation, and rigorous code quality controls, CLIMB supports easy implementation and comparison between different CIL algorithms. Through extensive experiments, we provide practical insights on method accuracy and efficiency, highlighting the limitations of naive rebalancing, the effectiveness of ensembles, and the importance of data quality. Our code, documentation, and examples are available at https://github.com/ZhiningLiu1998/imbalanced-ensemble.",
+      "section": "Abstract",
+      "page": 1
+    },
+    {
+      "bid": "b0005",
+      "kind": "heading",
+      "text": "1 Introduction",
+      "section": "1 Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0006",
+      "kind": "text",
+      "text": "Class imbalance is a pervasive challenge in many real-world classification tasks, where the minority class often represents critical yet under-represented outcomes (He and Garcia, 2009; Johnson and Khoshgoftaar, 2019). Such challenges frequently arise in tabular data, which underpins many critical applications across industrial and scientific domains (Shwartz-Ziv and Armon, 2022), such as detecting fraud in financial transactions (Xiao et al., 2021), identifying malicious connections in network logs (Cieslak et al., 2006), and predicting positive diagnoses from medical records (Rahman and Davis, 2013). Given its significance in real-world decision-making, class-imbalanced learning (CIL) on tabular data has long been a key research focus in machine learning, AI and data mining. However, the current landscape of benchmark resources for CIL on tabular data remains fragmented, with limited coverage across different algorithmic paradigms, datasets, and application domains. Most existing tabular benchmarks focus on orthogonal challenges such as distribution shift (Gardner et al., 2024), data augmentation (Machado et al., 2022), and adversarial robustness (Simonetto et al., 2024). Among the few benchmarks or empirical studies that address class-imbalanced tabular data, most focus narrowly on specific domains such as business (Zhu et al., 2018), finance (Xiao et al., 2021), healthcare (Khushi et al., 2021), or education (Wongvorachan et al., 2023), and the degree of imbalance tends to be similar. Moreover, these studies typically evaluate only a few methods within a single learning paradigm, lacking comprehensive comparisons across different types of CIL approaches (e.g., under/over-sampling, data cleaning, cost-sensitive, and their ensemble variants) in terms of both accuracy and efficiency. These limitations hinder a deeper understanding of how existing CIL methods perform on complex real-world tabular datasets with varying imbalance levels.",
+      "section": "1 Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0007",
+      "kind": "caption",
+      "text": "Figure 1: Overview of the proposed CLIMB benchmark. Best viewed in color.",
+      "section": "1 Introduction",
+      "page": 2,
+      "label": "Figure 1"
+    },
+    {
+      "bid": "b0008",
+      "kind": "text",
+      "text": "To bridge this gap, we introduce CLIMB, a comprehensive benchmark for class-imbalanced learning on tabular data. CLIMB is based on our well-documented open-source Python package, which provides easy access to: (1) a curated collection of 73 real-world tabular datasets across diverse domains and imbalance levels, selected under rigorous criteria for non-triviality and realism, (2) unified implementation of 29 representative CIL algorithms covering resampling, cost-sensitive learning, and ensemble-based methods, (3) principled benchmarking protocol with comprehensive multi-fold data splits and hyperparameter searching to ensure fair comparisons. In addition, our library features: (1) Unified API design: we share and extend the unified API design of scikit-learn (Pedregosa et al., 2011) for ease-of-use and compatibility. (2) Documentation and examples: detailed API references, tutorials, and examples are provided; (3) Quality assurance: a suite of unit tests with 95% coverage is maintained and automatically executed through continuous integration; (4) Easy extensibility: algorithms are built with hierarchical and modularized abstractions, making it easy to incorporate new methods via inheritance and polymorphism. These components collectively establish CLIMB as a robust and user-friendly benchmark for class-imbalanced learning on tabular data. An overview of our CLIMB framework is provided in Figure 1. Based on our benchmark, we have conducted extensive empirical experiments and analyses to assess the strengths and weaknesses of various CIL methods in terms of effectiveness, efficiency, and robustness. Our key takeaways are summarized as follows: • Class rebalancing is not always helpful. In many cases, simple rebalancing techniques (including under-/over-sampling or cost-sensitive reweighting) tend to hurt rather than help classification performance, particularly under extreme imbalance scenarios. • Ensemble is critical for effective and robust CIL. While rebalancing alone may be insufficient, combining it with ensemble strategies consistently leads to more accurate predictions and stable performance gain across different imbalance regimes. • Choose evaluation metrics wisely. Different metrics emphasize different aspects of performance (e.g., AUPRC prioritizes minority class identification precision, while BAC is more sensitive to minority recall.) and may lead to different conclusions about model effectiveness. • Undersample ensembles strike a good performance-efficiency balance. This paradigm is efficient due to (greatly) reduced training data and effective by combining diverse models trained on different subsets. This line of algorithms often matches or outperforms more costly competitors, thus a promising choice for large-scale or highly imbalanced scenarios. • Data quality matters, maybe more than class imbalance itself. We find that adding 10% label noise or 30% missing features leads to a performance drop comparable to increasing the imbalance ratio by 500%. We believe this suggests that improving data quality may be as critical as, if not more than, solely addressing class imbalance in practice. To summarize, our contributions in this work are three-fold: (1) Comprehensive benchmark: We introduce CLIMB, a general-purpose benchmark for class-imbalanced learning on tabular data. It includes a curated collection of 73 real-world datasets spanning diverse domains and imbalance levels, along with 29 representative CIL algorithms covering resampling, cost-sensitive learning, and ensemble-based approaches. (2) High-quality open-source library: We release a well-documented Python package that implements all benchmarked algorithms under a unified, extensible API. The library emphasizes usability, reliability, and extensibility, supported by our detailed documentation, rigorous code quality controls, and clean abstractions. (3) Insights from extensive empirical analysis: We perform large-scale experiments to evaluate the effectiveness, efficiency, and robustness",
+      "section": "1 Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0009",
+      "kind": "text",
+      "text": "of existing CIL methods under class imbalance and noise. Our study reveals practical insights and failure modes, which we hope can guide future algorithm development and real-world deployment.",
+      "section": "1 Introduction",
+      "page": 3
+    },
+    {
+      "bid": "b0010",
+      "kind": "heading",
+      "text": "2 Related Works",
+      "section": "2 Related Works",
+      "page": 3
+    },
+    {
+      "bid": "b0011",
+      "kind": "table",
+      "text": "   Table       1:   Comparison               between          this    work      and      representative             recent       benchmark/empirical                      studies.\n                                                           Algorithm       Coverage                                       Dataset     Coverage\n            Reference                                                                                                                                              Software     Package\n                                        Number       Resampling         Cost-sensitive       Ensemble        Number       Imbalance       Ratio     Domain\n       (Zhu    et al., 2018)                 9               ✓                   ✗                 ✗             11             5.9  - 54.6         Business                   ✗\n       (Xiao   et  al., 2021)                9               ✓                   ✗                 ✗              6             1.3  - 28.1          Finance                   ✗\n     (Khushi     et al., 2021)              21               ✓                   ✗                 ✓              2            24.7  - 25.0          Medical                   ✗\n   (Kim    and  Hwang,      2022)            7               ✓                   ✗                 ✗             31            1.1  - 577.9         Multiple                   ✗\n(Wongvorachan         et al., 2023)          4               ✓                   ✗                 ✗              2             3.0  - 7.1         Education                   ✗\n               Ours                         29               ✓                  ✓                  ✓             73            2.1  - 577.9         Multiple                  ✓",
+      "section": "2 Related Works",
+      "page": 3,
+      "label": "Table 1"
+    },
+    {
+      "bid": "b0012",
+      "kind": "text",
+      "text": "Class imbalance learning in different data modalities. Class imbalance is prevalent in many real-world tasks where the class of interest contains rare but critical outcomes, such as financial fraud, network intrusions, or medical diagnoses (He and Garcia, 2009). These tasks frequently involve tabular data, a core modality in practical applications (Grinsztajn et al., 2022), and have been extensively studied over the past decades. This work focuses on the most popular data-level and algorithm-level CIL branches widely adopted in practice (Haixiang et al., 2017; Rezvani and Wang, 2023). We note that class imbalance is also a central concern in deep learning, efforts in that domain typically target structured data (e.g., images, text) through customized loss functions (Lin et al., 2017a) or architectural designs (Zhou et al., 2020). Since this line of work addresses an orthogonal set of challenges, we consider it outside the scope of this paper and refer interested readers to Johnson and Khoshgoftaar (2019); Ghosh et al. (2024) for comprehensive overviews of CIL in deep learning. Challenges of learning on imbalanced tabular data. Unlike image and language data with natural structural priors, tabular data poses unique challenges such as heterogeneous feature types, small sample sizes, and the lack of meaningful local correlations (Grinsztajn et al., 2022). As a result, treebased models remain the de facto choice for tabular tasks due to their robustness and inductive bias (Shwartz-Ziv and Armon, 2022), often outperforming deep learning methods. These challenges are further amplified under class imbalance, where limited samples in the minority class severely affect model generalization (Ghosh et al., 2024; Rezvani and Wang, 2023). Real-world tabular data also vary widely in scale and domain-specific patterns, complicating the search for universally effective CIL strategies. Our benchmark captures these factors by including datasets with diverse sizes, imbalance ratios, and domain complexities, and further introducing controllable noise and imbalance, enabling a comprehensive evaluation of how different CIL methods handle these challenges. Related benchmarks and empirical studies. Most prior benchmarks on tabular data have centered on challenges that are largely independent of class imbalance, such as distribution shift (Gardner et al., 2024), data augmentation (Machado et al., 2022), and adversarial robustness (Simonetto et al., 2024). Only a handful of recent benchmarks or empirical investigations explicitly focused on class-imbalanced tabular learning, but they are typically restricted to specific application domains like business (Zhu et al., 2018), finance (Xiao et al., 2021), healthcare (Khushi et al., 2021), or education (Wongvorachan et al., 2023), often featuring datasets with comparable imbalance ratios. Additionally, these studies tend to explore a limited selection of algorithms confined to a single learning paradigm, which constrains their capacity to reveal comparative insights across diverse CIL techniques. In contrast, our work introduces a comprehensive benchmark that spans a broad spectrum of real-world tasks, varying imbalance levels, and algorithmic approaches. We highlight the differences between this work and representative related works in Table 1.",
+      "section": "2 Related Works",
+      "page": 3
+    },
+    {
+      "bid": "b0013",
+      "kind": "heading",
+      "text": "3 The CLIMB Benchmark",
+      "section": "3 The CLIMB Benchmark",
+      "page": 3
+    },
+    {
+      "bid": "b0014",
+      "kind": "text",
+      "text": "3.1 73 Reference Imbalanced Tabular Datasets We compiled 73 naturally class-imbalanced tabular datasets provided by OpenML (Vanschoren et al., 2014) that span a wide real-world application domains with varying sizes and imbalance levels1. A statistical summary is provided in Figure 2. More detailed descriptions of each dataset can be found in Appendix A. They are selected using the following criteria: 1Access via: https://imbalanced-ensemble.readthedocs.io/en/latest/api/datasets",
+      "section": "3 The CLIMB Benchmark",
+      "page": 3
+    },
+    {
+      "bid": "b0015",
+      "kind": "text",
+      "text": "10",
+      "section": "3 The CLIMB Benchmark",
+      "page": 4
+    },
+    {
+      "bid": "b0016",
+      "kind": "text",
+      "text": "5",
+      "section": "3 The CLIMB Benchmark",
+      "page": 4
+    },
+    {
+      "bid": "b0017",
+      "kind": "text",
+      "text": "0 103 104 105 #Samples (Avg. 24,375) stesataD# 15 60",
+      "section": "3 The CLIMB Benchmark",
+      "page": 4
+    },
+    {
+      "bid": "b0018",
+      "kind": "text",
+      "text": "10 20 40",
+      "section": "3 The CLIMB Benchmark",
+      "page": 4
+    },
+    {
+      "bid": "b0019",
+      "kind": "text",
+      "text": "5 10 20",
+      "section": "3 The CLIMB Benchmark",
+      "page": 4
+    },
+    {
+      "bid": "b0020",
+      "kind": "text",
+      "text": "0 0 0 101 102 Low Mid High Extreme Binary Multiclass [0,5) [5,10) [10,50)[50, inf) #Features Target Type Imbalance Ratio (Avg. 29.45) (Avg. 24.1)",
+      "section": "3 The CLIMB Benchmark",
+      "page": 4
+    },
+    {
+      "bid": "b0021",
+      "kind": "caption",
+      "text": "Figure 2: Statistics summary of the imbalanced tabular datasets included in CLIMB.",
+      "section": "3 The CLIMB Benchmark",
+      "page": 4,
+      "label": "Figure 2"
+    },
+    {
+      "bid": "b0022",
+      "kind": "text",
+      "text": "• Real-world data & natural imbalance: We select datasets collected from real-world scenarios, where the class distribution is naturally imbalanced. Artificially generated or manually imbalanced datasets are excluded to ensure that the evaluated tasks closely reflect practical applications. • Learning difficulty: We discard datasets that are too easy to classify, i.e., we exclude those that can be nearly perfectly classified by a scikit-learn decision tree classifier, achieving an AUC-PR (a robust and informative metric for imbalanced classification) greater than 0.95. • Imbalance ratio: Only datasets with an imbalance ratio (IR := #Majority Class) greater than 2 are #Minority Class retained. For multi-class datasets, we compute IR with the largest and smallest classes. We consider that datasets with even lower IR do not pose meaningful imbalance challenges for CIL and can typically be addressed by standard machine learning methods. • Data completeness: We exclude datasets with missing values. This allows us to focus on the impact of class imbalance without introducing confounding factors related to missing data handling. • I.I.D. datasets: We restrict our benchmark to datasets that follow the common i.i.d. assumption, thus excluding sequential or stream-based data such as time series. • Not Deterministic: We remove datasets where the target is a deterministic function of the features, e.g., datasets on games like poker and chess. We believe that these datasets differ fundamentally from most real-world tabular problems and are better examined in separate benchmarks. • Undocumented datasets: To ensure datasets are suitable for in-depth individual analysis, we exclude those lacking sufficient documentation. All selected datasets have reasonably detailed descriptions, either directly on OpenML or through referenced external sources.",
+      "section": "3 The CLIMB Benchmark",
+      "page": 4
+    },
+    {
+      "bid": "b0023",
+      "kind": "text",
+      "text": "3.2 29 Class-imbalanced Learning Algorithms We implemented and evaluated 29 widely-used and highly-cited representative CIL algorithms. Each algorithm follows a standardized scikit-learn-style interface, accompanied by comprehensive documentation and usage examples. Based on their underlying mechanisms, these algorithms can be broadly categorized into the following groups: • Undersampling: These methods balance classes by selecting a reduced set of majority samples, typically matching the minority class size. Techniques include Random Undersampling, Cluster Centroids (Lin et al., 2017b), Instance Hardness Threshold (Smith et al., 2014), and NearMiss (Mani and Zhang, 2003). While undersampling improves computational efficiency, it often comes at the cost of information loss due to the removal of many majority-class samples. • Cleaning: Cleaning methods remove noisy or borderline majority samples to clarify decision boundaries for the minority class, typically using nearest-neighbor relationships. Examples include Tomek Links (Tomek, 1976b), Edited Nearest Neighbors (Wilson, 1972), Repeated ENN (Tomek, 1976a), AllKNN (Tomek, 1976a), One-Sided Selection (Kubat et al., 1997), and the Neighborhood Cleaning Rule (Laurikkala, 2001). • Oversampling: Oversampling synthesizes new minority-class instances to balance the dataset.",
+      "section": "3 The CLIMB Benchmark",
+      "page": 4
+    },
+    {
+      "bid": "b0024",
+      "kind": "text",
+      "text": "The most well-known method is SMOTE (Chawla et al., 2002), which creates synthetic samples via linear interpolation between a seed point and one of its nearest neighbors. Our benchmark includes its enhanced variants with targeted seed selection, such as Borderline-SMOTE (Han et al., 2005), SVM-SMOTE (Nguyen et al., 2011), ADASYN (He et al., 2008), and naive Random Oversampling. While preserving original data, oversampling may introduce unrealistic samples. They also significantly increase dataset size and leading to higher training cost. • Undersample Ensembles: These methods ensemble multiple models trained on diverse undersampled subsets, reducing information loss and improving robustness. Methods include Self-paced",
+      "section": "3 The CLIMB Benchmark",
+      "page": 4
+    },
+    {
+      "bid": "b0025",
+      "kind": "text",
+      "text": "Ensemble (Liu et al., 2020), Balance Cascade (Liu et al., 2008), Balanced Random Forest (Khoshgoftaar et al., 2007), EasyEnsemble (Liu et al., 2008), RUSBoost (Seiffert et al., 2009), and UnderBagging (Barandela et al., 2003). Beyond random undersampling, some methods leverage self-predictions to select informative subsets during training iteratively. • Oversample Ensembles: These approaches build ensembles from multiple oversampled training sets, enhancing diversity without discarding data. Examples include OverBoost, SMOTE-Boost (Chawla et al., 2003), OverBagging, and SMOTEBagging (Wang and Yao, 2009). However, they are computationally the most expensive due to enlarged datasets and repeated training. • Cost-sensitive (Ensemble): Cost-sensitive learning adjusts for imbalance by assigning higher misclassification costs to minority classes. We set costs inversely proportional to class frequencies. We also benchmark cost-sensitive ensemble variants including AdaCost (Fan et al., 1999), AdaUBoost (Karakoulas and Shawe-Taylor, 1998), and AsymBoost (Viola and Jones, 2001).",
+      "section": "3 The CLIMB Benchmark",
+      "page": 5
+    },
+    {
+      "bid": "b0026",
+      "kind": "heading",
+      "text": "3.3 Benchmarking Protocol",
+      "section": "3.3 Benchmarking Protocol",
+      "page": 5
+    },
+    {
+      "bid": "b0027",
+      "kind": "text",
+      "text": "Dataset preprocessing. We apply a unified preprocessing pipeline across all datasets to ensure consistent input formats and fair comparisons among algorithms. Specifically, all numerical features are standardized to have zero mean and unit variance. For categorical features, we adopt different encoding strategies based on their cardinality: binary categorical features (i.e., with only two unique values) are transformed using ordinal encoding into a single binary nominal feature, while those with more than two unique values are encoded using one-hot encoding. Data splitting. To mitigate the randomness introduced by a single random train-test split, we adopt a 5-fold stratified splitting strategy for all datasets and report average performance. Specifically, each dataset is partitioned into five folds with the same class distributions (i.e., preserving the original class imbalance ratio). Each fold is used once as the test set while the remaining four folds are used for training. The final performance is reported as the average score across all splits. Algorithm configuration. Given the strong performance and widespread use of tree-based models on tabular data and their close integration with certain CIL methods (e.g., Balanced Random Forest), we use decision trees as the base classifier to cooperate with all CIL algorithms. The ensemble size is set to 100 for all ensemble-based methods. To ensure fair and optimal evaluation, we perform hyperparameter tuning using Optuna (Akiba et al., 2019), with 100 optimization trials for each of the 23 CIL algorithms with tunable hyperparameters across all 73 datasets to determine the best-performing configurations. The search space and further details are provided in Appendix B. Evaluation metrics. Classification accuracy is known to be misleading under class imbalance, as it is often dominated by the majority class(es) (He and Garcia, 2009). To provide a fair and balanced evaluation of model performance across both majority and minority classes, we adopt three widely used metrics: Area Under the Precision-Recall Curve (AUPRC), macro-averaged F1-score, and balanced accuracy. Among these, AUPRC evaluates model performance across varying classification thresholds and thus offers a more comprehensive assessment (Saito and Rehmsmeier, 2015).",
+      "section": "3.3 Benchmarking Protocol",
+      "page": 5
+    },
+    {
+      "bid": "b0028",
+      "kind": "heading",
+      "text": "4 Benchmark Results and Analysis",
+      "section": "4 Benchmark Results and Analysis",
+      "page": 5
+    },
+    {
+      "bid": "b0029",
+      "kind": "text",
+      "text": "Following our rigorous benchmarking protocols, we conducted comprehensive experiments across all benchmark datasets to reveal insights into the classification performance, computational efficiency, and robustness of different CIL methods under varying levels of class imbalance. These experiments involved ∼0.8 million hyperparameter search trials, training of over 10 million base models, across 73 (datasets) × 30 (CIL methods) × 5 (splits) = 10,950 dataset-method-split pairs.",
+      "section": "4 Benchmark Results and Analysis",
+      "page": 5
+    },
+    {
+      "bid": "b0030",
+      "kind": "heading",
+      "text": "4.1 Main Benchmark Results",
+      "section": "4.1 Main Benchmark Results",
+      "page": 5
+    },
+    {
+      "bid": "b0031",
+      "kind": "text",
+      "text": "We report the main benchmark results in Table 2. To better present insights from the large volume of numerical results, we grouped the 73 datasets by imbalance ratio (IR) into four categories: low (IR< 5), medium (IR∈ [5, 10)), high (IR∈ [10, 50)), and extreme (IR> 50) imbalance. We report the performance and ranking of each CIL method averaged over each dataset within each group. RQ1: Balancing or Cleaning? Table 2 shows that rebalancing-based CIL methods (including undersampling, oversampling, and cost-sensitive approaches) often lead to performance degradation instead of gains compared to no balancing (highlighted by red cells). Undersampling causes notable drops in AUPRC and F1 even on low-imbalance datasets due to information loss. Oversampling and cost-sensitive show degradation on highly imbalanced datasets, suggesting that synthesizing minority",
+      "section": "4.1 Main Benchmark Results",
+      "page": 5
+    },
+    {
+      "bid": "b0032",
+      "kind": "table",
+      "text": "Dataset groups, top to bottom: IR ∈ [0, 5) (28 datasets), [5, 10) (24 datasets), [10, 50) (15 datasets), [50, 1000) (6 datasets).\nTable      2:     Main        benchmark             results.        Given        the    large     number          of    results,       we     group       the    73    datasets         by\nimbalance            level      into    4   categories           and     report       the    averaged           AUPRC            (AP),       macro        F1,     and     Balanced\nAccuracy           (BAC)         for   each      CIL      method         (in    ×10−2).          Detailed          results      for    each      dataset       can     be   found        in\nC.   For     a  comprehensive                 evaluation,           we     also     rank     all   methods          on    each      dataset       and      metric,       and     report\ntheir     average         ranks.       Color        coding         is   used      to    show       the     performance                 gains       (blue)       or    losses       (red)\nrelative        to   the     base      no-balancing               method,           with      deeper         colors       indicating            larger       differences.\nDataset    Avg.                  Undersample                  Cleaning                     Oversample              Undersample   Ensemble     Oversample  Ensemble        Cost-senstive\n                  Metric Base\n Group     Stat                RUS  CC  IHT  NM   TL  ENN   RENN  AKNN   OSS  NCR  ROS  SMT  BSMT   SSMT  ASYN   SPE  BC  BRF  EE   UBS UBA  OBS  SMBS   OBA  SMBA   CS  AdaC  AdaBS  AsyBS\n                    AP   51.0  49.4 48.0 45.8 45.5 51.5 53.6 53.4  52.9  51.7 53.7 51.1 51.6  51.8   52.1  51.6  59.3 57.8 57.7 59.0 58.6 59.0 52.9 53.7 58.4  58.9  51.2 52.5  52.4   52.5\n        Score (↑)   F1   72.0  70.4 67.1 66.0 65.5 72.8 73.9 73.3  73.0  73.0 74.2 72.4 72.9  72.9   73.2  72.8  77.9 76.8 76.7 78.0 77.5 78.0 73.7 74.3 76.5  77.4  72.3 73.2  73.2   73.2\n                   BAC   72.1  73.3 71.7 73.8 69.7 73.3 76.5 76.7  76.4  73.6 76.6 72.5 73.5  73.6   73.8  73.6  78.5 77.3 79.7 79.7 78.7 79.7 73.7 74.8 75.7  77.0  72.4 73.2  73.1   73.2\n                    AP   21.2  25.0 26.9 23.1 26.3 18.9 12.7 13.7  15.6  18.2 12.9 21.5 20.0  19.5   18.9  20.1  4.5  8.0  7.5 5.3  5.4  5.1  16.5 14.3  6.1   4.6   21.9 17.0  17.6   16.4\n        Rank  (↓)   F1   20.6  26.1 27.3 28.3 27.5 17.8 13.8 15.9  17.8  16.7 13.2 20.5 19.0  18.5   17.2  18.8  3.8  7.1  8.3 4.6  5.3  4.3  15.8 13.0  8.2   5.1   21.3 16.1  17.5   15.5\n                   BAC   24.3  20.3 23.9 19.3 25.4 19.2 11.2 10.8  12.1  17.9 10.8 23.6 20.0  19.1   17.5  18.9  6.3  8.7  3.5 3.5  5.8  3.4  19.7 14.3  11.9  8.8   24.8 19.6  21.3   19.2\n                    AP   50.9  43.2 35.3 40.0 32.1 51.0 52.5 52.6  52.5  50.8 52.5 51.1 51.7  51.4   51.9  50.7  64.6 62.7 60.5 62.4 63.8 62.4 54.8 54.1 61.2  62.8  51.4 54.1  54.4   54.1\n        Score (↑)   F1   74.7  68.4 56.7 64.2 57.4 74.6 75.1 75.0  75.0  74.5 75.2 74.4 75.1  75.0   75.3  74.6  79.7 78.7 76.7 78.7 79.3 78.7 75.6 75.8 77.0  78.5  74.5 75.4  75.4   75.4\n                   BAC   74.7  76.0 71.2 76.5 70.8 74.9 77.6 78.0  77.7  74.8 77.8 74.4 76.4  75.8   76.4  75.7  82.1 80.8 83.1 82.9 82.5 82.9 75.4 76.8 75.6  77.7  74.5 75.0  75.1   75.0\n                    AP   20.6  25.3 28.6 25.2 28.6 20.2 14.9 14.3  15.4  19.9 15.0 20.3 17.8  18.7   17.1  20.0  2.6  5.8  8.5 6.0  3.3  5.8  14.2 15.1  9.4   6.5   20.0 15.5  15.4   15.1\n        Rank  (↓)   F1   18.8  27.1 29.2 28.3 29.2 18.5 15.6 15.6  15.7  18.6 15.3 18.8 16.5  17.6   15.2  18.8  3.7  6.2 12.7 6.4  3.5  6.0  14.2 14.3  10.5  5.8   18.4 15.0  15.2   14.4\n                   BAC   22.4  18.2 25.2 17.3 25.5 21.7 14.1 12.9  13.8  20.8 13.7 22.4 14.7  18.2   14.5  18.5  5.3  6.8  2.9 3.6  3.6  3.1  18.8 14.2  17.1  11.8  22.2 20.6  20.5   20.5\n                    AP   34.9  23.6 17.4 27.1 14.5 35.1 36.2 36.2  35.9  35.5 36.3 34.1 34.3  35.8   35.0  34.1  47.1 41.4 38.4 41.9 44.9 41.9 36.7 36.6 45.0  46.0  34.1 36.4  36.7   36.4\n        Score (↑)   F1   61.6  51.2 35.8 52.9 35.6 61.6 62.3 61.9  61.5  61.9 62.4 61.0 61.0  62.1   61.7  61.0  65.5 62.1 59.7 62.9 64.0 62.9 61.6 61.7 64.0  65.8  61.0 61.5  61.6   61.5\n                   BAC   61.8  63.6 56.7 65.8 54.3 62.1 64.5 65.0  64.3  62.3 64.1 60.8 63.5  63.7   63.5  63.2  70.7 67.8 72.2 72.1 70.4 72.1 61.1 64.0 62.4  65.1  61.0 61.5  61.2   61.5\n                    AP   18.4  25.5 29.4 21.5 29.4 17.9 13.3 13.7  14.5  16.3 12.7 20.9 19.8  15.3   17.4  19.7  3.9  8.9 13.3 9.4  5.4  9.2  14.0 14.6  7.4   5.5   20.6 16.7  14.5   16.2\n        Rank  (↓)   F1   14.2  27.9 29.5 26.9 29.4 15.2 10.6 12.0  14.3  13.0 11.5 18.7 18.4  12.3   15.1  18.4  4.8 14.3 18.9 11.5 7.5 11.3  14.5 15.5  10.0  5.7   18.0 15.7  14.9   15.1\n                   BAC   20.2  16.8 27.2 11.9 28.0 19.9 14.7 13.0  15.4  18.6 14.2 24.1 14.7  13.1   14.7  16.7  5.3  6.9  2.9 2.9  5.5  2.1  22.7 14.0  17.9  13.8  23.0 21.1  22.6   21.0\n                    AP   42.6  18.9 15.9 33.0 13.5 44.2 45.0 44.1  44.9  44.3 44.6 41.7 37.1  42.2   41.9  34.3  57.5 50.1 32.9 35.5 43.3 35.5 45.0 40.5 56.4  56.0  41.7 48.1  46.6   48.1\n        Score (↑)   F1   74.0  50.6 35.2 68.0 32.9 75.0 75.1 74.7  74.8  75.1 75.0 73.6 71.9  74.4   73.7  70.3  74.7 68.6 56.3 59.8 68.5 59.8 74.3 71.9 75.8  76.6  73.9 74.9  74.9   74.9\n                   BAC   74.6  81.8 70.5 79.9 66.2 75.1 75.8 76.1  75.6  75.2 75.6 73.1 77.2  76.1   76.0  76.3  85.9 83.0 88.0 87.3 85.7 87.3 73.5 77.6 72.4  74.4  73.1 74.8  73.2   74.8\n                    AP   16.7  27.7 29.2 20.5 29.8 15.8 12.3 13.3  13.2  14.3 15.0 18.5 18.3  15.3   16.8  21.7  2.7  8.5 17.5 15.3 9.7 15.0  14.2 16.7  7.3   6.3   18.5 11.0  13.5   10.3\n        Rank  (↓)   F1   13.2  27.8 29.5 18.8 29.5 11.0 9.0 11.5   11.0   9.8 11.2 15.3 14.7  11.8   13.8  18.5  10.8 15.8 26.8 24.7 18.3 25.7 12.5 13.8 9.5   7.8   13.3 9.5   11.3    8.5\n                   BAC   20.8  7.3 21.8 10.3 23.2 20.3 13.7 14.5   14.7  19.3 15.7 25.2 13.7  16.2   16.0  17.3  4.7  5.3  2.2 3.0  4.3  2.7  23.5 12.5  26.0  21.5  24.3 20.5  24.7   19.8\n*Abbreviations:  Random   Undersampling  (RUS),  Cluster Centroids (CC), Instance Hardness Threshold  (IHT), NearMiss  (NM),  Tomek  Links  (TL), Edited Nearest Neighbors (ENN),  Repeated",
+      "section": "4.1 Main Benchmark Results",
+      "page": 6,
+      "label": "Table 2"
+    },
+    {
+      "bid": "b0033",
+      "kind": "text",
+      "text": "*Abbreviations: RandomUndersampling(RUS),ClusterCentroids(CC),InstanceHardnessThreshold(IHT),NearMiss(NM),TomekLinks(TL),EditedNearestNeighbors(ENN),Repeated ENN(RENN),AllKNN(AKNN),One-SidedSelection(OSS),NeighborhoodCleaningRule(NCR),RandomOversampling(ROS),SMOTE(SMT),BorderlineSMOTE(BSMT),SVMSMOTE (SSMT),ADASYN(ASYN),Self-pacedEnsemble(SPE),BalanceCascade(BC),BalancedRandomForest(BRF),EasyEnsemble(EE),RUSBoost(UBS),UnderBagging(UBA),OverBoost(OBS), SMOTEBoost(SMBS),OverBagging(OBA),SMOTEBagging(SMBA),Cost-sensitive(CS),AdaCost(AdaC),AdaUBoost(AdaBS),AsymBoost(AsyBS).",
+      "section": "4.1 Main Benchmark Results",
+      "page": 6
+    },
+    {
+      "bid": "b0034",
+      "kind": "text",
+      "text": "samples and reweighting are not robust when the minority class is poorly represented. In contrast, cleaning methods with less aggressive data modifications demonstrate more stable performance.",
+      "section": "4.1 Main Benchmark Results",
+      "page": 6
+    },
+    {
+      "bid": "b0035",
+      "kind": "text",
+      "text": "Takeaway #1: Class rebalancing is not always helpful, while cleaning can be a safer choice.",
+      "section": "4.1 Main Benchmark Results",
+      "page": 6
+    },
+    {
+      "bid": "b0036",
+      "kind": "text",
+      "text": "When used alone, focusing on preserving or improving representation quality through cleaning seems to be a safer and more robust strategy than balanced resampling or reweighting.",
+      "section": "4.1 Main Benchmark Results",
+      "page": 6
+    },
+    {
+      "bid": "b0037",
+      "kind": "text",
+      "text": "RQ2: Does ensemble help? The top-performing methods (highlighted by blue cells) across different imbalance levels and metrics are predominantly ensemble-based. Interestingly, while standalone undersampling methods perform poorly, undersample ensembles effectively mitigate information loss by combining multiple views and lead to strong results. Even simple approaches based on random undersampling (e.g., BRF, UBS, UBA) perform well under low to medium imbalance. For highly imbalanced cases, methods like SPE and BC further improve by leveraging self-predictions to iteratively select informative subsets, achieving performance comparable to more expensive oversample ensembles. Among the oversample ensembles, Bagging-based methods (OBA, SMBA) perform better than Boosting-based ones (OBS, SMBS), especially in highly-imbalanced cases. We attribute this to the introduction of low-quality and hard-to-classify synthetic samples by oversampling strategies like SMOTE: boosting-based methods may overemphasize these low-quality synthetic samples, while bagging is generally more robust to noise within the dataset.",
+      "section": "4.1 Main Benchmark Results",
+      "page": 6
+    },
+    {
+      "bid": "b0038",
+      "kind": "text",
+      "text": "Takeaway #2: Ensemble is a critical technique for effective and robust CIL.",
+      "section": "4.1 Main Benchmark Results",
+      "page": 6
+    },
+    {
+      "bid": "b0039",
+      "kind": "text",
+      "text": "Ensembles achieve balanced and robust learning by aggregating multiple rebalanced views. They mitigate information loss from undersampling, enhance diversity from oversampling, and consistently outperform single models across all imbalance levels.",
+      "section": "4.1 Main Benchmark Results",
+      "page": 6
+    },
+    {
+      "bid": "b0040",
+      "kind": "text",
+      "text": "RQ3: How to select evaluation metric(s)? We also note that different metrics may lead to different conclusions. For instance, in the extreme imbalance (IR>50) group, RUS and its ensembles (e.g., BRF, UBA) typically improve BAC but degrade AUPRC and F1, whereas oversampling and cost-sensitive ensembles (e.g., OBA, AdaBS) show the opposite trend. This reflects the different focus of each metric (Jeni et al., 2013; Japkowicz, 2013): AUPRC and F1 prioritize precision and accurate minority class identification, making them sensitive to false positives, while BAC emphasizes balanced recall across classes. Undersampling improves minority recall by discarding most majority samples but at the cost of precision (misclassifying many majority instances), whereas oversampling and costsensitive methods better preserve precision, sometimes sacrificing the recall of minority samples. In practice, metric choice should be informed by domain knowledge, e.g., precision is critical in spam detection to avoid misclassifying legitimate emails and disrupting user communication, while recall is paramount in cancer screening to prevent missing true cases (Haixiang et al., 2017).",
+      "section": "4.1 Main Benchmark Results",
+      "page": 7
+    },
+    {
+      "bid": "b0041",
+      "kind": "text",
+      "text": "Takeaway #3: Different metrics may lead to different conclusions for certain methods.",
+      "section": "4.1 Main Benchmark Results",
+      "page": 7
+    },
+    {
+      "bid": "b0042",
+      "kind": "text",
+      "text": "Different metrics emphasize different aspects of performance evaluation and sometimes lead to different conclusions. In practice, one should choose appropriate metrics based on domain needs for a more accurate interpretation of model effectiveness.",
+      "section": "4.1 Main Benchmark Results",
+      "page": 7
+    },
+    {
+      "bid": "b0043",
+      "kind": "heading",
+      "text": "4.2 Performance versus Runtime Analysis",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0044",
+      "kind": "text",
+      "text": "Setup. Beyond classification performance, the runtime efficiency of CIL algorithms is also crucial for practical applications. Figure 3 presents a performance versus runtime analysis to illustrate the utility-efficiency trade-off of different models across dataset groups with different imbalance levels. Runtimes were measured on a workstation with an Intel Core i9 12900 CPU.",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0045",
+      "kind": "text",
+      "text": "0.60",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0046",
+      "kind": "text",
+      "text": "0.55",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0047",
+      "kind": "text",
+      "text": "0.50",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0048",
+      "kind": "text",
+      "text": "0.45",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0049",
+      "kind": "text",
+      "text": "0 20 40 60 80 100 120 CRPUA .gvA SPE 0.65 SP U E BS UBA BRF B E C E UBA UBS OBA SMBA B E C E OBA SMBA ENN NCR 0.60 BRF B S S M M T T A A S K Y N N N OSS RENN AsyBS Ad A a d U a B C S OBS SMBS 0.55 NCR Ad A a d U a B C S O A B s S yBS SMBS Base R C O S S TL SSMT EN A N KNNR C E S NN BS S M M T T SSMT RUS CC 0.50 Base OSS TL NM IHT ROS ASYN Low Imbalance 0.45 Medium Imbalance IR<5 (29 datasets) RUS 5 IR<10 (24 datasets) IHT CC NM 0 50 100 150 200 0.50",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0050",
+      "kind": "text",
+      "text": "0.45",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0051",
+      "kind": "text",
+      "text": "0.40 0.35",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0052",
+      "kind": "text",
+      "text": "0.30",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0053",
+      "kind": "text",
+      "text": "0.25 0 100 200 300 400 500 600 700 800 Avg. Training Time (s) CRPUA .gvA Undersample Cleaning Oversample Undersample Ensemble Oversample Ensemble Cost-Sensitive",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0054",
+      "kind": "text",
+      "text": "0.60 SPE SPE UBS SMBA OBA SMBA EE OBA 0.55 UBA BC BC BRF ENN 0.50 N B O C S R S M S T A A R d d E a a N C U N BSA O s A B y K S B N S N SMBS SSMT 0.45 UBS E N N C N T R L A O K S N S N R A E O d N B a N S UBS AAsdyaBCS CS SMT Base TL Base BSMT ROS ASYN 0.40 CS ROS SSMT SMBS SMT EE IHT 10 I H R ig < h 5 I 0 m ( b 1 a 5 l a d n a c t e asets) 0.35 A U S B Y A N B CC RF I E R xtre 5 m 0 e (6 I m da b t a a l s a e n t c s e ) RNCUMCS RUS NM IHT 0 100 200 300 400 500 600 Avg. Training Time (s)",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0055",
+      "kind": "caption",
+      "text": "Figure 3: Performance versus runtime analysis, following the dataset grouping in Table 2. The x-axis shows the average runtime of each CIL algorithm, and the y-axis shows the average AUPRC. Desired methods are closer to the upper-left corner with high accuracy and low computational cost. Different markers indicate different CIL method categories, the dashed line denotes the base model (no balancing) performance and runtime. More results with other metrics are in Appendix C.",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 7,
+      "label": "Figure 3"
+    },
+    {
+      "bid": "b0056",
+      "kind": "text",
+      "text": "RQ4: Which (types of) methods are costly and why? (i) For non-ensemble methods, cost differences mainly arise from the overhead of the resampling operation itself, while the impact of training sample size is relatively minor. For example, complex undersampling methods (e.g., clustering-based CC and probability-based IHT) tend to be more time-consuming than simpler oversampling approaches. (ii) For ensemble methods, cost differences are primarily driven by the",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0057",
+      "kind": "text",
+      "text": "size of the training data and the ensemble training paradigm. Runtime cost generally follows the order: undersampling < cost-sensitive < oversampling, and bagging-based < boosting-based. The reason behind is that ensemble methods typically do not rely on overly complex balancing operations, but training multiple base models significantly amplifies the impact of training set size and ensemble strategy on the overall runtime. (iii) Other remarks: We note that the runtime observations are not comparable between different dataset groups as their datasets vary in size and dimensions. Also, the importance of training set size in runtime may change if we use base models that are more/less sensitive to dataset scale. RQ5: Are ensemble methods always more expensive to train? Not necessarily. For instance, complex undersampling methods like IHT and CC are often slower than many undersample ensembles, even though the latter needs to train 100 base models. Similarly, SVM-SMOTE (SSMT), which requires training an auxiliary SVM model for oversampling, can in some cases be more time-consuming than all tested tree-based ensembles. Notably, we observe that undersample ensembles often achieve strong predictive performance with relatively low computational cost. Even under extreme imbalance, iterative informed undersampling variants such as SPE and BC continue to perform robustly.",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 8
+    },
+    {
+      "bid": "b0058",
+      "kind": "text",
+      "text": "Takeaway #4: Undersample ensembles strike a good accuracy-efficiency balance.",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 8
+    },
+    {
+      "bid": "b0059",
+      "kind": "text",
+      "text": "Undersample ensembles deliver strong results at low cost by reducing training data and aggregating diverse views. The best variants often rival or outperform more expensive counterparts.",
+      "section": "4.2 Performance versus Runtime Analysis",
+      "page": 8
+    },
+    {
+      "bid": "b0060",
+      "kind": "heading",
+      "text": "4.3 Robustness Analysis",
+      "section": "4.3 Robustness Analysis",
+      "page": 8
+    },
+    {
+      "bid": "b0061",
+      "kind": "text",
+      "text": "0.50 0.45 0.40 0.35 0.30 0.25 0.20 0% 10% 20% 30% 40% 50% Noise Ratio (%) RP CUA Base IHT Base RENN Base BSMT Base BRF Base OBA Base AdaBS RUS NM TL AKNN ROS SSMT SPE EE OBS SMBA CS AsyBS CC ENN OSS SMT ASYN BC UBS SMBS AdaC",
+      "section": "4.3 Robustness Analysis",
+      "page": 8
+    },
+    {
+      "bid": "b0062",
+      "kind": "text",
+      "text": "Undersample Oversample Undersample Cleaning Oversampling Ensemble Ensemble CostSensitive 0.50 0.50 0.55 0.50 0.45 0.45 0.5 0.50 0.45 0.40 0.40 0.45 0.40 0.35 0.35 0.4 0.40 0.35 0.35 0.30 0.30 0.3 0.30 0.30 0.25 0.25 0.25 0.25 0% 10% 20% 30% 40% 50% 0% 10% 20% 30% 40% 50% 0% 10% 20% 30% 40% 50% 0% 10% 20% 30% 40% 50% 0% 10% 20% 30% 40% 50% Noise Ratio (%) Noise Ratio (%) Noise Ratio (%) Noise Ratio (%) Noise Ratio (%)",
+      "section": "4.3 Robustness Analysis",
+      "page": 8
+    },
+    {
+      "bid": "b0063",
+      "kind": "text",
+      "text": "0.50 0.45 0.40 0.35 0.30 0.25 0% 10% 20% 30% 40% 50% Missing Ratio (%) RP CUA 0.500 0.500 0.55 0.500 0.475 0.475 0.55 0.475 0.450 0 0 . . 4 4 2 5 5 0 0.50 0.50 0.450 0.425 0.400 0.45 0.45 0.425 0.400 0.375 0 0 . . 3 3 5 7 0 5 0.40 0.40 0 0 . . 3 4 7 0 5 0 0% 10% 20% 30% 40% 50% 0% 10% 20% 30% 40% 50% 0% 10% 20% 30% 40% 50% 0% 10% 20% 30% 40% 50% 0% 10% 20% 30% 40% 50% Missing Ratio (%) Missing Ratio (%) Missing Ratio (%) Missing Ratio (%) Missing Ratio (%)",
+      "section": "4.3 Robustness Analysis",
+      "page": 8
+    },
+    {
+      "bid": "b0064",
+      "kind": "text",
+      "text": "0.50 0.45 0.40 0.35 0.30 0.25 100% 200% 300% 400% 500% Imbalance Level (%) RP CUA 0.50 0.575 0.550 0.50 0.48 0.550 0.525 0.48 0.48 0.525 0.500 0.46 0.46 0.500 0.475 0.46 0.44 0.475 0.450 0.44 0.44 0.42 0.450 0.425 0.42 100% 200% 300% 400% 500% 100% 200% 300% 400% 500% 100% 200% 300% 400% 500% 100% 200% 300% 400% 500% 100% 200% 300% 400% 500% Imbalance Level (%) Imbalance Level (%) Imbalance Level (%) Imbalance Level (%) Imbalance Level (%)",
+      "section": "4.3 Robustness Analysis",
+      "page": 8
+    },
+    {
+      "bid": "b0065",
+      "kind": "caption",
+      "text": "Figure 4: Robustness analysis. Each row corresponds to the noise, missing values, and additional class imbalance setting (from top to bottom). Each column represents a branch of CIL methods.",
+      "section": "4.3 Robustness Analysis",
+      "page": 8,
+      "label": "Figure 4"
+    },
+    {
+      "bid": "b0066",
+      "kind": "text",
+      "text": "Setup. Finally, we conduct controlled experiments to study how noise, missing values, and more severe class imbalance impact CIL model performance, offering insights for handling similar difficulties in practical applications. To ensure a fair comparison, each factor is introduced individually while keeping other factors unchanged. (i) Label noise: We introduce label flipping noise to simulate real-world annotation errors. The noise ratio is defined on minority class, e.g., a 10% noise ratio means that 10% of the minority-class samples are randomly relabeled as other classes, while an equal number of non-minority samples are relabeled as the minority class. This preserves the original IR. (ii)",
+      "section": "4.3 Robustness Analysis",
+      "page": 8
+    },
+    {
+      "bid": "b0067",
+      "kind": "text",
+      "text": "Missing value: Given the missing ratio, we randomly mask corresponding number of values across all samples and features, replace them with the mean value observed for each respective feature. This setting simulates the common practice of mean imputation in real-world applications. (iii) Additional imbalance: We intensify class imbalance by further removing samples from the minority class. For example, a 200% imbalance level means that 50% of the minority-class samples are removed, thus doubling the original IR. Figure 4 shows the results averaged over all tested datasets. RQ6: Are CIL methods robust to additional difficulty factors? Generally, yes. In most cases, the relative gain or loss of CIL methods compared to the base (no-balancing) setting remains consistent across different levels of noise, missing values, and additional class imbalance. The ranking among CIL methods also remains largely stable. A few exceptions: (i) IHT shows improvement as imbalance increases. This is because IHT removes hard examples that classifiers do not predict confidently. As minority class shrinks, such hard examples become fewer, causing IHT to gradually degenerate toward no-balancing behavior. (ii) OBA and SMBA show huge performance drops under extreme imbalance. We attribute this to the further reduction in minority-class size, which limits the ability of oversampling and synthetic samples to enhance minority-class representation. RQ7: Which factor has a greater impact? Interestingly, we observe that noise and missing values have a greater impact on model performance than class imbalance. For the base model, introducing 10% label noise or 30% missing features results in a similar performance drop of increasing the imbalance ratio by 500%. This implies the importance of maintaining data quality, which also aligns with our earlier finding on the effectiveness of data cleaning methods, as discussed in Takeaway #1.",
+      "section": "4.3 Robustness Analysis",
+      "page": 9
+    },
+    {
+      "bid": "b0068",
+      "kind": "text",
+      "text": "Takeaway #5: Data quality greatly affects CIL, if not more than class imbalance itself.",
+      "section": "4.3 Robustness Analysis",
+      "page": 9
+    },
+    {
+      "bid": "b0069",
+      "kind": "text",
+      "text": "Noisy labels and missing features can degrade model performance as much as, or even more than, severe class imbalance. Ensuring high data quality is crucial for building robust models and should be prioritized alongside class rebalancing.",
+      "section": "4.3 Robustness Analysis",
+      "page": 9
+    },
+    {
+      "bid": "b0070",
+      "kind": "text",
+      "text": "Additional results in the appendix. Due to space limitations, we present the key results and insights in the main text. Appendix C includes results with hybrid sampling methods and GBDTs, pairwise win-ratio comparisons, full per-dataset evaluation scores, and runtime analyses.",
+      "section": "4.3 Robustness Analysis",
+      "page": 9
+    },
+    {
+      "bid": "b0071",
+      "kind": "heading",
+      "text": "5 Conclusion and Future Directions",
+      "section": "5 Conclusion and Future Directions",
+      "page": 9
+    },
+    {
+      "bid": "b0072",
+      "kind": "text",
+      "text": "Limitations and Future Directions. While we have conducted a comprehensive study given available resources, many interesting questions remain open for future work. Building on our findings, we highlight several promising directions to further extend our work and advance the field of CIL:",
+      "section": "5 Conclusion and Future Directions",
+      "page": 9
+    },
+    {
+      "bid": "b0073",
+      "kind": "text",
+      "text": "• Conducting similar analyses under the combined effects of class imbalance and other data quality challenges, such as noise, missing values, class overlapping (Santos et al., 2022), and small disjuncts (Jo and Japkowicz, 2004). This may be facilitated by developing flexible, realistic tabular data synthesis frameworks (Liu et al., 2024). • Investigating the effectiveness of deep learning-based solutions. Although tree-based models generally outperform deep models on tabular data (Grinsztajn et al., 2022), combining deep architectures with established CIL paradigms (e.g., undersample ensembles) and other forms of inductive bias may enable more effective deep imbalanced learning. • Examining the integration of CIL methods with non-tree-based models to explore whether different types of base learners provide unique advantages on imbalanced tabular data. • Exploring combinations of different CIL paradigms, such as dynamically integrating data cleaning into ensembles to enhance robustness against low-quality data. Additionally, designing AutoML systems that can automatically compose these modules during inference presents an interesting future direction (Barbudo et al., 2023; Karmaker et al., 2021).",
+      "section": "5 Conclusion and Future Directions",
+      "page": 9
+    },
+    {
+      "bid": "b0074",
+      "kind": "text",
+      "text": "Conclusion. In this paper, we introduced CLIMB, a comprehensive benchmark for class-imbalanced learning (CIL) on tabular data. CLIMB provides a curated collection of 73 real-world datasets spanning diverse domains and imbalance levels, along with unified implementations of 29 representative CIL algorithms. Built upon a high-quality open-source library, CLIMB enables fair, reproducible, and extensible evaluation of CIL methods. Through empirical studies involving millions of model trainings and hyperparameter searches, we drew several practical insights. (i) naïve class rebalancing alone is",
+      "section": "5 Conclusion and Future Directions",
+      "page": 9
+    },
+    {
+      "bid": "b0075",
+      "kind": "text",
+      "text": "often ineffective, while data cleaning offers a safer improvement strategy; (ii) ensemble methods are critical for robust and effective CIL; (iii) the evaluation metric may affect the conclusion and should be chosen wisely; (iv) undersample ensembles strike a favorable balance between performance and efficiency; (v) data quality issues, such as label noise and missing values, can have even greater impact on model performance than class imbalance itself. We hope that CLIMB will serve as a solid foundation for advancing future research on class-imbalanced learning and promote the development of more reliable and practical solutions for real-world challenges.",
+      "section": "5 Conclusion and Future Directions",
+      "page": 10
+    },
+    {
+      "bid": "b0076",
+      "kind": "heading",
+      "text": "Acknowledgments and Disclosure of Funding",
+      "section": "Acknowledgments and Disclosure of Funding",
+      "page": 10
+    },
+    {
+      "bid": "b0077",
+      "kind": "text",
+      "text": "This work is supported by the National Science Foundation (IIS-2117902 and 2433308), MIT-IBM Watson AI Lab, and IBM-Illinois Discovery Accelerator Institute. The views and conclusions are those of the authors and should not be interpreted as representing the official policies of the funding agencies or the government. The U.S. Government is authorized to reproduce and distribute reprints for Government purposes, notwithstanding any copyright notation here on.",
+      "section": "Acknowledgments and Disclosure of Funding",
+      "page": 10
+    },
+    {
+      "bid": "b0078",
+      "kind": "heading",
+      "text": "References",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0079",
+      "kind": "text",
+      "text": "Takuya Akiba, Shotaro Sano, Toshihiko Yanase, Takeru Ohta, and Masanori Koyama. Optuna: A next-generation hyperparameter optimization framework. In Proceedings of the 25th ACM SIGKDD international conference on knowledge discovery & data mining, pages 2623–2631, 2019.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0080",
+      "kind": "text",
+      "text": "Ricardo Barandela, Rosa Maria Valdovinos, and José Salvador Sánchez. New applications of ensembles of classifiers. Pattern Analysis & Applications, 6:245–256, 2003.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0081",
+      "kind": "text",
+      "text": "Rafael Barbudo, Sebastián Ventura, and José Raúl Romero. Eight years of automl: categorisation, review and trends. Knowledge and Information Systems, 65(12):5097–5149, 2023.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0082",
+      "kind": "text",
+      "text": "Gustavo EAPA Batista, Ana LC Bazzan, Maria Carolina Monard, et al. Balancing training data for automated annotation of keywords: a case study. Wob, 3:10–18, 2003.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0083",
+      "kind": "text",
+      "text": "Gustavo EAPA Batista, Ronaldo C Prati, and Maria Carolina Monard. A study of the behavior of several methods for balancing machine learning training data. ACM SIGKDD explorations newsletter, 6(1):20–29, 2004.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0084",
+      "kind": "text",
+      "text": "Nitesh V Chawla, Kevin W Bowyer, Lawrence O Hall, and W Philip Kegelmeyer. Smote: synthetic minority over-sampling technique. Journal of artificial intelligence research, 16:321–357, 2002.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0085",
+      "kind": "text",
+      "text": "Nitesh V Chawla, Aleksandar Lazarevic, Lawrence O Hall, and Kevin W Bowyer. Smoteboost: Improving prediction of the minority class in boosting. In European conference on principles of data mining and knowledge discovery, pages 107–119. Springer, 2003.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0086",
+      "kind": "text",
+      "text": "Tianqi Chen and Carlos Guestrin. Xgboost: A scalable tree boosting system. In Proceedings of the 22nd acm sigkdd international conference on knowledge discovery and data mining, pages 785–794, 2016.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0087",
+      "kind": "text",
+      "text": "David A Cieslak, Nitesh V Chawla, and Aaron Striegel. Combating imbalance in network intrusion datasets. In GrC, pages 732–737, 2006.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0088",
+      "kind": "text",
+      "text": "Wei Fan, Salvatore J Stolfo, Junxin Zhang, and Philip K Chan. Adacost: misclassification costsensitive boosting. In Icml, volume 99, pages 97–105, 1999.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0089",
+      "kind": "text",
+      "text": "Josh Gardner, Zoran Popovic, and Ludwig Schmidt. Benchmarking distribution shift in tabular data with tableshift. Advances in Neural Information Processing Systems, 36, 2024.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0090",
+      "kind": "text",
+      "text": "Kushankur Ghosh, Colin Bellinger, Roberto Corizzo, Paula Branco, Bartosz Krawczyk, and Nathalie Japkowicz. The class imbalance problem in deep learning. Machine Learning, 113(7):4845–4901, 2024.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0091",
+      "kind": "text",
+      "text": "Léo Grinsztajn, Edouard Oyallon, and Gaël Varoquaux. Why do tree-based models still outperform deep learning on typical tabular data? Advances in neural information processing systems, 35: 507–520, 2022.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0092",
+      "kind": "text",
+      "text": "Guo Haixiang, Li Yijing, Jennifer Shang, Gu Mingyun, Huang Yuanyue, and Gong Bing. Learning from class-imbalanced data: Review of methods and applications. Expert systems with applications, 73:220–239, 2017.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0093",
+      "kind": "text",
+      "text": "Hui Han, Wen-Yuan Wang, and Bing-Huan Mao. Borderline-smote: a new over-sampling method in imbalanced data sets learning. In International conference on intelligent computing, pages 878–887. Springer, 2005.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0094",
+      "kind": "text",
+      "text": "John T Hancock and Taghi M Khoshgoftaar. Catboost for big data: an interdisciplinary review.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0095",
+      "kind": "text",
+      "text": "Journal of big data, 7(1):94, 2020.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0096",
+      "kind": "text",
+      "text": "Haibo He and Edwardo A Garcia. Learning from imbalanced data. IEEE Transactions on knowledge and data engineering, 21(9):1263–1284, 2009.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0097",
+      "kind": "text",
+      "text": "Haibo He, Yang Bai, Edwardo A Garcia, and Shutao Li. Adasyn: Adaptive synthetic sampling approach for imbalanced learning. In 2008 IEEE international joint conference on neural networks (IEEE world congress on computational intelligence), pages 1322–1328. Ieee, 2008.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0098",
+      "kind": "text",
+      "text": "Nathalie Japkowicz. Assessment metrics for imbalanced learning. Imbalanced learning: Foundations, algorithms, and applications, pages 187–206, 2013.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0099",
+      "kind": "text",
+      "text": "László A Jeni, Jeffrey F Cohn, and Fernando De La Torre. Facing imbalanced data–recommendations for the use of performance metrics. In 2013 Humaine association conference on affective computing and intelligent interaction, pages 245–251. IEEE, 2013.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0100",
+      "kind": "text",
+      "text": "Sérgio Jesus, José Pombal, Duarte Alves, André Cruz, Pedro Saleiro, Rita Ribeiro, João Gama, and Pedro Bizarro. Turning the tables: Biased, imbalanced, dynamic tabular datasets for ml evaluation. Advances in Neural Information Processing Systems, 35:33563–33575, 2022.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0101",
+      "kind": "text",
+      "text": "Taeho Jo and Nathalie Japkowicz. Class imbalances versus small disjuncts. ACM Sigkdd Explorations Newsletter, 6(1):40–49, 2004.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0102",
+      "kind": "text",
+      "text": "Justin M Johnson and Taghi M Khoshgoftaar. Survey on deep learning with class imbalance. Journal of big data, 6(1):1–54, 2019.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0103",
+      "kind": "text",
+      "text": "Grigoris Karakoulas and John Shawe-Taylor. Optimizing classifers for imbalanced training sets.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0104",
+      "kind": "text",
+      "text": "Advances in neural information processing systems, 11, 1998.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0105",
+      "kind": "text",
+      "text": "Shubhra Kanti Karmaker, Md Mahadi Hassan, Micah J Smith, Lei Xu, Chengxiang Zhai, and Kalyan Veeramachaneni. Automl to date and beyond: Challenges and opportunities. Acm computing surveys (csur), 54(8):1–36, 2021.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0106",
+      "kind": "text",
+      "text": "Guolin Ke, Qi Meng, Thomas Finley, Taifeng Wang, Wei Chen, Weidong Ma, Qiwei Ye, and Tie-Yan Liu. Lightgbm: A highly efficient gradient boosting decision tree. Advances in neural information processing systems, 30, 2017.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0107",
+      "kind": "text",
+      "text": "Taghi M Khoshgoftaar, Moiz Golawala, and Jason Van Hulse. An empirical study of learning from imbalanced data using random forest. In 19th IEEE international conference on tools with artificial intelligence (ICTAI 2007), volume 2, pages 310–317. IEEE, 2007.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0108",
+      "kind": "text",
+      "text": "Matloob Khushi, Kamran Shaukat, Talha Mahboob Alam, Ibrahim A Hameed, Shahadat Uddin, Suhuai Luo, Xiaoyan Yang, and Maranatha Consuelo Reyes. A comparative performance analysis of data resampling methods on imbalance medical data. IEEE Access, 9:109960–109975, 2021.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0109",
+      "kind": "text",
+      "text": "Misuk Kim and Kyu-Baek Hwang. An empirical evaluation of sampling methods for the classification of imbalanced data. PLoS One, 17(7):e0271260, 2022.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0110",
+      "kind": "text",
+      "text": "Miroslav Kubat, Stan Matwin, et al. Addressing the curse of imbalanced training sets: one-sided selection. In Icml, volume 97, page 179. Citeseer, 1997.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0111",
+      "kind": "text",
+      "text": "Jorma Laurikkala. Improving identification of difficult small classes by balancing class distribution.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0112",
+      "kind": "text",
+      "text": "In Artificial Intelligence in Medicine: 8th Conference on Artificial Intelligence in Medicine in Europe, AIME 2001 Cascais, Portugal, July 1–4, 2001, Proceedings 8, pages 63–66. Springer, 2001.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0113",
+      "kind": "text",
+      "text": "Guillaume LemaÃŽtre, Fernando Nogueira, and Christos K Aridas. Imbalanced-learn: A python toolbox to tackle the curse of imbalanced datasets in machine learning. Journal of machine learning research, 18(17):1–5, 2017.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0114",
+      "kind": "text",
+      "text": "Tsung-Yi Lin, Priya Goyal, Ross Girshick, Kaiming He, and Piotr Dollár. Focal loss for dense object detection. In Proceedings of the IEEE international conference on computer vision, pages 2980–2988, 2017a.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0115",
+      "kind": "text",
+      "text": "Wei-Chao Lin, Chih-Fong Tsai, Ya-Han Hu, and Jing-Shang Jhang. Clustering-based undersampling in class-imbalanced data. Information Sciences, 409:17–26, 2017b.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0116",
+      "kind": "text",
+      "text": "Tongyu Liu, Ju Fan, Guoliang Li, Nan Tang, and Xiaoyong Du. Tabular data synthesis with generative adversarial networks: design space and optimizations. The VLDB Journal, 33(2):255–280, 2024.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0117",
+      "kind": "text",
+      "text": "Xu-Ying Liu, Jianxin Wu, and Zhi-Hua Zhou. Exploratory undersampling for class-imbalance learning. IEEE Transactions on Systems, Man, and Cybernetics, Part B (Cybernetics), 39(2): 539–550, 2008.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0118",
+      "kind": "text",
+      "text": "Zhining Liu, Wei Cao, Zhifeng Gao, Jiang Bian, Hechang Chen, Yi Chang, and Tie-Yan Liu. Self-paced ensemble for highly imbalanced massive data classification. In 2020 IEEE 36th international conference on data engineering (ICDE), pages 841–852. IEEE, 2020.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0119",
+      "kind": "text",
+      "text": "Pedro Machado, Bruno Fernandes, and Paulo Novais. Benchmarking data augmentation techniques for tabular data. In International Conference on Intelligent Data Engineering and Automated Learning, pages 104–112. Springer, 2022.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0120",
+      "kind": "text",
+      "text": "Inderjeet Mani and I Zhang. knn approach to unbalanced data distributions: a case study involving information extraction. In Proceedings of workshop on learning from imbalanced datasets, volume 126, pages 1–7. ICML United States, 2003.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0121",
+      "kind": "text",
+      "text": "Hien M Nguyen, Eric W Cooper, and Katsuari Kamei. Borderline over-sampling for imbalanced data classification. International Journal of Knowledge Engineering and Soft Data Paradigms, 3(1): 4–21, 2011.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0122",
+      "kind": "text",
+      "text": "Yoshihiko Ozaki, Yuki Tanigaki, Shuhei Watanabe, Masahiro Nomura, and Masaki Onishi. Multiobjective tree-structured parzen estimator. Journal of Artificial Intelligence Research, 73:1209–1250, 2022.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0123",
+      "kind": "text",
+      "text": "Fabian Pedregosa, Gaël Varoquaux, Alexandre Gramfort, Vincent Michel, Bertrand Thirion, Olivier Grisel, Mathieu Blondel, Peter Prettenhofer, Ron Weiss, Vincent Dubourg, et al. Scikit-learn: Machine learning in python. the Journal of machine Learning research, 12:2825–2830, 2011.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0124",
+      "kind": "text",
+      "text": "M Mostafizur Rahman and Darryl N Davis. Addressing the class imbalance problem in medical datasets. International Journal of Machine Learning and Computing, 3(2):224, 2013.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0125",
+      "kind": "text",
+      "text": "Salim Rezvani and Xizhao Wang. A broad review on class imbalance learning techniques. Applied Soft Computing, 143:110415, 2023.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0126",
+      "kind": "text",
+      "text": "Takaya Saito and Marc Rehmsmeier. The precision-recall plot is more informative than the roc plot when evaluating binary classifiers on imbalanced datasets. PloS one, 10(3):e0118432, 2015.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0127",
+      "kind": "text",
+      "text": "Miriam Seoane Santos, Pedro Henriques Abreu, Nathalie Japkowicz, Alberto Fernández, Carlos Soares, Szymon Wilk, and Joao Santos. On the joint-effect of class imbalance and overlap: a critical review. Artificial Intelligence Review, 55(8):6207–6275, 2022.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0128",
+      "kind": "text",
+      "text": "Chris Seiffert, Taghi M Khoshgoftaar, Jason Van Hulse, and Amri Napolitano. Rusboost: A hybrid approach to alleviating class imbalance. IEEE transactions on systems, man, and cybernetics-part A: systems and humans, 40(1):185–197, 2009.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0129",
+      "kind": "text",
+      "text": "Ravid Shwartz-Ziv and Amitai Armon. Tabular data: Deep learning is not all you need. Information Fusion, 81:84–90, 2022.",
+      "section": "References",
+      "page": 13
+    },
+    {
+      "bid": "b0130",
+      "kind": "text",
+      "text": "Thibault Simonetto, Salah Ghamizi, and Maxime Cordy. Tabularbench: Benchmarking adversarial robustness for tabular deep learning in real-world use-cases. arXiv preprint arXiv:2408.07579, 2024.",
+      "section": "References",
+      "page": 13
+    },
+    {
+      "bid": "b0131",
+      "kind": "text",
+      "text": "Michael R Smith, Tony Martinez, and Christophe Giraud-Carrier. An instance level analysis of data complexity. Machine learning, 95:225–256, 2014.",
+      "section": "References",
+      "page": 13
+    },
+    {
+      "bid": "b0132",
+      "kind": "text",
+      "text": "Ivan Tomek. An experiment with the edited nearest-nieghbor rule. 1976a.",
+      "section": "References",
+      "page": 13
+    },
+    {
+      "bid": "b0133",
+      "kind": "text",
+      "text": "Ivan Tomek. Two modifications of cnn. 1976b.",
+      "section": "References",
+      "page": 13
+    },
+    {
+      "bid": "b0134",
+      "kind": "text",
+      "text": "Joaquin Vanschoren, Jan N Van Rijn, Bernd Bischl, and Luis Torgo. Openml: networked science in machine learning. ACM SIGKDD Explorations Newsletter, 15(2):49–60, 2014.",
+      "section": "References",
+      "page": 13
+    },
+    {
+      "bid": "b0135",
+      "kind": "text",
+      "text": "Paul Viola and Michael Jones. Fast and robust classification using asymmetric adaboost and a detector cascade. Advances in neural information processing systems, 14, 2001.",
+      "section": "References",
+      "page": 13
+    },
+    {
+      "bid": "b0136",
+      "kind": "text",
+      "text": "Shuo Wang and Xin Yao. Diversity analysis on imbalanced data sets by using ensemble models.",
+      "section": "References",
+      "page": 13
+    },
+    {
+      "bid": "b0137",
+      "kind": "text",
+      "text": "In 2009 IEEE symposium on computational intelligence and data mining, pages 324–331. IEEE, 2009.",
+      "section": "References",
+      "page": 13
+    },
+    {
+      "bid": "b0138",
+      "kind": "text",
+      "text": "Dennis L Wilson. Asymptotic properties of nearest neighbor rules using edited data. IEEE Transactions on Systems, Man, and Cybernetics, (3):408–421, 1972.",
+      "section": "References",
+      "page": 13
+    },
+    {
+      "bid": "b0139",
+      "kind": "text",
+      "text": "Tarid Wongvorachan, Surina He, and Okan Bulut. A comparison of undersampling, oversampling, and smote methods for dealing with imbalanced classification in educational data mining. Information, 14(1):54, 2023.",
+      "section": "References",
+      "page": 13
+    },
+    {
+      "bid": "b0140",
+      "kind": "text",
+      "text": "Jin Xiao, Yadong Wang, Jing Chen, Ling Xie, and Jing Huang. Impact of resampling methods and classification models on the imbalanced credit scoring problems. Information Sciences, 569: 508–526, 2021.",
+      "section": "References",
+      "page": 13
+    },
+    {
+      "bid": "b0141",
+      "kind": "text",
+      "text": "Boyan Zhou, Quan Cui, Xiu-Shen Wei, and Zhao-Min Chen. Bbn: Bilateral-branch network with cumulative learning for long-tailed visual recognition. In Proceedings of the IEEE/CVF conference on computer vision and pattern recognition, pages 9719–9728, 2020.",
+      "section": "References",
+      "page": 13
+    },
+    {
+      "bid": "b0142",
+      "kind": "text",
+      "text": "Bing Zhu, Bart Baesens, Aimée Backiel, and Seppe KLM Vanden Broucke. Benchmarking sampling techniques for imbalance learning in churn prediction. Journal of the Operational Research Society, 69(1):49–65, 2018.",
+      "section": "References",
+      "page": 13
+    },
+    {
+      "bid": "b0143",
+      "kind": "text",
+      "text": "Appendix",
+      "section": "References",
+      "page": 14
+    },
+    {
+      "bid": "b0144",
+      "kind": "text",
+      "text": "This appendix provides additional details to support the experiments and findings presented in the main paper. Section A presents details of the datasets used in our benchmark. Section B describes further reproducibility details such as hyperparameter search strategy and runtime measurement protocols Finally, Section C provides extended results and analyses, including additional CIL baselines (hybrid sampling methods and GBDTs), pairwise win-ratio comparisons, discussion on the advantages of Self-paced Ensemble, comparison with the BAF benchmark, and full per-dataset evaluation scores and runtime statistics.",
+      "section": "References",
+      "page": 14
+    },
+    {
+      "bid": "b0145",
+      "kind": "heading",
+      "text": "A Datasets Details",
+      "section": "A Datasets Details",
+      "page": 14
+    },
+    {
+      "bid": "b0146",
+      "kind": "text",
+      "text": "Dataset descriptions. The 73 datasets we evaluated span a wide range of imbalance levels, sizes, and dimensions, and were selected based on the seven rigorous criteria outlined in Section 3.1. All datasets were collected from real-world scenarios and naturally exhibit class imbalance. We note that OpenML includes numerous artificially generated imbalanced datasets, but these were excluded to ensure that the evaluated tasks closely reflect practical applications. The final collection covers tasks from diverse real-world domains such as finance, medicine, and engineering. Table 3 summarizes key information for each dataset, including name, number of samples and features, imbalance ratio, target type, domain, and a brief task description. Due to the large number of datasets, we do not provide individual citations here. Full dataset descriptions and reference publications can be found on their respective OpenML pages or in the referenced external sources therein.",
+      "section": "A Datasets Details",
+      "page": 14
+    },
+    {
+      "bid": "b0147",
+      "kind": "table",
+      "text": "                                                     Table       3:   Dataset        statistics        and     descriptions.\n                 Dataset                 #Samples    #Features    IR       Type           Domain                                             Description\nbwin_amlb                                530         13         2.01     Binary     BehavioralAnalytics   Aggregateddataonvirtualandlivesportsbettingbehavioroveramulti-monthperiod.\nmozilla4                                 15545       5          2.04     Binary     SoftwareEngineering   TracksdefectfixesandcodesizechangesinMozillaC++classesovertime.\nmc2                                      161         39         2.1      Binary     SoftwareEngineering   NASAsoftwaredefectdatausingMcCabeandHalsteadcomplexitymetrics.\nvertebra-column                          310         6          2.1      Binary     Medicine              Biomechanicalfeaturesusedtoclassifyvertebralcolumnpathologies.\nwholesale-customers                      440         8          2.1      Binary     Retail                Annualspendingprofilesofwholesaledistributioncustomersacrossproductcategories.\nlaw-school-admission-bianry              20800       14         2.11     Binary     Education             Binarypredictionoflawschoolapplicants’UGPAwithdemographicattributes.\nbank32nh                                 8192        32         2.22     Binary     Finance               Bankdatasetwithabinarizedtargetbasedonmeanthreshold.\nelevators                                16599       18         2.24     Binary     Robotics              Controlapplicationdatabinarizedbythresholdingnumerictargets.\ncpu_small                                8192        12         2.31     Binary     ComputerSystems       BinarizedCPUperformancedatafromoriginalregressiontargets.\nCredit_Approval_Classification           1000        50         2.33     Binary     Finance               Predictscreditapprovalbasedondemographicandfinancialfeatures.\nhouse_8L                                 22784       8          2.38     Binary     RealEstate            Housepricedatawithbinarizedtargetvaluesbasedonaveragethreshold.\nhouse_16H                                22784       16         2.38     Binary     RealEstate            Higher-dimensionalversionofhousepricedatawithbinarizedtargets.\nphoneme                                  5404        5          2.41     Binary     SpeechRecognition     Classificationofnasalvs. oralphonemesusingharmonicamplitudefeatures.\nilpd-numeric                             583         10         2.49     Binary     Medicine              Liverdisorderclassificationwithall-numericfeatures.\nplanning-relax                           182         12         2.5      Binary     Neuroscience          EEGsignaldatadistinguishingplanningvs. relaxationmentalstates.\nMiniBooNE                                130064      50         2.56     Binary     Physics               Distinguisheselectronfrommuonneutrinosinaparticleexperiment.\nmachine_cpu                              209         6          2.73     Binary     ComputerSystems       BinarizedCPUbenchmarkdatasetbasedonperformancemetrics.\ntelco-customer-churn                     7043        39         2.77     Binary     Business              Telecomcustomerchurnpredictionbasedonserviceandusagedata.\nhaberman                                 306         3          2.78     Binary     Medicine              Survivalanalysisofbreastcancerpatientsaftersurgery.\nvehicle                                  846         18         2.88     Binary     Automotive            Binarizedvehicletypeclassificationdatasetbasedonmajorityclass.\ncpu                                      209         36         2.94     Binary     ComputerSystems       CPUperformancedataconvertedintobinaryclassificationtask.\nada                                      4147        48         3.03     Binary     Sociology             Discoverhighrevenuepeoplefromcensusdata.\nadult                                    48842       107        3.18     Binary     Sociology             Predictsincomelevel(>50K)fromcensusfeatures.\nblood-transfusion-service-center         748         4          3.2      Binary     Health                PredictsblooddonationbehaviorbasedonRFMfeatures.\ndefault-of-credit-card-clients           30000       23         3.52     Binary     Finance               Predictsdefaultriskforcreditcardclientsbasedonpaymentandbillhistory.\nCustomer_Churn_Classification            175028      24         3.74     Binary     Business              Predictscustomerchurnbasedonserviceusageanddemographics.\nSPECTF                                   267         44         3.85     Binary     Medicine              DiagnosescardiacconditionsfromSPECTimagingfeatures.\nMedical-Appointment-No-Shows             110527      36         3.95     Binary     Healthcare            Predictspatientno-showsformedicalappointmentsbasedondemographicsandhistory.\nJapaneseVowels                           9961        14         5.17     Binary     SpeechRecognition     Binarizedclassificationofspeakervoicesamplesoriginallyfromamulti-classdataset.\nibm-employee-attrition                   1470        53         5.2      Binary     HumanResources        Predictsemployeeattritionbasedonjobsatisfactionandpersonalfeatures.\nfirst-order-theorem-proving              6118        51         5.26     Multiclass AutomatedReasoning    Feature-baseddatasetforlearningheuristicsinfirst-ordertheoremproving.\nuser-knowledge                           403         5          5.38     Multiclass Education             Modelsstudents’domainknowledgeinelectricalmachinesbasedonperformanceandbehavior.\nonline-shoppers-intention                12330       28         5.46     Binary     E-commerce            Predictspurchaseintentionbasedonsessionbehaviorandwebmetrics.\nkc1                                      2109        21         5.47     Binary     SoftwareEngineering   NASAdefectpredictiondatasetwithcodecomplexitymetrics.\nthoracic-surgery                         470         16         5.71     Binary     Medicine              Predicts1-yearsurvivalafterlungcancersurgery.\nUCI_churn                                3333        18         5.9      Binary     Business              Customerchurnpredictiondatasetwithlimitedmetadata.\narsenic-female-bladder                   559         4          5.99     Binary     Medicine              Binarizeddatasetlikelyrelatedtobladderhealthoutcomesinfemaleswitharsenicexposure.\nokcupid_stem                             26677       117        6.83     Multiclass Sociology             ProfilesfromOkCupidusedtopredictwhetherauserhasaSTEM-relatedjob.\necoli                                    327         7          7.15     Multiclass Biology               StudiesthecellularlocalizationsitesofE.coliproteins.\npc4                                      1458        37         7.19     Binary     SoftwareEngineering   NASAdefectpredictiondataforflightsoftwareusingcodecomplexitymetrics.\nbank-marketing                           4521        48         7.68     Binary     Finance               Directmarketingcampaigndataforpredictingtermdepositsubscription.\nDiabetes-130-Hospitals_(Fairlearn)       101766      50         7.96     Binary     Medicine              Hospitalreadmissionpredictionfordiabeticpatientsbasedon10yearsofclinicalrecords.\nOtto-Group-Product-Classification-Challenge 61878    93         8.36     Multiclass E-commerce            Multi-classproductclassificationdatasetfromOttoGroupwithanonymizedfeatures.\neucalyptus                               4331        26         8.54     Multiclass ComputerSystems       High-performancecomputingjobschedulingdatasetforpredictivemodeling.\npendigits                                10992       16         8.61     Binary     ImageRecognition      Binarizeddatasetforpen-baseddigitrecognition.\npc3                                      1563        37         8.77     Binary     SoftwareEngineering   DefectpredictiondatasetfromNASAflightsoftwareusingcomplexitymetrics.\npage-blocks-bin                          5473        10         8.77     Binary     DocumentProcessing    Binarizedversionofpagelayoutclassificationbasedondocumentblocks.\noptdigits                                5620        64         8.83     Binary     ImageRecognition      Binarizedopticaldigitrecognitiondatasetfromscanneddocuments.\nmfeat-zernike                            2000        47         9.0      Binary     ImageRecognition      Zernikemomentsofhandwrittendigits,binarizedforclassification.\nmfeat-fourier                            2000        76         9.0      Binary     ImageRecognition      Fouriercoefficientsofhandwrittendigits,binarizedforclassification.\nmfeat-karhunen                           2000        64         9.0      Binary     ImageRecognition      Karhunen-Loevecoefficientsofhandwrittendigits,binarizedforclassification.\nPulsar-Dataset-HTRU2                     17898       8          9.92     Binary     Astronomy             Binaryclassificationofpulsarvs. non-pulsarsignalsfromradiotelescopedata.\nvowel                                    990         26         10.0     Binary     SpeechRecognition     Binarizedclassificationofvowelsoundsbasedonaudiofeatures.\nheart-h                                  294         13         12.53    Multiclass Medicine              Hungarianheartdiseasedatausedtopredictcardiacconditions.\npc1                                      1109        21         13.4     Binary     SoftwareEngineering   NASAflightsoftwaredefectpredictiondatasetusingMcCabeandHalsteadmetrics.\nseismic-bumps                            2584        22         14.2     Binary     Geophysics            Predictshazardousseismiceventsincoalminesbasedongeophysicalmonitoringdata.\nozone-level-8hr                          2534        72         14.84    Binary     EnvironmentalScience  Forecastspeakozonelevelsusingmeteorologicalandatmosphericfeatures.\nmicroaggregation2                        20000       20         15.02    Multiclass PrivacyDataMining     Datasetusedforevaluatingmicroaggregationmethodsinprivacy-preservinglearning.\nSick_numeric                             3772        29         15.33    Binary     Medicine              Numericversionofthyroiddiseasediagnosisdatawithbinarizedfeatures.\ninsurance_company                        9822        85         15.76    Binary     Finance               Predictscaravaninsuranceownershipusingsocio-demographicandproductdata.\nwilt                                     4839        5          17.54    Binary     RemoteSensing         Remotesensingdatasetfordetectingdiseasedtreesusingmultispectralimagery.\nClick_prediction_small                   149639      11         21.37    Binary     Advertising           Small-scaledatasetforpredictingadclick-throughs.\njannis                                   83733       54         22.83    Multiclass ImageRecognition      Classifyimageregionsintooneofthe4-mostpopulatedbranches.\nletter                                   20000       16         23.6     Binary     ImageRecognition      Binarizedhandwrittenletterrecognitiondataset.\nwalking-activity                         149332      4          24.14    Multiclass Biometrics            Accelerometerdatausedforuseridentificationfromwalkingpatterns.\nhelena                                   65196       27         36.08    Multiclass ImageRecognition      Classifyimageregionsintooneof100labels.\nmammography                              11183       6          42.01    Binary     Medicine              Mammographydatasetusedforanomalyandbreastcancerdetectiontasks.\ndis                                      3772        29         64.03    Binary     Biology               DatasetfromPMLBusedforbinaryclassificationinbiomedicaldomains.\nSatellite                                5100        36         67.0     Binary     RemoteSensing         Classifieslandcoveranddetectsanomaliesinsatelliteimagedata.\nEmployee-Turnover-at-TECHCO              34452       9          68.74    Binary     HumanResources        Datasetmodelingmonthlyemployeeturnoverinatechcompany.\npage-blocks                              5473        10         175.46   Multiclass DocumentProcessing    Pagelayoutclassificationbasedondocumentblocks.\nallbp                                    3772        29         257.79   Multiclass Biology               Bloodpressuredataforclassification,sourcedfromPMLB.\nCreditCardFraudDetection                 284807      30         577.88   Binary     Finance               Highlyimbalanceddatasetfordetectingfraudulentcreditcardtransactions.",
+      "section": "A Datasets Details",
+      "page": 14,
+      "label": "Table 3"
+    },
+    {
+      "bid": "b0148",
+      "kind": "text",
+      "text": "Dataset source and access. All datasets are hosted on the OpenML (Vanschoren et al., 2014) platform. We provide a wrapper function based on the OpenML API in the CLIMB Python package, allowing users to easily download the datasets and apply standardized preprocessing.",
+      "section": "A Datasets Details",
+      "page": 15
+    },
+    {
+      "bid": "b0149",
+      "kind": "heading",
+      "text": "B More Reproducibility Details",
+      "section": "B More Reproducibility Details",
+      "page": 15
+    },
+    {
+      "bid": "b0150",
+      "kind": "text",
+      "text": "Hyperparameter search. We used Optuna (Akiba et al., 2019) to search for the best configuration of CIL methods with tunable hyperparameters. Hyperparameter optimization was conducted for 23 out of 29 CIL methods on each dataset, with AUPRC as the optimization objective. Table 4 reports the hyperparameter search space for each method. Importantly, we observed that using a single random split to create a validation set often caused the selected hyperparameters to overfit, especially due to the scarcity of minority class samples. When conducting a more comprehensive 5-fold stratified evaluation, the hyperparameters found through such overfitted search frequently underperformed compared to the default settings. To address this issue, we adopted 5-fold stratified training and evaluation within each search trial, despite the increased computational cost. For each method-dataset pair, we performed 100 search iterations and employed an early stopping strategy with 10 rounds patience to improve efficiency. We use the Tree-structured Parzen Estimator (Ozaki et al., 2022) (optuna.samplers.TPESampler) to sample hyperparameters in each trail. Additionally, for every method and dataset, we also evaluated the performance using default hyperparameters. The final hyperparameters were chosen based on the better result between the search and the default setting. Running these hyperparameter searches consumed more than 500 hours on our workstation.",
+      "section": "B More Reproducibility Details",
+      "page": 15
+    },
+    {
+      "bid": "b0151",
+      "kind": "table",
+      "text": "                                                      Table       4:   Hyperparameter                  search       spaces.\nMethod                                        Search     Parameters\nNearMiss                                      n_neighbors           ∈  [1,  10]\nEditedNearestNeighbors                        n_neighbors           ∈  [1,  10],  kind_sel         ∈  {all,  mode}\nRepeated       ENN                            n_neighbors           ∈  [1,  10],  kind_sel         ∈  {all,  mode}\nAllKNN                                        n_neighbors           ∈  [1,  10],  kind_sel         ∈  {all,  mode}\nOneSideSelection                              n_neighbors           ∈  [1,  10]\nNeighborhoodCleaningRule                      n_neighbors           ∈  [1,  10],  kind_sel         ∈  {all,  mode},      threshold_cleaning                  ∈  [0.0,   1.0]\nSMOTE                                         k_neighbors           ∈  [1,  10]\nBorderlineSMOTE                               k_neighbors           ∈  [1,  10],  m_neighbors            ∈  [1,  10]\nSVMSMOTE                                      k_neighbors           ∈  [1,  10],  m_neighbors            ∈  [1,  10]\nADASYN                                        n_neighbors           ∈  [1,  10]\nSelfPacedEnsemble                             k_bins      ∈   [1, 10]\nBalanceCascade                                replacement           ∈  {True,     False}\nBalancedRandomForest                          max_samples           ∈  [0.5,   1.0],  max_features            ∈   [0.5,  1.0]\nEasyEnsemble                                  max_samples           ∈  [0.5,   1.0],  max_features            ∈   [0.5,  1.0]\nRUSBoost                                      learning_rate             ∈  [0.0,   1.0],  algorithm          ∈  {SAMME,          SAMME.R}\nUnderBagging                                  max_samples           ∈  [0.5,   1.0],  max_features            ∈   [0.5,  1.0]\nOverBoost                                     learning_rate             ∈  [0.0,   1.0],  algorithm          ∈  {SAMME,          SAMME.R}\nOverBagging                                   max_samples           ∈  [0.5,   1.0],  max_features            ∈   [0.5,  1.0]\nSMOTEBoost                                    learning_rate             ∈  [0.0,   1.0],  algorithm          ∈  {SAMME,          SAMME.R},           k_neighbors            ∈  [1, 10]\nSMOTEBagging                                  max_samples           ∈  [0.5,   1.0],  max_features            ∈   [0.5,  1.0],   k_neighbors           ∈  [1,  10]\nAdaCost                                       learning_rate             ∈  [0.0,   1.0],  algorithm          ∈  {SAMME,          SAMME.R}\nAdaUBoost                                     learning_rate             ∈  [0.0,   1.0],  algorithm          ∈  {SAMME,          SAMME.R}\nAsymBoost                                     learning_rate             ∈  [0.0,   1.0],  algorithm          ∈  {SAMME,          SAMME.R}",
+      "section": "B More Reproducibility Details",
+      "page": 15,
+      "label": "Table 4"
+    },
+    {
+      "bid": "b0152",
+      "kind": "text",
+      "text": "Dataset preprocessing and split. As described in Section 3.3, to mitigate the randomness introduced by a single random train-test split, we adopt a 5-fold stratified splitting strategy for all datasets and report the average performance. We use the sklearn.model_selection.StratifiedKFold utility from scikit-learn (Pedregosa et al., 2011) to obtain stratified folds that preserve the percentage of samples in each class, ensuring that the imbalance ratio remains consistent across all splits. Similarly, we apply preprocessing.StandardScaler to standardize numerical features. For categorical features, we use OrdinalEncoder for binary attributes and OneHotEncoder for multi-class attributes. Runtime measurement. The runtime reported in Figure 3 was measured on a Windows workstation equipped with an Intel Core i9-12900 CPU. It reflects the training time for a single split in a 5-fold stratified split, that is, the training data is formed by 4 out of 5 splits (80%). Therefore, the total runtime for each hyperparameter search should be further multiplied by 5 splits and 100 iterations. Performance-runtime analysis with all metrics. Similarly, due to space constraints, we only visualized the performance-runtime trade-off based on AUPRC in the main paper (Figure 3). Here,",
+      "section": "B More Reproducibility Details",
+      "page": 15
+    },
+    {
+      "bid": "b0153",
+      "kind": "text",
+      "text": "we provide additional visualizations based on F1-score (Figure 6) and balanced accuracy (Figure 7). While minor changes in the ranking of some methods can be observed, the differences across method branches remain significant. Thus, the related analyses and Takeaway #4 in the main text still hold: undersample ensembles continue to represent the most effective category for achieving the best performance-efficiency trade-off.",
+      "section": "B More Reproducibility Details",
+      "page": 16
+    },
+    {
+      "bid": "b0154",
+      "kind": "heading",
+      "text": "C Additional Experiments, Detailed Results, and Discussions",
+      "section": "C Additional Experiments, Detailed Results, and Discussions",
+      "page": 16
+    },
+    {
+      "bid": "b0155",
+      "kind": "heading",
+      "text": "C.1 Results with Additional CIL methods",
+      "section": "C.1 Results with Additional CIL methods",
+      "page": 16
+    },
+    {
+      "bid": "b0156",
+      "kind": "table",
+      "text": "Dataset groups, top to bottom: IR ∈ [0, 5) (28 datasets), [5, 10) (24 datasets), [10, 50) (15 datasets), [50, 1000) (6 datasets).\nTable       5:       Extended            summary            benchmark               results       with      hybrid        sampling            methods           (SMOTEENN,\nSMOTETomek)                    and     GBDTs           (XGBoost,             LightGBM,               CATBoost),             this    table      extends        the    main       results\nin   Table      2   by    including          additional          CIL      baseline.         Given        the    large     number          of   results,       we    group        the    73\ndatasets        by    imbalance            level     into     4   categories          and     report       the    averaged          AUPRC            (AP),       macro        F1,    and\nBalanced          Accuracy           (BAC)         for    each     CIL      method         (in    ×10−2).          Detailed         results       for   each      dataset       can     be\nfound       in   C.   For    a   comprehensive                evaluation,          we     also    rank      all  methods          on    each      dataset       and    metric,        and\nreport      their     average         ranks.        Color       coding         is   used      to   show        the     performance                gains       (blue)       or    losses\n(red)      relative        to   the    base      no-balancing               method,           with      deeper         colors       indicating           larger       differences.\nDataset  Avg.                Undersample              Cleaning                  Oversample          Hybrid     UndersampleEnsemble    OversampleEnsemble       Cost-Sensitive      GBDTs\n               Metric Base\nGroup    Stat             RUS  CC  IHT NM   TL ENN  RENN  AKNN  OSS NCR ROS  SMT BSMT  SSMT  ASYN SENN  STom SPE  BC BRF  EE  UBS UBA OBS SMBS  OBA  SMBA AdaC  AdaBS AsyBS CS  XGB LGB  CAT\n                 AP   51.0 49.4 48.0 45.8 45.5 51.5 53.6 53.4 52.9 51.7 53.7 51.1 51.6 51.8 52.1 51.6 51.8 51.2 59.3 57.8 57.7 59.0 58.6 59.0 52.9 53.7 58.4 58.9 52.5 52.4 52.5 51.2 58.0 58.2 58.3\n       Score(↑)  F1   72.0 70.4 67.1 66.0 65.5 72.8 73.9 73.3 73.0 73.0 74.2 72.4 72.9 72.9 73.2 72.8 72.6 72.5 77.9 76.8 76.7 78.0 77.5 78.0 73.7 74.3 76.5 77.4 73.2 73.2 73.2 72.3 76.4 76.3 75.7\n                BAC   72.1 73.3 71.7 73.8 69.7 73.3 76.5 76.7 76.4 73.6 76.6 72.5 73.5 73.6 73.8 73.6 75.5 73.1 78.5 77.3 79.7 79.7 78.7 79.7 73.7 74.8 75.7 77.0 73.2 73.1 73.2 72.4 75.8 75.9 75.5\n                 AP   24.8 29.3 31.4 27.1 30.6 22.5 15.4 16.4 18.5 21.6 15.5 25.2 23.4 22.8 22.5 23.8 21.8 24.7 6.0 10.0 9.6 6.8 6.9 6.6 19.6 17.0 8.0 6.1 20.0  20.9  20.2 25.7 10.1 9.6 9.6\n       Rank(↓)   F1   24.1 30.4 32.0 33.0 32.0 21.2 16.4 19.1 21.1 19.9 16.0 24.2 22.5 21.8 20.6 22.3 22.2 23.3 5.0 8.9 10.2 5.7 6.7 5.6 19.0 15.7 10.2 6.6 19.1 20.8  19.3 24.9 9.9 9.4 10.9\n                BAC   28.3 24.0 28.1 22.7 29.5 22.8 13.2 12.7 14.2 21.4 13.1 27.5 23.5 22.5 20.9 22.4 17.1 24.2 7.1 9.9 3.9 3.9 6.2 3.7 23.0 17.2 14.4 10.1 22.9 25.0  23.5 28.7 14.0 13.5 14.9\n                 AP   50.9 43.2 35.3 40.0 32.1 51.0 52.5 52.6 52.5 50.8 52.5 51.1 51.7 51.4 51.9 50.7 50.8 50.7 64.6 62.7 60.5 62.4 63.8 62.4 54.8 54.1 61.2 62.8 54.1 54.4 54.1 51.4 62.8 63.2 62.5\n       Score(↑)  F1   74.7 68.4 56.7 64.2 57.4 74.6 75.1 75.0 75.0 74.5 75.2 74.4 75.1 75.0 75.3 74.6 73.6 74.6 79.7 78.7 76.7 78.7 79.3 78.7 75.6 75.8 77.0 78.5 75.4 75.4 75.4 74.5 78.2 78.3 77.3\n                BAC   74.7 76.0 71.2 76.5 70.8 74.9 77.6 78.0 77.7 74.8 77.8 74.4 76.4 75.8 76.4 75.7 77.8 76.0 82.1 80.8 83.1 82.9 82.5 82.9 75.4 76.8 75.6 77.7 75.0 75.1 75.0 74.5 77.0 77.0 76.0\n                 AP   24.4 29.9 33.3 29.5 33.3 23.8 17.8 17.2 18.4 23.8 17.8 23.9 21.3 22.3 20.5 23.9 23.0 23.6 3.5 7.5 10.6 7.8 4.3 7.8 17.2 18.2 12.1 8.0 18.4 18.6  18.8 23.6 8.9 7.6 9.6\n       Rank(↓)   F1   22.5 32.0 34.2 33.3 34.2 21.9 18.7 18.6 18.6 22.2 18.3 22.2 19.7 21.0 18.3 22.4 24.7 21.9 4.5 7.9 15.4 8.1 4.5 7.8 16.9 16.8 13.3 7.2 17.4 18.1  17.8 21.9 8.7 8.6 10.5\n                BAC   26.3 21.6 29.3 20.0 29.5 25.2 16.4 15.4 16.1 24.5 16.1 26.5 17.7 21.5 17.6 22.0 14.9 19.4 5.9 7.5 3.2 3.9 3.7 3.2 22.1 16.7 20.6 13.5 24.0 24.2  24.3 26.1 16.5 16.4 18.2\n                 AP   34.9 23.6 17.4 27.1 14.5 35.1 36.2 36.2 35.9 35.5 36.3 34.1 34.3 35.8 35.0 34.1 33.2 33.7 47.1 41.4 38.4 41.9 44.9 41.9 36.7 36.6 45.0 46.0 36.4 36.7 36.4 34.1 47.3 43.8 45.1\n       Score(↑)  F1   61.6 51.2 35.8 52.9 35.6 61.6 62.3 61.9 61.5 61.9 62.4 61.0 61.0 62.1 61.7 61.0 59.5 60.3 65.5 62.1 59.7 62.9 64.0 62.9 61.6 61.7 64.0 65.8 61.5 61.6 61.5 61.0 65.7 63.0 63.6\n                BAC   61.8 63.6 56.7 65.8 54.3 62.1 64.5 65.0 64.3 62.3 64.1 60.8 63.5 63.7 63.5 63.2 65.2 63.0 70.7 67.8 72.2 72.1 70.4 72.1 61.1 64.0 62.4 65.1 61.5 61.2 61.5 61.0 64.1 61.6 62.1\n                 AP   22.0 29.9 34.3 25.3 34.2 21.4 16.0 16.3 17.3 19.9 15.3 24.7 23.3 18.5 20.5 23.3 22.2 24.7 4.7 11.1 16.0 11.7 6.8 11.6 17.1 17.5 9.7 7.4 19.5 17.6 20.1 24.5 5.0 10.4 10.0\n       Rank(↓)   F1   17.0 32.8 34.4 31.7 34.2 17.7 12.7 14.5 16.9 15.7 13.7 21.6 21.4 14.5 17.6 21.3 25.3 23.3 5.7 16.7 22.7 14.0 9.0 13.7 17.2 17.9 12.1 6.5 18.1 17.5 18.1 21.3 6.7 13.7 13.1\n                BAC   23.1 19.2 31.6 13.7 32.3 22.5 16.7 15.1 17.5 21.7 16.7 27.7 17.0 15.3 17.1 19.9 13.9 18.7 5.6 7.8 2.9 2.8 5.7 2.3 26.4 16.3 20.7 15.5 24.1 26.3  24.9 26.7 15.9 23.4 22.6\n                 AP   42.6 18.9 15.9 33.0 13.5 44.2 45.0 44.1 44.9 44.3 44.6 41.7 37.1 42.2 41.9 34.3 34.7 34.4 57.5 50.1 32.9 35.5 43.3 35.5 45.0 40.5 56.4 56.0 48.1 46.6 48.1 41.7 58.9 48.9 58.1\n       Score(↑)  F1   74.0 50.6 35.2 68.0 32.9 75.0 75.1 74.7 74.8 75.1 75.0 73.6 71.9 74.4 73.7 70.3 70.2 70.1 74.7 68.6 56.3 59.8 68.5 59.8 74.3 71.9 75.8 76.6 74.9 74.9 74.9 73.9 78.7 73.4 77.8\n                BAC   74.6 81.8 70.5 79.9 66.2 75.1 75.8 76.1 75.6 75.2 75.6 73.1 77.2 76.1 76.0 76.3 79.4 76.0 85.9 83.0 88.0 87.3 85.7 87.3 73.5 77.6 72.4 74.4 74.8 73.2 74.8 73.1 75.8 73.5 74.9\n                 AP   19.2 32.7 34.2 24.0 34.8 19.5 14.8 16.0 15.7 16.7 17.8 22.0 21.0 17.8 19.5 25.2 26.2 24.3 4.5 10.8 21.0 18.8 12.7 18.5 16.7 19.3 9.8 9.0 13.0 16.2 13.3 21.3 6.7 10.2 6.8\n       Rank(↓)   F1   16.0 32.8 34.5 22.5 34.5 14.0 11.5 14.2 13.7 12.2 13.8 18.2 17.5 14.5 16.5 22.0 21.0 20.8 13.3 19.3 31.8 30.2 22.7 30.2 15.3 16.5 12.8 10.7 11.8 14.0 11.5 15.7 5.5 10.7 7.8\n                BAC   24.3 7.8 24.8 11.3 26.5 23.7 15.7 16.5 16.7 22.3 17.8 29.3 15.2 18.5 18.5 19.5 9.3 19.8 4.7 5.5 2.2 3.0 4.3 2.7 27.3 14.3 30.7 25.2  23.3  28.7  24.0 28.5 19.8 24.7 23.5\n*Abbreviations: Random   Undersampling  (RUS),  Cluster Centroids (CC), Instance Hardness Threshold (IHT), NearMiss (NM), Tomek   Links (TL), Edited Nearest Neighbors (ENN), Repeated  ENN",
+      "section": "C.1 Results with Additional CIL methods",
+      "page": 16,
+      "label": "Table 5"
+    },
+    {
+      "bid": "b0157",
+      "kind": "text",
+      "text": "*Abbreviations: RandomUndersampling(RUS),ClusterCentroids(CC),InstanceHardnessThreshold(IHT),NearMiss(NM),TomekLinks(TL),EditedNearestNeighbors(ENN),RepeatedENN (RENN),AllKNN(AKNN),One-SidedSelection(OSS),NeighborhoodCleaningRule(NCR),RandomOversampling(ROS),SMOTE(SMT),BorderlineSMOTE(BSMT),SVMSMOTE(SSMT), ADASYN(ASYN),SMOTEENN(SENN),SMOTETomek(STom),Self-pacedEnsemble(SPE),BalanceCascade(BC),BalancedRandomForest(BRF),EasyEnsemble(EE),RUSBoost(UBS), UnderBagging(UBA),OverBoost(OBS),SMOTEBoost(SMBS),OverBagging(OBA),SMOTEBagging(SMBA),Cost-sensitive(CS),AdaCost(AdaC),AdaUBoost(AdaBS),AsymBoost(AsyBS), XGBoost(XGB),LightGBM(LGB),CATBoost(CAT). Here, we provide additional benchmark results that incorporate hybrid sampling methods (SMO-TEENN (Batista et al., 2004), SMOTETomek (Batista et al., 2003)) and popular gradient-boosted decision tree (GBDT) models (XGBoost (Chen and Guestrin, 2016), LightGBM (Ke et al., 2017), CatBoost (Hancock and Khoshgoftaar, 2020)). These methods were not discussed in detail in the main paper, as our primary focus is on establishing a fair and unified comparison of representative class-imbalanced learning (CIL) techniques under consistent experimental settings. Hybrid sampling methods tend to be slower, more complex, and often underperform relative to their simpler counterparts, while GBDT models rely on specialized base learners with optimization strategies that differ fundamentally from the scikit-learn trees used throughout our benchmark, making direct comparisons less meaningful. But still, we include these results here for completeness, as they were frequently raised during the review process and help further contextualize the scope and applicability of CLIMB.",
+      "section": "C.1 Results with Additional CIL methods",
+      "page": 16
+    },
+    {
+      "bid": "b0158",
+      "kind": "text",
+      "text": "For implementation, SMOTEENN and SMOTETomek are adopted from the imblearn (LemaÃŽtre et al., 2017) package with their default configurations, ensuring consistency with widely used practice. For GBDTs, we evaluate XGBoost, LightGBM, and CatBoost under the same ensemble size as",
+      "section": "C.1 Results with Additional CIL methods",
+      "page": 16
+    },
+    {
+      "bid": "b0159",
+      "kind": "text",
+      "text": "the other ensemble-based CIL methods in the main paper. The extended results are summarized in Table 5. The latter full dataset-level results in Table 6-9 also include these new CIL methods. Hybrid Sampling Methods. The extended results highlight two consistent trends. First, the hybrid sampling methods SMOTEENN and SMOTETomek do not provide consistent benefits across imbalance levels. Their performance in terms of AP, F1, and BAC is typically comparable to or worse than their single-component counterparts (e.g., SMOTE or ENN/Tomek alone), and their average ranks remain relatively low. This confirms that the added complexity of combining oversampling and cleaning does not yield robust gains in practice. Advanced GBDTs. Second, the GBDT baselines (XGBoost, LightGBM, CatBoost) achieve strong overall results, often surpassing classical resampling-based methods, particularly under higher imbalance ratios. Nevertheless, they are not uniformly superior: ensemble-based CIL methods such as SPE, RUSBoost, and SMOTEBagging remain highly competitive, achieving comparable or better ranks in several imbalance groups. These findings indicate that while GBDTs constitute powerful baselines, well-designed CIL ensembles can match or exceed their performance, especially when tailored to severe imbalance scenarios.",
+      "section": "C.1 Results with Additional CIL methods",
+      "page": 17
+    },
+    {
+      "bid": "b0160",
+      "kind": "heading",
+      "text": "C.2 Pairwise comparisons between all CIL methods.",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0161",
+      "kind": "text",
+      "text": "esaB SUR CC THI MN LT NNE NNER NNKA SSO RCN SOR ETOMS ETOMS-B ETOMSMVS NYSADA NNEETOMS kemoTETOMS EPS CB FRB EE tsooBSUR gniggaBrednU tsooBrevO tsooBETOMS gniggaBrevO gniggaBETOMS tsoCadA tsooBUadA tsooBmysA evitisneS-tsoC tsooBGX MBGthgiL tsooBtaC Undersample Base 78%95%70%92%40%21%23%26%35%24%58%49%40%41%60%56%56% 0% 3% 18%12% 5% 12%32%29% 7% 5% 25%30%25%55%37%37%36% RUS 22% 82%47%86%19% 4% 4% 5% 16% 3% 23%11%12%12%11%49%49% 1% 3% 1% 1% 0% 1% 11% 7% 8% 3% 14%12%14%22%34%37%36% CC 5% 18% 26%60% 5% 1% 1% 1% 5% 0% 5% 5% 4% 5% 7% 40%44% 0% 1% 0% 0% 0% 0% 5% 1% 4% 1% 3% 7% 3% 7% 32%32%32% IHT 30%53%74% 78%27%11%10%15%27%11%32%29%23%26%26%47%44% 1% 14% 5% 5% 3% 5% 21%18%15% 8% 23%26%23%33%29%30%27% NM 8% 14%40%22% 11% 5% 3% 8% 11% 2% 10% 4% 5% 5% 1% 40%40% 1% 3% 3% 3% 0% 3% 4% 1% 3% 1% 5% 7% 5% 11%30%32%30% TL 60%81%95%73%89% 20%23%31%36%20%67%55%47%47%56%58%58% 3% 8% 18%14% 7% 14%33%33%12% 4% 33%36%33%70%36%38%40% ENN 79%96%99%89%95%80% 54%66%76%56%77%75%71%74%77%59%59% 4% 21%22%18% 8% 18%53%55%22%16%58%59%58%77%40%44%44% RENN 77%96%99%90%97%77%46% 58%77%48%78%74%71%71%75%62%60% 7% 19%25%18%10%18%52%52%25%16%55%56%55%75%38%42%42% AKNN 74%95%99%85%92%69%34%42% 65%46%68%67%63%64%72%60%59% 4% 18%21%14% 7% 14%51%52%22%16%56%48%56%73%38%41%41% OSS 65%84%95%73%89%64%24%23%35% 25%70%55%49%47%56%58%58% 3% 8% 19%14% 7% 14%34%37%12% 5% 37%41%37%70%36%38%40% NCR 76%97%100%89%98%80%44%52%54%75% 77%75%73%78%77%60%62% 4% 19%22%19% 8% 19%52%53%23%18%53%53%53%78%40%42%42% ROS 42%77%95%68%90%33%23%22%32%30%23% 41%34%39%53%56%58% 1% 3% 15%11% 7% 11%22%22% 8% 5% 26%19%26%44%36%37%36% SMOTE 51%89%95%71%96%45%25%26%33%45%25%59% 45%37%63%59%58% 1% 8% 18%11% 4% 11%26%30%12% 7% 33%34%33%59%40%41%40% B-SMOTE 60%88%96%77%95%53%29%29%37%51%27%66%55% 45%65%59%56% 3% 11%19%14% 5% 14%36%34%15% 5% 33%41%33%59%36%40%38% SVMSMOTE 59%88%95%74%95%53%26%29%36%53%22%61%63%55% 71%60%59% 1% 12%23%15% 4% 15%33%37%14% 5% 37%38%37%66%40%42%41% ADASYN 40%89%93%74%99%44%23%25%28%44%23%47%37%35%29% 55%56% 1% 5% 18%12% 3% 12%26%22%14% 7% 32%27%32%47%40%40%40% SMOTEENN 44%51%60%53%60%42%41%38%40%42%40%44%41%41%40%45% 54%29%33%36%34%33%34%40%38%32%30%38%37%38%41%15%21%18% SMOTETomek 44%51%56%56%60%42%41%40%41%42%38%42%42%44%41%44%46% 32%34%38%37%34%37%38%38%32%32%40%38%40%42%12%16%15% SPE 100%99%100%99%99%97%96%93%96%97%96%99%99%97%99%99%71%68% 89%80%63%59%63%96%93%74%64%99%99%99%99%55%54%55% BC 97%97%99%86%97%92%79%81%82%92%81%97%92%89%88%95%67%66%11% 53%48%29%48%85%82%47%36%89%90%89%97%52%49%51% BRF 82%99%100%95%97%82%78%75%79%81%78%85%82%81%77%82%64%62%20%47% 10%22%10%79%78%37%29%81%82%81%85%47%47%45% EE 88%99%100%95%97%86%82%82%86%86%81%89%89%86%85%88%66%63%37%52%90% 42%50%85%85%45%39%86%85%86%89%48%49%49% RUSBoost 95%100%100%97%100%93%92%90%93%93%92%93%96%95%96%97%67%66%41%71%78%58% 58%90%93%52%51%96%93%96%96%52%52%53% UnderBagging 88%99%100%95%97%86%82%82%86%86%81%89%89%86%85%88%66%63%37%52%90%50%42% 85%85%45%39%86%85%86%89%48%49%49% OverBoost 68%89%95%79%96%67%47%48%49%66%48%78%74%64%67%74%60%62% 4% 15%21%15%10%15% 48%12%11%52%60%52%73%41%41%42% SMOTEBoost 71%93%99%82%99%67%45%48%48%63%47%78%70%66%63%78%62%62% 7% 18%22%15% 7% 15%52% 19%10%52%58%52%77%40%42%44% OverBagging 93%92%96%85%97%88%78%75%78%88%77%92%88%85%86%86%68%68%26%53%63%55%48%55%88%81% 29%90%89%90%93%53%52%52% SMOTEBagging 95%97%99%92%99%96%84%84%84%95%82%95%93%95%95%93%70%68%36%64%71%61%49%61%89%90%71% 95%95%95%96%53%53%53% AdaCost 75%86%97%77%95%67%42%45%44%63%47%74%67%67%63%68%62%60% 1% 11%19%14% 4% 14%48%48%10% 5% 49%50%77%41%41%44% AdaUBoost 70%88%93%74%93%64%41%44%52%59%47%81%66%59%62%73%63%62% 1% 10%18%15% 7% 15%40%42%11% 5% 51% 51%81%41%42%42% AsymBoost 75%86%97%77%95%67%42%45%44%63%47%74%67%67%63%68%62%60% 1% 11%19%14% 4% 14%48%48%10% 5% 50%49% 77%41%41%44% Cost-Sensitive 45%78%93%67%89%30%23%25%27%30%22%56%41%41%34%53%59%58% 1% 3% 15%11% 4% 11%27%23% 7% 4% 23%19%23% 34%38%38% XGBoost 63%66%68%71%70%64%60%62%62%64%60%64%60%64%60%60%85%88%45%48%53%52%48%52%59%60%47%47%59%59%59%66% 48%56% LightGBM 63%63%68%70%68%62%56%58%59%62%58%63%59%60%58%60%79%84%46%51%53%51%48%51%59%58%48%47%59%58%59%62%52% 58% CatBoost 64%64%68%73%70%60%56%58%59%60%58%64%60%62%59%60%82%85%45%49%55%51%47%51%58%56%48%47%56%58%56%62%44%42% elpmasrednU Cleaning",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0162",
+      "kind": "text",
+      "text": "gninaelC Oversample",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0163",
+      "kind": "text",
+      "text": "elpmasrevO Hybrid",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0164",
+      "kind": "text",
+      "text": "dirbyH Undersample Ensemble",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0165",
+      "kind": "text",
+      "text": "elpmasrednU elbmesnE Oversample Ensemble",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0166",
+      "kind": "text",
+      "text": "elpmasrevO elbmesnE Cost-Sensitive",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0167",
+      "kind": "text",
+      "text": "-tsoC evitisneS GBDT",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0168",
+      "kind": "text",
+      "text": "TDBG 1.0",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0169",
+      "kind": "text",
+      "text": "0.8",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0170",
+      "kind": "text",
+      "text": "0.6",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0171",
+      "kind": "text",
+      "text": "0.4",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0172",
+      "kind": "text",
+      "text": "0.2",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0173",
+      "kind": "text",
+      "text": "0.0",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0174",
+      "kind": "caption",
+      "text": "Figure 5: Pair-wise win ratio (by AUPRC) comparison between all CIL algorithms. The number represents the ratio of datasets that the row method outperforms the column method on, i.e., a blue/red row means the row method consistently outperforms/underperforms others.",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17,
+      "label": "Figure 5"
+    },
+    {
+      "bid": "b0175",
+      "kind": "text",
+      "text": "To provide more detailed insights for model selection, we pair each combination of two CIL methods (denoted as A and B) and compute the proportion of datasets where method A outperforms method B. The results based on AUPRC are shown in Figure 5. Consistent with the analysis in Section 4.1, ensemble methods generally demonstrate a consistent advantage over non-ensemble methods across",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 17
+    },
+    {
+      "bid": "b0176",
+      "kind": "text",
+      "text": "most datasets. Among the ensemble approaches, SPE, OverBagging, and SMOTEBagging achieve relatively high win ratios. In particular, SPE, an efficient undersampling-based ensemble method, maintains a win ratio above 59% against all other CIL methods. This highlights the potential of ensemble approaches that incorporate informed undersampling strategies.",
+      "section": "C.2 Pairwise comparisons between all CIL methods.",
+      "page": 18
+    },
+    {
+      "bid": "b0177",
+      "kind": "heading",
+      "text": "C.3 Discussion on the Self-paced Ensemble",
+      "section": "C.3 Discussion on the Self-paced Ensemble",
+      "page": 18
+    },
+    {
+      "bid": "b0178",
+      "kind": "text",
+      "text": "Among all the evaluated CIL methods, Self-paced Ensemble (SPE) stands out as the most consistent top performer. Its advantage can be attributed to a few complementary factors.",
+      "section": "C.3 Discussion on the Self-paced Ensemble",
+      "page": 18
+    },
+    {
+      "bid": "b0179",
+      "kind": "text",
+      "text": "• Hard example mining: SPE retains difficult-to-classify samples during undersampling, which improves decision boundaries. • Noise robustness: The hardness harmonization mechanism balances informativeness and noise, avoiding the inclusion of overly noisy samples. • Self-paced learning: Inspired by curriculum learning, SPE introduces samples progressively from easy to hard, which stabilizes training. • Efficiency: As an undersampling-based ensemble, SPE trains on fewer samples per model, making it more efficient than oversampling or boosting strategies.",
+      "section": "C.3 Discussion on the Self-paced Ensemble",
+      "page": 18
+    },
+    {
+      "bid": "b0180",
+      "kind": "heading",
+      "text": "C.4 Comparison with BAF Benchmark",
+      "section": "C.4 Comparison with BAF Benchmark",
+      "page": 18
+    },
+    {
+      "bid": "b0181",
+      "kind": "text",
+      "text": "We also compare CLIMB with the BAF benchmark (Jesus et al., 2022). Both address imbalance, but with different goals and setups. CLIMB evaluates CIL methods on 73 real-world datasets with natural imbalance, using repeated cross-validation and standard metrics such as AUPRC, Macro-F1, and Balanced Accuracy. BAF instead focuses on fairness under distributional bias and temporal shift in a single fraud detection task, using CTGAN-generated synthetic data, temporal splits, and fairness metrics like TPR@5%FPR and FPR ratio. Thus, CLIMB offers a broad benchmark for CIL effectiveness, while BAF targets fairness in a specific application.",
+      "section": "C.4 Comparison with BAF Benchmark",
+      "page": 18
+    },
+    {
+      "bid": "b0182",
+      "kind": "heading",
+      "text": "C.5 Detailed main results on each dataset.",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 18
+    },
+    {
+      "bid": "b0183",
+      "kind": "text",
+      "text": "Due to space constraints, in the main results (Table 2), we reported the average scores and rankings for each metric by grouping the 73 datasets into four categories based on their imbalance levels. Here, we provide the complete results for each method on each individual dataset. Specifically, AUPRC, F1-score, and Balanced Accuracy results are reported in Tables 6, 7, and 8, respectively. Additionally, Table 9 presents the runtime of each method across different datasets. The dataset ordering in these tables follows the order defined in Table 3. We used color coding similar to Table 2 (i.e., blue represents better than no balancing, and red represents worse than no balancing, with deeper colors indicating larger differences) for improved clarity. Dataset-level Analysis. Although the overall conclusions of CLIMB are robust across datasets, a few cases deviate from the general trends. We intentionally phrased our main takeaways to avoid overgeneralization, and here we highlight notable examples to provide additional context:",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 18
+    },
+    {
+      "bid": "b0184",
+      "kind": "text",
+      "text": "• Undersampling ensembles on extremely imbalanced datasets (e.g., dis, satellite): Random undersampling based ensembles such as Balanced Random Forest (BRF), EasyEnsemble, and UBS can fail when the imbalance ratio is very severe. These methods discard most majority class samples, which results in insufficient training information and weak generalization. In contrast, approaches like Self-paced Ensemble (SPE) and BalanceCascade (BC) are more robust because they explicitly retain informative samples through hard example mining. • Cleaning based methods on long-tailed multiclass datasets (e.g., user-knowledge, allbp): Cleaning based methods such as Tomek Links, ENN, and RENN often underperform in long-tailed multiclass scenarios. Since multiple minority classes can be close to majority classes in feature space, these cleaning procedures tend to over remove minority samples. This reduces the model’s ability to learn rare class patterns and leads to degraded performance.",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 18
+    },
+    {
+      "bid": "b0185",
+      "kind": "text",
+      "text": "These exceptions are limited in scope and do not alter the overall conclusions of our study. Instead, they illustrate the importance of understanding dataset specific characteristics when selecting and applying CIL methods in practice.",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 18
+    },
+    {
+      "bid": "b0186",
+      "kind": "table",
+      "text": "                               Table       6:   Detailed         full    results      on    each      dataset        on    AUPRC           (×10−2).\n                                    Undersample             Cleaning                 Oversample         Hybrid       UndersampleEnsemble   OversampleEnsemble     Cost-Sensitive    GBDTs\n           Dataset          Base\n                                RUS  CC  IHT NM   TL ENN  RENN AKNN  OSS NCR ROS  SMT BSMT SSMT  ASYN SENN STom SPE  BC BRF  EE  UBS UBA OBS  SMBS OBA SMBA  AdaC AdaBS AsyBS CS XGB LGB  CAT\n         bwin_amlb          36.4 34.4 35.9 36.9 35.6 35.3 39.6 39.6 36.4 35.4 38.6 39.5 36.3 37.1 35.4 35.9 36.0 35.9 38.6 37.2 40.7 39.0 38.0 39.0 38.3 38.7 36.6 37.6 36.2 34.7 36.2 34.9 37.0 36.9 36.2\n          mozilla4          82.9 78.3 76.7 65.6 66.9 82.0 81.7 80.9 80.1 81.9 81.7 83.4 81.8 82.1 82.1 79.5 77.1 81.2 90.3 89.5 88.5 89.5 89.6 89.5 84.1 81.7 90.4 89.7 83.7 83.8 83.7 83.4 88.6 89.1 88.7\n            mc2             40.7 43.9 38.4 39.8 43.9 43.7 46.9 45.9 41.2 43.7 45.9 42.1 45.9 43.8 50.4 50.6 39.6 40.0 50.9 46.4 47.0 51.8 51.1 51.8 54.2 55.1 51.9 52.2 48.2 46.7 48.2 41.1 44.0 43.7 43.6\n       wholesale-customers  72.5 70.0 68.0 60.2 68.1 71.6 76.5 76.6 75.4 72.2 76.5 72.9 74.0 73.3 77.6 71.6 75.5 70.2 83.6 81.3 81.6 82.6 81.7 82.6 71.6 77.8 83.1 82.3 74.2 75.9 74.2 74.4 81.4 80.5 80.3\n        vertebra-column     57.2 55.7 59.7 56.9 54.2 53.3 62.6 61.3 62.4 53.5 61.7 55.1 58.3 61.1 64.7 60.6 60.0 62.1 66.1 63.5 64.5 64.9 67.4 64.9 61.5 64.5 65.4 65.6 62.0 55.8 62.0 56.5 65.5 62.1 68.0\n    law-school-admission-bianry 37.4 37.5 34.3 40.0 37.0 38.2 39.5 40.4 40.2 38.2 40.0 37.1 37.6 37.6 37.7 37.7 41.3 37.7 42.7 41.6 43.1 44.1 42.9 44.1 39.2 39.4 42.7 42.1 39.4 39.0 39.4 37.4 43.6 44.2 44.6\n          bank32nh          46.4 45.4 44.0 47.0 45.7 45.7 47.9 48.0 48.2 46.7 47.8 45.4 45.7 46.4 47.4 46.0 45.5 45.9 57.2 57.4 55.7 56.6 56.4 56.6 46.8 45.7 54.9 56.4 47.2 46.3 47.2 45.7 57.6 58.0 58.0\n          elevators         56.9 52.0 46.0 47.4 45.4 56.2 56.6 56.5 55.3 56.4 56.6 55.6 56.6 56.6 56.2 56.8 56.0 56.3 71.1 70.3 65.8 67.4 68.3 67.4 56.6 57.7 69.6 70.0 57.2 56.0 57.2 55.9 74.8 73.6 73.3\n          cpu_small         70.9 69.1 69.5 57.8 61.5 72.1 73.3 72.7 72.5 72.7 72.9 72.0 71.7 70.4 71.3 69.5 71.8 72.4 80.6 79.4 78.3 79.0 80.0 79.0 71.4 72.1 80.2 79.9 71.6 71.3 71.6 71.0 81.2 81.6 81.2\n   Credit_Approval_Classification 38.1 36.3 36.6 39.4 38.6 41.2 41.2 39.2 39.7 41.2 40.3 37.6 38.8 38.1 39.1 40.0 37.5 38.0 46.6 44.7 46.1 47.5 46.0 47.5 39.0 38.7 45.4 46.4 39.0 40.6 39.0 39.1 45.4 46.1 46.3\n          house_8L          61.2 58.0 54.2 52.0 47.7 61.7 62.6 62.4 62.5 61.9 62.2 61.7 61.2 61.4 61.0 59.4 64.0 60.8 72.0 70.9 68.6 69.9 70.3 69.9 61.4 61.1 71.6 71.2 61.7 61.7 61.7 61.2 71.8 72.3 72.7\n         house_16H          61.3 58.0 55.6 51.6 46.7 61.6 62.1 62.3 62.2 61.6 62.1 60.1 60.2 61.3 59.9 58.8 61.6 60.0 72.5 71.6 69.3 70.6 70.7 70.6 59.2 60.7 72.1 71.4 61.6 59.1 61.6 59.3 72.2 73.6 73.2\n          phoneme           67.5 61.1 62.4 50.8 54.8 66.1 66.1 65.9 66.1 66.2 66.1 66.2 66.2 67.5 66.7 65.9 64.5 66.9 76.9 74.8 70.7 72.3 73.9 72.3 65.5 66.5 74.6 75.3 68.7 66.0 68.7 65.7 73.1 73.0 68.8\n         ilpd-numeric       33.8 35.4 38.6 38.4 30.8 33.6 40.2 39.6 39.4 33.8 41.4 38.4 38.3 37.2 34.8 35.8 38.2 36.8 43.6 38.2 45.0 44.0 43.8 44.0 33.5 37.2 35.0 39.2 32.6 36.5 32.6 38.2 36.3 37.5 32.4\n        planning-relax      27.7 31.7 27.4 28.5 30.9 31.0 29.9 30.3 29.8 30.1 31.4 27.6 33.0 31.1 30.7 33.3 27.9 31.4 28.8 28.1 28.5 30.1 34.0 30.1 29.4 32.3 31.9 32.1 29.4 30.4 29.4 30.7 31.6 28.9 28.6\n         MiniBooNE          71.0 69.2 65.0 58.2 61.3 71.7 70.4 68.5 69.5 71.6 70.9 70.6 70.5 69.3 70.3 69.6 70.3 70.6 82.6 81.5 78.9 80.1 77.6 80.1 77.7 77.5 81.0 81.3 77.5 77.6 77.5 70.6 83.5 82.8 83.1\n         machine_cpu        78.9 73.2 76.3 63.4 78.2 77.5 76.2 75.4 76.2 77.5 77.7 77.7 82.9 83.8 82.9 81.2 71.7 83.8 84.5 80.5 81.3 85.4 85.7 85.4 78.4 80.8 81.0 85.0 78.9 81.7 78.9 77.9 78.3 80.8 85.1\n      telco-customer-churn  36.3 38.0 36.0 39.3 29.0 38.4 41.8 43.3 42.4 38.5 41.5 37.5 38.2 38.9 38.6 39.0 44.0 38.8 45.7 44.7 46.0 46.7 46.0 46.7 40.9 40.0 45.3 45.9 37.9 39.0 37.9 37.5 44.4 46.1 46.0\n          haberman          30.3 28.1 27.6 32.6 32.2 34.4 36.5 34.8 34.2 34.7 36.5 30.6 32.2 32.2 30.3 30.6 33.1 29.4 33.6 31.9 35.1 36.0 32.7 36.0 32.3 34.2 33.1 36.4 30.5 31.7 30.5 31.0 28.2 29.2 31.2\n           vehicle          88.6 80.2 81.8 69.3 80.0 86.8 89.9 88.7 87.3 86.5 88.8 85.6 84.9 88.6 88.0 89.0 84.2 85.7 95.4 91.4 92.4 95.5 95.7 95.5 86.6 87.5 96.3 96.5 89.4 86.8 89.4 87.2 95.0 95.7 94.6\n            cpu             93.8 90.1 90.6 72.0 93.8 93.5 93.8 93.8 90.9 93.5 93.8 91.4 91.2 92.4 91.4 95.4 81.3 88.2 98.2 95.3 92.9 92.9 96.7 92.9 92.5 94.0 95.5 95.5 93.8 92.5 93.8 91.1 94.0 98.2 98.2\n            ada             45.0 45.1 43.4 41.1 36.1 46.9 50.6 51.5 50.4 47.3 49.0 46.5 46.8 45.1 45.4 44.8 49.5 46.8 57.4 56.8 54.6 57.1 55.4 57.1 46.8 46.8 58.0 57.7 45.9 46.3 45.9 45.6 58.3 58.8 58.8\n           adult            47.5 45.4 41.0 41.9 32.3 48.6 48.9 48.4 48.8 49.0 48.9 47.2 46.9 45.7 46.9 46.1 49.6 47.3 55.6 56.0 53.2 54.9 54.4 54.9 50.5 49.1 56.0 55.6 49.4 49.8 49.4 47.5 59.7 59.8 59.1\n    blood-transfusion-service-center 27.8 30.1 27.7 31.1 25.7 29.2 32.6 34.0 31.2 29.0 33.4 27.8 28.1 27.1 29.5 27.7 34.7 29.2 34.0 30.9 33.6 35.7 34.9 35.7 31.2 29.8 33.9 34.6 29.2 29.6 29.2 28.7 30.6 32.8 38.5\n     default-of-credit-card-clients 29.1 28.1 26.0 29.3 24.6 29.7 32.0 31.5 32.1 29.9 31.7 29.1 28.2 29.2 28.6 28.3 32.1 28.5 37.6 38.3 36.6 38.1 37.2 38.1 32.9 31.2 37.3 38.0 32.1 32.2 32.1 28.8 37.5 38.7 37.7\n    Customer_Churn_Classification 37.7 35.5 26.0 32.9 27.3 38.8 41.1 40.4 41.1 38.7 41.2 37.3 37.7 36.9 37.8 36.6 42.3 38.0 48.2 49.3 45.7 47.6 44.3 47.6 43.9 43.3 47.7 48.6 42.6 43.1 42.6 37.7 50.9 51.1 50.7\n          SPECTF            26.7 28.9 34.0 31.0 23.2 27.9 34.4 35.9 39.1 30.3 38.3 29.7 26.9 32.0 30.3 31.1 35.9 26.7 39.4 39.1 42.2 43.3 39.3 43.3 31.4 36.2 40.2 36.8 25.6 29.4 25.6 30.1 37.1 33.2 32.3\n   Medical-Appointment-No-Shows 25.0 25.6 20.1 27.2 23.2 25.1 26.4 27.3 26.8 25.1 26.3 24.9 24.3 24.6 24.6 24.3 26.6 24.6 28.2 26.8 28.8 28.3 28.0 28.3 24.7 24.4 25.0 25.8 25.0 24.8 25.0 24.8 21.9 20.5 21.5\n        JapaneseVowels      85.6 75.4 76.6 64.6 66.3 85.6 85.9 86.1 85.8 85.5 85.6 85.4 85.9 85.6 84.1 83.9 83.8 84.7 94.5 91.8 88.5 91.7 93.9 91.7 86.5 86.0 92.4 93.3 86.2 86.5 86.2 86.3 95.0 95.2 92.9\n      ibm-employee-attrition 24.2 21.1 18.8 23.8 18.2 22.2 25.1 25.1 24.8 22.4 24.8 21.8 25.8 25.3 24.6 24.4 23.4 20.8 36.6 33.9 32.3 34.9 34.4 34.9 22.8 24.6 26.1 29.9 23.5 22.4 23.5 20.7 29.8 30.4 36.4\n     first-order-theorem-proving 30.8 26.3 24.2 26.4 22.4 29.6 28.1 28.1 27.9 29.7 28.1 29.8 30.5 30.8 30.9 30.2 27.5 29.6 51.3 48.6 51.2 51.7 51.8 51.7 51.2 50.6 53.0 52.9 51.2 51.0 51.2 29.9 52.9 52.6 49.4\n        user-knowledge      71.1 63.4 62.6 54.8 60.1 67.5 69.0 69.0 67.2 67.5 69.0 68.5 74.2 71.1 67.3 71.1 64.5 74.6 89.4 89.0 86.0 86.2 90.2 86.2 72.4 73.9 86.7 86.7 74.0 74.2 74.0 69.2 87.8 87.2 88.2\n      online-shoppers-intention 38.1 36.7 24.6 31.3 25.2 38.9 41.8 40.9 41.3 39.1 41.3 38.6 38.7 37.9 40.0 39.2 41.1 39.4 50.0 50.4 46.2 48.1 47.7 48.1 37.3 39.9 47.5 50.5 37.2 37.6 37.2 37.7 47.2 49.1 48.4\n            kc1             24.2 24.4 14.9 23.9 20.7 24.3 25.9 27.5 23.7 24.5 26.7 23.4 27.8 26.9 29.0 26.6 25.4 26.4 31.0 26.8 28.3 30.2 30.8 30.2 29.4 28.6 28.3 30.6 25.2 24.9 25.2 22.1 29.7 29.5 28.8\n        thoracic-surgery    17.1 14.9 16.8 17.6 17.8 17.7 17.8 18.1 17.4 17.6 20.4 18.0 19.0 19.2 20.3 19.7 16.1 19.7 20.5 20.7 20.3 20.0 22.5 20.0 16.7 20.6 16.1 16.6 16.9 17.4 16.9 16.9 16.4 16.9 14.9\n          UCI_churn         53.4 35.3 21.4 27.2 31.7 52.2 54.4 54.5 54.4 52.6 54.2 54.2 53.0 53.5 52.2 51.4 45.2 53.0 74.6 71.0 58.3 65.9 65.5 65.9 56.9 52.3 70.9 72.9 54.9 54.7 54.9 54.0 73.8 73.6 74.2\n      arsenic-female-bladder 23.9 24.2 23.8 26.3 19.2 26.2 27.7 28.9 30.1 26.2 30.3 20.4 21.6 25.1 21.8 20.7 26.3 21.8 28.5 27.2 27.3 30.5 28.4 30.5 23.2 24.3 25.0 29.4 26.5 21.4 26.5 20.8 26.1 26.8 22.7\n         okcupid_stem       40.2 41.9 38.5 43.8 37.5 40.7 41.7 41.7 41.4 40.7 42.6 40.2 40.2 39.8 40.4 40.2 43.6 40.6 56.9 50.6 57.1 57.9 56.7 57.9 51.0 51.5 56.9 56.3 50.8 50.4 50.8 40.4 59.4 60.1 59.7\n           ecoli            63.6 56.9 63.0 54.3 58.9 65.9 67.2 67.8 67.5 63.6 66.7 68.2 64.5 64.0 66.4 64.8 62.1 64.1 88.3 87.9 88.8 88.9 89.0 88.9 72.7 69.7 87.9 86.3 71.0 71.8 71.0 68.6 86.9 88.6 89.0\n            pc4             30.0 33.9 32.8 28.4 26.2 34.7 39.6 38.3 39.5 35.4 38.7 34.3 37.1 35.2 35.3 35.7 38.2 34.2 50.6 46.7 40.4 43.9 43.4 43.9 35.0 39.2 38.3 45.0 34.8 36.7 34.8 33.4 40.0 41.0 41.7\n        bank-marketing      27.0 26.0 13.9 23.6 18.0 26.6 32.8 34.7 33.7 26.6 32.0 22.0 27.0 26.3 27.4 26.8 33.3 27.5 36.8 36.0 33.4 35.5 36.5 35.5 24.5 26.4 25.5 29.3 27.3 24.5 27.3 25.5 28.4 30.7 28.8\n   Diabetes-130-Hospitals_(Fairlearn) 11.4 11.8 11.3 12.6 11.3 11.6 11.7 12.0 11.8 11.5 11.7 11.5 11.5 11.6 11.5 11.5 11.9 11.5 13.3 11.7 13.4 13.0 12.9 13.0 11.5 11.5 11.2 11.3 11.5 11.5 11.5 11.4 11.2 11.2 11.3\nOtto-Group-Product-Classification-Challenge 49.4 43.9 34.1 42.8 30.9 49.7 49.8 49.8 50.2 46.1 50.2 49.0 48.7 46.5 47.8 47.4 48.3 48.7 80.1 78.9 80.3 79.7 81.1 79.7 57.2 57.9 81.9 82.0 58.2 58.2 58.2 49.3 83.6 83.4 79.2\n          eucalyptus        63.2 49.7 38.5 41.9 39.5 61.1 59.4 57.8 59.4 61.1 59.5 61.2 62.5 62.4 62.7 61.5 56.9 62.1 85.1 82.4 84.1 84.8 86.2 84.8 66.6 66.0 87.4 87.0 69.1 65.6 69.1 60.9 87.9 87.2 86.1\n          pendigits         89.8 79.0 74.4 75.3 39.3 90.6 91.6 91.4 91.4 89.8 91.0 92.1 89.6 89.3 89.7 89.5 89.9 89.6 97.2 93.8 85.9 89.0 96.9 89.0 91.5 89.4 95.8 95.6 90.8 91.2 90.8 91.1 97.8 97.4 97.4\n            pc3             18.1 17.1 13.2 16.7 16.4 16.3 23.5 23.5 24.0 15.7 21.8 17.2 19.0 18.3 21.3 18.5 20.9 17.0 28.1 26.0 24.6 26.7 25.2 26.7 23.1 20.1 19.0 22.2 19.8 24.1 19.8 18.9 21.7 20.6 19.8\n        page-blocks-bin     69.2 57.5 45.5 57.6 30.9 71.1 73.7 73.4 72.2 71.5 73.2 67.2 69.5 69.2 72.3 65.9 69.5 68.4 78.6 78.7 67.1 72.0 78.5 72.0 76.3 70.0 78.0 78.7 75.6 73.3 75.6 69.3 77.2 76.4 78.0\n          optdigits         74.7 58.2 29.7 49.0 32.9 75.6 77.6 77.6 78.0 76.6 77.3 81.3 79.2 76.1 77.9 78.0 78.6 78.7 93.8 92.4 90.3 92.4 94.9 92.4 81.0 81.0 90.2 91.1 76.5 83.4 76.5 82.5 93.8 94.1 94.1\n        mfeat-karhunen      70.2 49.4 43.4 36.0 44.0 70.2 68.5 68.5 68.5 70.2 68.9 76.3 77.4 73.4 71.6 69.6 75.2 73.2 93.6 92.7 89.1 90.4 95.9 90.4 77.8 76.3 84.1 88.7 69.6 77.8 69.6 75.6 91.3 93.7 90.9\n         mfeat-fourier      90.8 81.0 43.6 71.6 40.4 90.8 90.8 90.8 90.8 90.8 90.8 93.5 93.5 95.3 97.2 97.2 91.5 91.0 99.1 97.8 99.1 98.7 99.6 98.7 94.4 94.8 97.3 98.7 92.7 94.4 92.7 96.3 97.8 98.7 98.7\n         mfeat-zernike      84.3 63.7 44.9 57.9 45.0 84.3 84.9 84.7 86.1 84.3 86.1 83.4 82.7 80.2 84.3 80.3 82.5 78.3 91.3 90.8 89.2 90.5 94.5 90.5 85.9 83.3 89.5 92.6 84.1 83.7 84.1 82.9 90.9 91.8 90.0\n      Pulsar-Dataset-HTRU2  70.7 45.3 36.3 53.0 18.9 71.0 72.0 71.9 71.6 71.0 70.4 69.2 62.3 70.7 70.2 63.2 62.5 62.1 80.3 78.4 70.5 74.1 76.1 74.1 69.2 59.7 79.7 79.7 71.1 69.7 71.1 69.4 80.0 80.0 80.2\n           vowel            86.2 54.5 37.4 67.1 39.8 86.2 86.3 86.2 86.3 88.8 88.2 78.4 84.7 91.8 83.2 82.0 84.7 84.7 94.9 82.8 78.0 80.7 96.9 80.7 82.3 86.5 97.0 96.9 85.4 81.5 85.4 78.8 97.0 92.9 96.0\n           heart-h          28.3 24.3 23.3 27.7 26.5 28.4 28.3 28.3 25.0 28.4 28.5 28.6 26.5 27.9 26.8 27.0 26.5 24.4 43.7 39.3 42.7 44.5 43.9 44.5 31.3 32.2 46.2 41.1 32.1 32.8 32.1 28.4 45.6 43.6 45.5\n            pc1             18.4 12.1 7.4 15.5 10.9 17.8 21.4 20.2 21.3 19.2 21.4 18.8 19.3 17.9 21.1 19.5 18.0 18.3 23.8 20.6 18.2 19.6 28.7 19.6 24.3 19.2 19.4 24.0 17.7 23.4 17.7 16.5 20.9 21.1 19.5\n         seismic-bumps      8.7  8.3 6.4 10.8 8.0 9.9 12.2 12.1 12.1 9.9 11.7 9.1 8.9  9.9  8.5  9.1  10.8  9.0 12.9 9.3 12.2 14.1 14.6 14.1 8.4 9.6 9.7 11.5 8.7  9.3  8.7  8.7 11.5 10.1 8.3\n        ozone-level-8hr     13.9 13.8 11.3 15.0 6.8 12.6 17.3 17.6 18.2 13.7 17.4 11.6 16.6 15.8 16.1 16.8 15.7 16.6 30.0 28.4 20.4 23.0 25.0 23.0 14.1 17.8 14.9 18.2 13.5 13.0 13.5 11.9 25.6 25.0 19.4\n       microaggregation2    26.3 24.8 24.3 27.4 21.8 26.3 26.2 26.2 26.2 26.5 26.3 25.6 26.7 26.8 27.0 26.5 27.2 26.8 44.0 38.5 44.2 44.7 44.8 44.7 29.0 30.4 45.6 46.2 30.4 29.1 30.4 25.8 48.1 49.5 47.1\n         Sick_numeric       70.6 44.3 25.6 45.1 13.1 70.9 70.3 70.5 69.1 70.7 69.1 69.9 64.2 70.6 66.8 65.0 55.9 62.2 80.0 72.0 59.9 67.2 69.3 67.2 71.0 63.2 75.1 74.0 68.2 69.5 68.2 71.7 78.1 76.9 77.0\n       insurance_company    7.4  7.6 6.0 9.0 6.1 7.2  8.3  8.6  8.1  7.3 8.2  6.9 7.3  7.4  7.1  7.3   7.5  6.9 10.0 8.1 10.1 10.7 10.1 10.7 7.4 7.0 6.8 6.7  7.2  7.2  7.2  6.9 7.3  6.7 6.8\n            wilt            62.9 35.4 31.2 52.0 14.1 65.7 67.0 66.6 67.0 65.7 68.0 63.6 66.1 68.6 66.4 68.4 61.2 66.3 75.9 74.6 53.9 60.3 78.0 60.3 62.1 67.0 73.9 78.0 62.6 65.3 62.6 64.6 75.5 73.1 71.6\n      Click_prediction_small 5.1 5.3 4.5 5.9 4.4 5.1  5.3  5.5  5.4  5.1 5.3  5.0 5.0  5.1  5.1  5.0   5.5  5.0 6.8  5.6 6.8 7.0 6.4 7.0  5.0  5.0 5.3  5.5   5.0  5.0  5.0  5.0 5.6  5.4 5.7\n           jannis           35.5 33.2 27.8 33.9 29.2 35.8 37.4 36.0 36.9 35.7 37.6 35.1 35.3 35.1 35.8 34.9 35.0 35.3 56.4 42.1 55.9 56.8 51.2 56.8 41.5 42.0 59.0 59.3 40.9 41.0 40.9 35.2 62.1 61.8 60.7\n           letter           84.9 46.6 24.2 60.3 16.7 84.7 84.9 84.9 84.9 84.7 85.3 86.4 84.9 84.9 85.7 82.6 80.9 82.5 95.5 94.3 71.2 90.0 94.8 90.0 86.7 84.3 91.5 91.8 85.8 86.1 85.8 86.3 94.4 94.9 91.2\n        walking-activity    33.7 27.9 25.3 27.5 15.2 33.3 34.6 34.6 33.7 33.3 34.6 33.5 33.2 33.8 34.0 33.7 34.2 33.4 64.9 53.2 64.3 65.4 65.5 65.4 41.1 40.0 67.8 67.3 42.1 39.9 42.1 33.7 67.8 46.2 61.4\n           helena           3.8  2.9 2.3 3.7 1.8 3.9  3.8  3.8  3.8  3.9 3.8  3.9 4.0  4.2  4.3  3.8   4.1  4.0 15.0 15.5 17.1 17.8 16.5 17.8 6.2 6.9 19.3 20.0 6.5 6.3 6.5  3.9 19.2 1.3 16.1\n         mammography        37.5 12.5 4.2 4.9 3.4 38.8 40.1 41.9 40.0 39.1 39.3 35.4 31.9 37.6 37.2 29.3 30.0 29.4 52.3 36.7 21.4 26.3 27.3 26.3 40.5 37.2 43.1 50.2 39.4 40.6 39.4 34.7 50.5 48.7 50.1\n            dis             26.7 7.4 1.9 17.2 3.4 29.5 36.6 34.1 38.4 29.5 36.1 29.1 27.8 24.4 27.0 22.7 26.2 16.5 39.7 36.0 12.1 14.5 25.6 14.5 30.4 25.1 33.6 33.7 28.9 31.8 28.9 25.4 42.1 43.1 36.1\n          Satellite         45.9 10.2 9.0 28.2 2.0 47.7 47.9 47.9 48.4 47.7 47.1 37.7 35.2 45.9 44.1 33.4 29.5 35.2 58.0 46.9 15.4 22.8 49.7 22.8 36.1 37.0 56.6 58.4 48.9 42.1 48.9 38.4 61.0 62.7 60.0\n   Employee-Turnover-at-TECHCO 2.2 1.9 1.6 3.2 1.5 2.0 2.3 2.4  2.3  2.2 2.2  1.8 2.3  2.6  2.5  2.3   2.0  2.2 2.6  2.4 2.3 2.6 2.5 2.6  2.1  2.2 1.8  2.1   2.1  2.0  2.1  2.1 2.0  2.1 2.0\n         page-blocks        66.6 52.3 45.4 57.7 36.4 73.1 75.6 74.7 73.8 73.1 73.0 68.1 69.3 70.6 71.2 64.7 64.6 66.3 89.9 84.9 87.3 88.4 90.1 88.4 86.0 85.7 90.9 89.7 86.4 85.6 86.4 69.1 90.8 90.7 91.1\n           allbp            56.7 40.2 37.3 48.9 37.2 55.2 49.9 51.1 50.5 55.2 52.2 54.4 56.3 56.7 50.8 53.9 55.6 54.8 77.1 68.2 74.4 77.2 77.2 77.2 56.6 61.4 83.1 78.3 61.7 59.0 61.7 58.0 80.5 79.7 84.7\n     CreditCardFraudDetection 57.5 1.5 0.3 42.9 0.2 57.4 57.6 54.6 56.3 58.2 56.8 59.0 31.3 53.2 55.6 28.6 30.2 31.3 77.6 62.4 5.7 7.7 14.7 7.7 58.5 31.8 72.6 73.7 60.5 59.2 60.5 57.1 77.1 15.2 74.9",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 19,
+      "label": "Table 6"
+    },
+    {
+      "bid": "b0187",
+      "kind": "table",
+      "text": "                              Table      7:    Detailed         full    results      on    each      dataset       on    macro        F1     (×10−2).\n                                    Undersample             Cleaning                 Oversample         Hybrid       UndersampleEnsemble   OversampleEnsemble     Cost-Sensitive    GBDTs\n           Dataset          Base\n                                RUS  CC  IHT NM   TL ENN  RENN AKNN  OSS NCR ROS  SMT BSMT SSMT  ASYN SENN STom SPE  BC BRF  EE  UBS UBA OBS  SMBS OBA SMBA  AdaC AdaBS AsyBS CS XGB LGB  CAT\n         bwin_amlb          54.5 50.9 52.8 53.4 50.2 53.0 57.4 58.6 53.8 53.3 57.2 59.9 54.6 55.5 53.3 54.4 53.0 54.1 58.4 55.9 60.3 58.4 57.6 58.4 58.2 58.1 53.3 56.2 53.9 52.8 53.9 52.8 56.3 55.7 48.4\n          mozilla4          91.9 89.9 89.0 82.4 83.3 91.6 91.4 91.1 90.7 91.5 91.4 92.2 91.5 91.6 91.6 90.5 89.2 91.2 94.8 94.6 94.2 94.6 94.6 94.6 92.5 91.5 94.9 94.6 92.3 92.3 92.3 92.1 94.1 94.1 93.8\n            mc2             61.7 63.4 55.9 57.7 60.8 64.4 66.3 65.7 60.4 64.4 65.8 61.5 65.3 62.9 69.8 69.1 58.6 59.5 68.7 66.3 65.3 70.3 66.7 70.3 71.7 68.8 67.5 68.6 69.0 66.0 69.0 62.0 62.7 63.9 61.4\n       wholesale-customers  86.3 85.3 83.7 78.1 83.8 86.1 88.8 88.9 88.3 86.4 88.8 86.8 87.0 86.9 89.1 86.2 88.1 85.1 92.2 91.3 91.7 92.1 91.6 92.1 85.9 89.0 91.9 91.8 87.1 88.1 87.1 87.2 90.9 90.7 90.8\n        vertebra-column     76.4 75.3 78.5 75.4 73.6 73.9 80.2 79.6 80.5 73.9 80.0 75.0 77.6 79.4 81.5 79.3 78.7 80.0 82.0 80.9 81.9 82.2 82.7 82.2 79.6 81.5 81.4 81.5 79.6 75.8 79.6 76.2 81.9 79.9 83.6\n    law-school-admission-bianry 58.7 57.7 50.3 58.5 55.9 59.7 59.7 61.8 59.5 59.7 61.6 58.4 59.0 59.0 59.1 59.1 62.8 59.1 64.6 63.6 64.5 66.1 64.8 66.1 60.8 61.2 64.1 63.5 61.1 60.7 61.1 58.7 65.0 65.3 65.6\n          bank32nh          69.3 68.0 66.2 66.8 68.0 68.7 70.5 70.1 70.2 69.5 70.4 68.4 68.7 69.3 70.1 68.9 67.0 68.8 77.5 77.6 76.4 77.3 77.0 77.3 69.6 68.6 75.2 76.9 69.9 69.1 69.9 68.6 77.4 77.7 77.5\n          elevators         77.4 73.8 68.0 68.2 66.8 77.0 77.3 77.2 76.4 77.1 77.3 76.5 77.3 77.3 77.0 77.4 76.9 77.1 85.4 85.0 83.2 83.8 84.2 83.8 77.2 78.0 83.9 84.4 77.6 76.7 77.6 76.7 87.2 86.1 85.7\n          cpu_small         86.2 85.5 85.6 77.5 80.7 86.9 87.6 87.3 87.4 87.2 87.4 86.7 86.7 86.1 86.4 85.6 87.0 87.1 90.8 90.5 90.4 90.6 91.0 90.6 86.4 86.9 90.6 90.7 86.5 86.3 86.5 86.2 91.2 91.3 91.2\n   Credit_Approval_Classification 62.2 58.7 56.7 60.0 60.2 65.3 64.4 59.0 62.3 65.3 64.3 61.6 62.7 62.0 63.1 64.0 60.6 61.7 70.2 68.6 69.1 70.8 69.7 70.8 62.9 62.7 67.5 68.4 63.2 64.6 63.2 63.2 68.7 69.2 68.5\n          house_8L          80.8 78.9 76.2 72.9 70.4 81.2 81.8 81.6 81.8 81.3 81.5 81.1 80.9 81.1 80.8 79.9 82.7 80.7 86.6 86.3 85.4 86.0 86.2 86.0 80.9 80.9 86.1 86.3 81.0 81.0 81.0 80.7 86.5 86.7 86.9\n         house_16H          80.9 78.9 77.2 72.4 69.7 81.1 81.6 81.6 81.6 81.1 81.6 80.0 80.3 80.9 80.2 79.5 81.3 80.2 87.1 86.8 85.9 86.5 86.5 86.5 79.5 80.6 86.6 86.7 81.0 79.4 81.0 79.5 86.9 87.6 87.4\n          phoneme           84.5 81.1 81.8 71.6 76.5 83.8 83.9 83.9 83.9 83.8 83.9 83.8 83.9 84.5 84.3 83.9 83.2 84.4 89.4 88.7 86.7 87.5 87.8 87.5 83.4 84.2 88.2 88.7 85.1 83.6 85.1 83.4 87.5 87.5 85.1\n         ilpd-numeric       58.2 58.3 60.5 57.0 50.4 57.9 61.1 60.2 59.6 58.2 63.5 63.7 63.6 62.3 59.6 60.7 60.1 62.0 68.0 63.3 68.0 67.6 68.0 67.6 57.9 62.0 58.9 64.4 56.5 60.7 56.5 62.8 61.2 62.6 53.9\n        planning-relax      43.7 49.1 44.0 44.2 48.5 52.5 48.5 44.9 45.1 51.2 47.7 45.6 56.3 52.5 52.6 53.2 42.9 53.9 47.9 47.3 45.8 50.9 53.1 50.9 51.0 54.4 49.4 50.0 48.4 47.5 48.4 48.2 53.3 48.0 41.1\n         MiniBooNE          86.8 86.2 83.9 78.9 81.7 87.3 86.9 85.9 86.5 87.3 87.2 86.6 86.8 86.1 86.7 86.3 86.8 86.8 92.5 92.2 91.2 91.7 90.5 91.7 90.1 90.3 91.6 92.0 90.1 90.1 90.1 86.6 93.0 92.7 92.8\n         machine_cpu        89.6 87.4 89.3 82.1 89.8 89.7 89.1 88.6 89.1 89.7 89.8 89.9 92.3 92.9 92.3 91.1 86.8 92.8 92.9 90.9 92.0 93.6 93.6 93.6 89.2 91.3 90.8 92.8 89.6 91.5 89.6 89.6 89.4 91.0 93.5\n      telco-customer-churn  64.0 64.3 58.7 61.0 51.2 65.9 67.1 68.8 67.2 66.1 67.1 65.2 65.9 66.4 66.2 66.5 69.8 66.3 72.1 71.3 71.5 72.4 72.0 72.4 67.2 67.4 71.3 72.1 65.6 66.6 65.6 65.3 70.8 72.0 71.8\n          haberman          55.9 49.5 48.3 52.5 55.2 59.2 62.7 59.4 58.2 61.1 62.7 55.9 58.1 58.3 56.8 56.3 59.5 55.1 59.9 56.5 60.6 62.4 58.9 62.4 58.6 59.9 59.4 63.3 55.5 57.6 55.5 56.8 52.5 54.4 56.3\n           vehicle          95.4 92.1 92.6 86.7 91.8 94.6 96.0 95.5 94.9 94.5 95.5 93.9 93.9 95.4 95.1 95.6 93.6 94.1 98.1 96.6 97.1 98.3 98.3 98.3 94.6 94.7 98.4 98.6 95.7 94.6 95.7 94.7 98.0 98.3 97.8\n            cpu             97.4 95.9 96.3 88.0 97.4 97.5 97.4 97.4 96.3 97.5 97.4 96.2 96.2 97.0 96.3 98.2 92.1 95.0 99.4 98.1 97.0 97.0 98.8 97.0 96.9 97.5 98.1 98.1 97.4 96.8 97.4 96.2 97.6 99.4 99.4\n            ada             72.7 72.2 69.1 64.8 64.0 74.1 76.4 76.9 76.1 74.4 75.3 73.8 74.0 72.8 73.1 72.6 75.5 74.0 80.6 80.3 78.6 80.4 79.4 80.4 73.9 74.0 80.5 80.7 73.3 73.6 73.3 73.1 80.7 81.1 80.8\n           adult            75.0 72.9 67.1 66.5 59.4 75.8 75.6 74.7 75.4 76.0 76.0 74.8 74.6 73.8 74.6 74.1 75.9 74.9 80.0 80.3 78.2 79.5 79.2 79.5 76.8 76.1 79.6 79.9 76.2 76.4 76.2 75.0 81.7 81.7 81.4\n    blood-transfusion-service-center 57.0 59.2 51.8 53.7 46.4 58.7 59.9 64.1 59.8 58.4 61.7 57.2 57.4 56.0 59.1 56.7 63.6 58.7 63.4 60.7 62.1 65.1 64.3 65.1 60.4 59.5 63.5 63.8 59.0 59.3 59.0 58.1 60.5 62.4 66.6\n     default-of-credit-card-clients 61.2 56.8 49.1 54.5 46.5 61.7 62.7 61.9 63.2 62.0 62.6 61.2 59.7 61.1 60.4 59.9 62.7 60.1 69.1 69.5 67.6 69.5 68.7 69.5 64.7 63.4 67.3 68.7 64.1 64.2 64.1 60.9 67.7 68.4 67.8\n    Customer_Churn_Classification 70.0 66.4 49.0 57.9 55.2 70.7 71.7 70.0 71.2 70.7 71.8 69.6 69.9 69.3 70.0 69.1 72.5 70.1 77.0 77.6 74.7 76.5 74.2 76.5 73.8 73.9 75.7 76.8 73.3 73.4 73.3 70.0 77.8 77.9 77.6\n          SPECTF            58.8 59.0 62.1 54.8 49.7 60.2 65.0 63.1 68.5 63.4 69.6 62.1 59.8 62.1 62.8 63.2 63.8 59.0 70.9 70.2 71.1 73.0 70.5 73.0 62.9 67.1 69.1 68.7 58.0 61.0 58.0 62.4 68.7 65.5 63.2\n   Medical-Appointment-No-Shows 58.7 55.6 34.7 51.2 45.7 58.6 57.7 55.7 56.8 58.7 58.1 58.7 57.3 57.8 57.9 57.3 58.4 57.7 61.0 60.7 58.3 60.7 60.5 60.7 58.4 57.5 57.9 59.8 58.8 58.5 58.8 58.5 49.3 45.2 48.6\n        JapaneseVowels      95.1 91.5 91.9 86.6 87.3 95.1 95.2 95.3 95.2 95.1 95.2 95.0 95.3 95.1 94.6 94.6 94.6 94.9 98.1 97.3 96.3 97.3 98.0 97.3 95.4 95.3 97.4 97.8 95.3 95.4 95.3 95.3 98.3 98.4 97.6\n      ibm-employee-attrition 62.2 54.4 36.3 53.3 44.6 60.3 63.2 63.2 61.9 60.7 62.6 59.7 63.8 63.2 63.1 62.7 58.9 58.7 72.5 70.7 67.5 70.8 70.7 70.8 61.2 63.0 60.8 64.1 61.4 60.7 61.4 58.7 65.6 66.1 67.9\n     first-order-theorem-proving 45.3 38.6 34.2 37.8 29.0 43.6 41.6 41.6 41.4 43.7 41.6 44.1 45.0 45.5 45.5 44.8 40.6 43.9 49.8 49.3 48.8 50.1 50.3 50.1 51.3 51.1 51.8 52.0 51.4 51.3 51.4 44.4 50.4 50.8 47.4\n        user-knowledge      80.1 74.9 72.8 66.4 72.0 77.3 77.2 77.2 75.9 77.3 77.2 77.7 82.9 80.1 77.4 80.1 74.6 83.0 85.1 85.6 82.4 83.1 84.4 83.1 79.0 80.9 81.6 81.2 76.0 76.0 76.0 78.3 82.7 82.9 83.9\n      online-shoppers-intention 73.9 71.0 54.4 62.4 57.1 74.4 75.7 75.0 75.6 74.5 75.6 74.2 74.2 73.7 75.0 74.5 74.8 74.6 80.5 80.7 77.4 79.0 78.7 79.0 73.4 75.0 78.6 80.7 73.4 73.6 73.4 73.6 78.8 79.7 79.3\n            kc1             63.4 60.5 33.0 53.9 43.1 63.5 65.0 66.1 59.9 63.7 64.2 62.2 66.3 65.7 67.5 65.3 62.4 65.2 68.1 65.0 62.8 66.2 67.5 66.2 67.4 67.1 65.0 68.5 64.2 63.9 64.2 61.2 67.5 67.0 65.1\n        thoracic-surgery    55.2 45.0 37.3 46.6 43.0 54.7 54.6 50.3 54.3 54.4 57.5 55.0 57.5 58.4 58.9 57.7 50.4 58.5 57.6 58.3 54.2 56.2 60.1 56.2 53.7 59.5 48.0 51.6 54.8 54.6 54.8 54.1 49.8 51.3 46.0\n          UCI_churn         82.4 70.2 50.0 59.8 66.7 81.9 82.9 83.0 82.9 82.1 82.8 82.7 82.1 82.4 81.9 81.5 77.8 82.2 91.1 89.8 84.6 87.9 87.8 87.9 84.0 81.9 89.3 90.3 83.1 83.0 83.1 82.7 90.4 90.3 90.4\n      arsenic-female-bladder 64.1 58.8 56.9 57.3 53.7 65.8 65.3 66.8 65.6 65.8 65.1 60.0 61.2 65.0 61.4 59.6 63.5 61.6 66.3 65.8 61.9 66.9 67.2 66.9 62.8 63.7 61.7 67.9 66.3 60.9 66.3 60.5 65.1 64.3 57.3\n         okcupid_stem       49.6 47.1 28.7 46.9 33.8 49.9 49.0 49.0 50.3 50.0 50.7 49.4 49.5 48.8 49.8 49.2 49.6 50.0 55.5 43.8 53.9 55.7 55.3 55.7 50.6 51.4 52.9 53.5 49.8 50.9 49.8 49.6 51.1 51.1 51.3\n           ecoli            75.9 69.3 73.3 67.0 70.0 77.4 78.0 78.8 78.4 75.9 78.1 78.7 75.6 75.2 77.8 75.7 73.6 74.0 81.6 81.4 82.2 83.4 82.4 83.4 76.6 76.0 82.2 79.8 77.1 79.1 77.1 78.8 83.6 82.0 83.7\n            pc4             70.1 70.5 68.5 61.8 61.8 73.6 74.8 75.5 76.0 73.9 74.7 73.2 74.6 73.7 73.7 73.9 74.1 73.1 81.6 79.8 73.7 76.5 76.3 76.5 73.4 75.9 75.1 79.1 73.6 74.4 73.6 72.5 75.9 76.7 76.2\n        bank-marketing      69.0 64.4 33.3 57.1 52.2 68.8 71.3 72.0 71.8 68.8 71.4 65.3 69.0 68.6 69.3 68.9 71.8 69.4 75.1 74.4 69.8 73.4 73.5 73.4 67.2 68.7 66.5 70.1 69.3 67.2 69.3 68.0 69.7 71.1 69.8\n   Diabetes-130-Hospitals_(Fairlearn) 51.0 43.3 15.4 40.4 31.8 51.4 51.2 50.7 51.1 51.2 51.2 51.3 51.2 51.4 51.0 51.2 50.7 51.2 51.1 51.5 47.8 53.7 51.8 53.7 51.1 51.2 47.5 47.7 51.4 51.0 51.4 51.2 47.4 47.1 47.5\nOtto-Group-Product-Classification-Challenge 65.1 59.1 46.3 55.9 43.6 65.2 64.6 64.6 65.4 62.2 65.2 64.7 64.4 62.4 63.8 63.4 63.4 64.5 74.9 75.2 74.1 74.0 76.5 74.0 65.3 65.1 75.6 76.7 65.7 65.6 65.7 65.1 77.2 76.9 73.5\n          eucalyptus        75.4 62.6 45.6 51.8 48.7 73.8 72.4 71.0 72.4 73.8 72.5 74.0 74.8 74.7 75.1 74.1 69.8 74.5 76.2 75.8 75.6 76.8 77.3 76.8 74.8 74.7 80.2 80.3 76.0 74.0 76.0 73.6 81.8 80.6 79.4\n          pendigits         96.9 93.4 91.7 92.0 72.0 97.1 97.5 97.4 97.4 96.9 97.3 97.6 96.8 96.8 96.9 96.8 97.0 96.8 99.2 98.2 95.7 96.7 99.1 96.7 97.4 96.8 98.7 98.7 97.2 97.4 97.2 97.3 99.3 99.2 99.2\n            pc3             62.0 55.3 41.9 49.5 48.7 60.7 64.3 64.7 65.4 60.1 64.1 61.4 62.6 62.4 65.1 62.4 63.1 61.0 69.0 68.7 62.3 66.2 65.3 66.2 66.7 64.8 61.1 66.2 64.2 67.1 64.2 63.2 64.8 63.4 61.2\n        page-blocks-bin     90.0 84.8 78.7 84.7 66.6 90.7 91.6 91.5 91.1 90.8 91.4 89.3 90.1 90.0 91.1 88.8 90.1 89.7 93.2 93.4 88.9 90.9 93.3 90.9 92.5 90.3 93.0 93.3 92.3 91.4 92.3 89.9 92.8 92.5 93.0\n          optdigits         91.9 85.1 66.0 80.2 69.3 92.3 92.9 92.9 93.1 92.6 92.8 94.1 93.5 92.5 93.1 93.1 93.3 93.3 98.1 97.7 97.1 97.7 98.4 97.7 94.0 94.1 96.8 97.2 92.5 94.8 92.5 94.5 98.1 98.2 98.2\n        mfeat-karhunen      90.2 80.7 77.4 71.6 77.5 90.2 89.6 89.6 89.6 90.2 89.7 92.3 92.9 91.4 90.8 90.1 92.0 91.4 98.0 97.7 96.7 97.1 98.7 97.1 92.9 92.5 94.8 96.3 89.9 92.9 89.9 92.1 97.3 97.9 97.1\n         mfeat-fourier      97.2 94.1 76.0 90.7 74.3 97.2 97.2 97.2 97.2 97.2 97.2 98.0 98.1 98.6 99.2 99.2 97.4 97.3 99.7 99.3 99.7 99.6 99.9 99.6 98.4 98.5 99.2 99.6 97.7 98.3 97.7 98.9 99.3 99.6 99.6\n         mfeat-zernike      95.2 87.6 77.5 84.9 77.3 95.2 95.4 95.3 95.8 95.2 95.8 94.7 94.6 93.8 95.2 93.8 94.7 93.2 97.3 97.2 96.8 97.2 98.3 97.2 95.7 94.8 96.6 97.7 95.0 94.9 95.0 94.7 97.2 97.4 96.9\n      Pulsar-Dataset-HTRU2  90.7 79.0 73.8 83.0 54.2 90.8 91.2 91.2 91.1 90.9 90.7 90.2 87.6 90.7 90.6 88.0 87.5 87.4 93.9 93.4 90.6 91.9 92.5 91.9 90.2 86.5 93.6 93.7 90.9 90.4 90.9 90.3 93.7 93.7 93.8\n           vowel            95.7 83.2 60.9 89.0 75.2 95.7 95.7 95.7 95.7 96.6 96.4 93.2 95.4 97.6 94.9 94.4 95.4 95.4 98.4 94.7 93.0 94.0 99.1 94.0 94.5 95.9 99.0 99.1 95.3 94.2 95.3 93.4 99.1 97.8 98.7\n           heart-h          35.9 26.3 20.2 33.0 30.9 35.6 35.9 35.9 26.6 35.6 35.9 33.8 32.0 35.4 33.9 34.0 28.6 26.6 41.0 36.0 36.7 37.5 35.0 37.5 32.0 35.2 38.9 40.0 34.6 32.8 34.6 34.9 38.9 34.7 35.8\n            pc1             65.3 52.7 30.7 56.4 45.5 65.1 67.0 66.8 67.4 66.2 67.7 65.8 65.6 65.3 68.1 65.9 62.3 64.7 68.1 65.1 58.3 61.8 72.1 61.8 69.5 66.3 64.2 68.1 64.9 69.2 64.9 64.2 66.7 67.1 64.8\n         seismic-bumps      56.0 46.9 14.0 49.2 30.2 57.6 58.4 56.9 59.0 57.8 57.8 56.9 55.5 57.4 54.7 55.5 56.7 55.1 58.5 54.0 52.9 58.2 59.0 58.2 55.3 56.3 54.8 57.8 56.0 56.8 56.0 56.0 58.8 56.2 52.2\n        ozone-level-8hr     62.5 55.0 44.8 56.5 32.8 61.4 65.5 65.6 65.2 62.7 64.7 60.2 64.5 64.2 64.1 64.8 61.6 64.5 73.1 72.9 62.0 65.9 68.3 65.9 62.5 65.6 60.3 65.3 62.0 61.5 62.0 60.5 69.6 68.3 64.4\n       microaggregation2    35.5 30.0 25.4 30.2 16.9 35.3 34.8 34.8 34.8 35.6 34.8 34.0 35.4 36.4 36.8 34.7 33.6 35.7 39.7 34.5 39.5 41.4 41.2 41.4 34.5 35.3 38.0 44.1 36.1 34.9 36.1 34.6 42.1 42.3 41.1\n         Sick_numeric       91.1 79.2 64.5 79.6 49.7 91.2 91.0 91.1 90.6 91.1 90.6 90.8 88.9 91.1 89.8 89.2 85.6 88.2 94.1 91.4 86.7 89.6 90.6 89.6 91.1 88.5 92.3 92.1 90.2 90.6 90.2 91.3 93.5 93.1 93.1\n       insurance_company    54.9 44.8 10.3 49.2 31.1 54.4 54.5 54.1 54.0 54.6 54.4 53.6 54.4 54.9 54.1 54.7 53.7 53.5 54.6 54.0 50.3 54.5 54.8 54.5 54.8 54.0 53.4 52.7 54.1 54.1 54.1 53.5 53.5 51.4 51.1\n            wilt            88.6 74.1 71.1 83.5 54.5 89.6 90.0 89.8 90.0 89.6 90.3 88.8 89.7 90.6 89.8 90.4 87.7 89.8 92.9 92.5 84.2 87.2 93.6 87.2 88.3 90.0 92.2 93.6 88.5 89.4 88.5 89.2 92.7 91.9 91.2\n      Click_prediction_small 52.9 41.1 13.1 43.9 15.9 52.9 53.4 53.6 53.6 52.9 53.5 52.7 51.0 52.2 52.4 51.0 51.4 51.2 51.3 52.9 46.4 52.8 50.8 52.8 52.8 51.4 51.4 52.3 52.9 52.8 52.9 52.8 51.1 50.5 51.0\n           jannis           44.4 39.5 24.6 35.0 31.5 45.1 45.6 40.5 44.0 45.1 47.1 44.7 44.6 44.6 45.4 44.1 41.4 44.6 51.1 43.1 51.5 53.7 48.6 53.7 45.6 45.6 53.6 55.6 45.0 45.4 45.0 44.9 55.6 56.0 54.3\n           letter           95.8 80.9 66.0 87.2 59.0 95.8 95.8 95.8 95.8 95.8 95.9 96.2 95.8 95.8 96.0 95.1 94.6 95.1 98.8 98.5 91.2 97.3 98.6 97.3 96.3 95.6 97.6 97.7 96.1 96.2 96.1 96.2 98.5 98.6 97.6\n        walking-activity    53.6 47.4 44.1 45.9 25.4 53.2 54.5 54.5 53.7 53.2 54.5 53.4 53.0 53.8 54.0 53.6 53.8 53.2 57.6 50.9 56.9 58.2 57.8 58.2 54.0 53.3 61.4 61.0 54.0 53.9 54.0 53.7 60.4 50.8 55.6\n           helena           11.6 8.7 7.2 11.1 5.6 11.4 11.6 11.6 11.6 11.4 11.6 11.7 12.3 13.2 13.1 11.6 12.0 12.2 17.4 16.2 18.6 19.7 19.5 19.7 12.1 13.0 21.8 23.1 12.4 12.2 12.4 11.7 21.2 2.0 19.2\n         mammography        79.6 58.6 39.7 44.4 29.2 80.2 80.7 81.4 80.6 80.3 80.2 78.8 76.6 79.5 79.1 75.5 74.7 74.9 85.5 75.2 67.1 71.3 71.5 71.3 80.5 79.2 80.8 84.7 80.2 80.5 80.2 78.4 84.4 83.7 84.0\n            dis             73.9 53.8 17.6 65.9 41.2 75.9 79.5 78.2 80.1 75.9 79.1 75.7 75.1 73.7 74.6 72.1 73.8 68.0 80.0 78.5 59.1 62.3 72.3 62.3 76.5 73.4 77.1 77.4 75.3 77.1 75.3 74.0 80.6 81.5 77.9\n          Satellite         83.0 56.9 56.7 73.0 31.3 83.6 83.9 83.9 83.9 83.6 83.3 79.6 78.4 83.0 82.3 77.6 75.1 78.4 87.3 83.3 62.4 68.5 84.3 68.5 78.9 79.1 85.4 87.1 84.1 81.4 84.1 80.0 87.9 88.6 87.4\n   Employee-Turnover-at-TECHCO 53.8 40.1 25.8 54.8 35.5 53.4 53.7 53.4 53.3 53.8 53.5 52.6 54.2 55.0 54.9 54.1 53.2 53.9 52.8 51.9 43.4 49.8 49.2 49.8 53.1 53.9 51.4 52.5 53.6 53.3 53.6 53.5 51.9 52.1 51.1\n         page-blocks        79.0 62.2 52.3 71.8 41.5 83.2 85.2 84.6 84.0 83.2 83.5 80.5 81.4 82.4 82.7 78.4 77.2 79.5 80.2 74.8 67.1 68.1 75.9 68.1 83.0 82.0 83.6 84.7 81.5 83.3 81.5 81.1 86.5 85.1 86.2\n           allbp            66.2 41.7 23.5 61.2 27.6 66.1 60.3 61.2 60.1 66.1 63.3 64.8 66.1 66.2 60.8 64.0 66.7 64.7 54.1 33.7 50.7 52.9 65.4 52.9 66.2 66.4 64.7 65.4 66.3 65.7 66.3 67.0 71.5 66.3 71.0\n     CreditCardFraudDetection 87.8 49.0 35.7 81.6 20.2 87.8 87.8 86.7 87.4 88.1 87.5 88.3 76.2 86.4 87.1 75.3 75.3 76.2 93.9 89.3 55.3 57.3 63.8 57.3 88.2 76.6 92.3 92.6 88.8 88.4 88.8 87.7 93.7 66.9 93.1",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 19,
+      "label": "Table 7"
+    },
+    {
+      "bid": "b0188",
+      "kind": "table",
+      "text": "                    Table       8:   Detailed         full    results       on    each      dataset       on    Balanced           Accuracy           (×10−2).\n                                    Undersample             Cleaning                 Oversample         Hybrid       UndersampleEnsemble   OversampleEnsemble     Cost-Sensitive    GBDTs\n           Dataset          Base\n                                RUS  CC  IHT NM   TL ENN  RENN AKNN  OSS NCR ROS  SMT BSMT SSMT  ASYN SENN STom SPE  BC BRF  EE  UBS UBA OBS  SMBS OBA SMBA  AdaC AdaBS AsyBS CS XGB LGB  CAT\n         bwin_amlb          54.6 52.3 55.4 57.1 54.0 53.4 61.2 61.2 56.1 53.7 58.9 60.0 55.2 56.1 53.5 54.9 55.2 54.4 59.0 56.5 61.9 58.8 57.7 58.8 58.1 59.0 54.4 56.3 53.9 52.9 53.9 52.9 56.3 55.9 52.6\n          mozilla4          92.0 91.0 90.4 86.4 86.0 91.9 91.9 91.6 91.5 91.9 91.9 92.2 92.1 92.0 92.1 91.4 90.3 91.7 93.6 93.6 93.6 93.8 93.7 93.8 92.5 92.0 93.8 93.7 92.2 92.3 92.2 92.2 93.1 92.9 92.4\n            mc2             62.1 65.8 58.5 61.3 65.8 65.3 66.8 66.2 63.6 65.3 67.1 62.7 65.1 63.1 70.3 68.8 60.4 59.9 69.5 66.4 67.1 70.7 66.1 70.7 71.6 68.3 66.6 67.5 69.0 66.2 69.0 62.5 62.2 63.7 61.4\n       wholesale-customers  86.5 87.0 84.5 83.7 85.3 87.1 89.7 90.3 89.9 87.8 89.8 87.6 87.4 87.8 89.9 87.6 89.0 85.9 92.2 91.7 92.8 93.0 92.5 93.0 86.4 89.1 91.9 92.3 87.2 88.3 87.2 87.4 90.6 90.8 91.2\n        vertebra-column     76.6 76.2 80.5 81.6 74.5 74.5 81.8 82.0 83.8 74.5 83.0 75.4 77.9 80.4 82.6 80.4 80.8 80.3 82.0 83.0 84.5 84.7 82.2 84.7 79.8 82.4 81.3 81.5 79.6 76.2 79.6 76.7 81.8 79.8 84.0\n    law-school-admission-bianry 58.8 59.5 54.5 63.7 58.9 60.0 62.5 63.2 63.7 60.1 62.8 58.4 59.0 59.0 59.2 59.2 64.3 59.1 65.6 63.8 66.7 67.1 65.8 67.1 60.5 61.1 63.4 62.9 60.9 60.4 60.9 58.8 64.2 64.4 64.7\n          bank32nh          69.3 70.3 69.1 73.8 70.8 68.8 72.2 72.9 73.6 69.6 71.9 68.3 69.5 69.3 71.2 69.8 71.3 69.7 78.1 77.9 79.5 78.4 77.3 78.4 69.4 69.5 74.0 77.1 69.9 69.0 69.9 68.5 76.6 76.8 76.5\n          elevators         77.6 76.1 71.6 73.9 71.6 77.5 77.9 78.0 77.5 77.6 77.9 76.6 77.8 77.9 77.6 77.9 78.2 77.5 84.2 84.0 84.0 83.6 83.6 83.6 77.2 78.5 81.8 82.7 77.7 76.7 77.7 76.6 85.6 84.1 83.4\n          cpu_small         86.3 87.2 86.4 83.7 83.5 87.3 88.3 88.4 88.6 87.5 88.0 86.7 87.2 86.8 86.8 86.5 88.4 87.5 90.0 90.5 91.7 91.4 91.5 91.4 86.4 87.3 89.7 90.3 86.6 86.4 86.6 86.3 90.6 90.7 90.6\n   Credit_Approval_Classification 62.4 60.8 61.8 65.7 64.5 66.1 66.8 65.8 65.2 66.1 65.5 61.7 62.7 62.4 63.2 64.3 62.5 62.1 70.8 68.4 72.1 72.3 70.5 72.3 62.9 63.0 66.0 66.9 63.3 64.7 63.3 63.5 67.7 68.2 67.0\n          house_8L          80.8 81.3 78.9 80.0 74.7 81.4 83.0 83.2 83.3 81.6 83.4 81.0 81.9 82.2 82.0 81.4 84.3 81.4 85.8 86.3 87.1 86.8 86.9 86.8 80.9 81.9 84.7 86.5 81.1 80.9 81.1 80.7 85.7 85.9 86.0\n         house_16H          80.9 81.3 80.1 79.7 73.8 81.5 83.5 83.2 83.3 81.5 83.4 79.8 81.2 80.9 81.4 80.8 83.6 81.1 87.0 87.2 88.0 87.8 87.7 87.8 79.3 81.4 85.8 87.2 81.0 79.0 81.0 79.3 86.4 87.1 86.8\n          phoneme           84.3 83.2 83.0 79.6 79.0 84.2 85.3 85.2 84.8 84.0 84.6 83.7 84.7 84.6 85.2 85.1 85.5 85.3 89.3 89.4 89.4 89.2 89.1 89.2 83.2 85.0 87.8 89.4 84.9 83.3 84.9 83.0 87.4 87.3 84.9\n         ilpd-numeric       58.9 62.0 66.8 67.2 54.5 58.5 69.2 68.6 68.4 58.9 70.1 64.1 64.5 63.4 59.9 61.2 66.0 62.9 71.2 64.3 73.3 71.6 71.1 71.6 57.9 62.8 58.9 64.6 57.2 60.9 57.2 62.9 60.9 62.2 55.3\n        planning-relax      44.4 54.7 46.3 48.0 54.2 53.2 50.4 51.2 52.6 51.7 55.7 46.1 57.6 54.4 53.0 54.5 46.5 54.9 49.3 48.1 48.8 51.1 54.5 51.1 51.2 55.3 53.0 51.8 48.9 48.6 48.9 49.1 53.4 50.3 48.8\n         MiniBooNE          86.8 88.2 86.6 85.6 84.3 87.8 89.6 89.5 89.6 87.7 89.6 86.5 87.5 87.2 88.1 87.5 89.5 87.4 92.5 92.9 93.3 93.0 92.1 93.0 89.9 91.0 91.4 92.3 90.1 89.8 90.1 86.4 93.2 92.9 92.9\n         machine_cpu        89.0 88.5 89.7 87.9 90.8 90.2 90.0 89.7 89.9 90.2 90.8 90.0 92.4 93.3 92.4 90.8 88.0 92.8 92.8 90.8 93.8 94.2 93.6 94.2 88.5 91.7 90.3 92.3 89.0 91.1 89.0 88.9 88.4 90.8 93.7\n      telco-customer-churn  64.2 68.1 66.8 71.5 55.4 66.8 72.8 73.8 73.7 67.0 72.6 65.3 66.5 67.1 66.9 67.4 74.0 67.1 73.4 71.6 75.7 75.7 74.7 75.7 67.5 68.0 70.0 71.6 65.8 66.4 65.8 65.3 69.9 70.8 70.5\n          haberman          56.4 52.4 52.0 61.9 60.5 59.9 63.9 62.3 63.0 61.6 62.8 56.4 58.8 59.1 57.1 56.8 61.2 55.4 61.1 57.0 64.7 64.2 60.0 64.2 58.7 60.4 59.0 62.5 55.7 57.8 55.7 56.7 52.5 54.5 56.3\n           vehicle          95.7 94.2 94.7 91.6 93.4 94.7 96.3 95.9 95.3 94.6 95.7 93.4 94.1 95.7 95.2 95.7 94.1 94.3 98.0 97.1 98.0 98.7 98.2 98.7 94.8 94.3 98.1 98.5 95.7 94.5 95.7 94.6 97.9 98.2 97.8\n            cpu             97.4 97.2 97.5 92.1 97.4 98.1 97.4 97.4 96.9 98.1 97.4 96.3 96.2 97.8 96.9 99.0 93.4 95.0 99.7 98.4 98.4 97.8 99.4 97.8 97.1 97.5 97.9 97.9 97.4 96.5 97.4 95.6 98.1 99.7 99.7\n            ada             73.1 75.9 76.8 75.8 67.9 75.0 79.0 80.0 79.8 75.4 79.0 73.7 74.8 73.5 73.7 73.5 79.0 74.4 81.1 81.1 83.4 83.9 82.5 83.9 73.4 74.5 79.1 80.5 73.6 73.4 73.6 73.2 79.5 80.1 79.2\n           adult            75.2 77.3 75.9 77.7 65.3 76.7 80.2 80.3 80.5 77.0 79.6 74.9 75.5 74.5 75.4 75.0 80.2 75.9 80.2 80.7 83.0 83.1 82.3 83.1 76.3 76.7 77.8 79.8 76.1 76.0 76.1 75.0 80.1 80.0 79.6\n    blood-transfusion-service-center 56.7 61.4 58.1 64.3 54.4 58.9 65.2 65.4 62.9 58.6 66.1 57.6 57.7 56.4 59.2 57.1 67.3 58.8 65.9 61.9 66.0 67.4 66.4 67.4 62.1 59.8 62.3 62.6 58.7 59.4 58.7 58.6 59.9 61.7 64.7\n     default-of-credit-card-clients 61.4 62.2 59.2 64.9 56.2 62.4 66.9 66.4 66.9 62.7 66.2 61.3 61.0 62.2 61.3 61.1 66.8 61.4 69.9 68.7 70.8 70.5 70.1 70.5 63.4 63.6 64.9 66.8 63.2 63.1 63.2 61.0 65.5 65.9 65.4\n    Customer_Churn_Classification 70.3 72.3 61.4 72.2 63.2 71.7 76.2 77.3 77.0 71.6 76.0 69.7 70.9 70.2 71.0 69.8 77.0 71.1 78.0 77.2 79.9 79.1 77.5 79.1 72.0 73.6 73.0 75.1 72.4 71.8 72.4 69.9 75.5 75.5 75.0\n          SPECTF            59.5 65.3 71.4 70.4 53.6 60.6 71.1 74.8 75.0 64.2 73.5 62.2 61.0 63.9 63.5 64.7 74.1 60.3 73.8 73.8 77.1 78.0 73.1 78.0 63.3 69.2 66.5 66.9 58.7 61.8 58.7 62.7 67.3 63.7 61.5\n   Medical-Appointment-No-Shows 58.9 61.7 49.6 65.5 57.7 59.5 62.7 64.8 63.6 59.5 62.3 58.8 58.4 58.7 58.9 58.5 62.7 59.0 64.5 61.6 66.9 64.9 64.5 64.9 58.4 58.5 57.1 59.2 58.9 58.5 58.9 58.5 52.1 50.3 51.7\n        JapaneseVowels      95.2 95.0 95.2 93.9 92.2 95.2 95.3 95.4 95.5 95.3 95.8 95.2 96.1 95.2 95.7 95.2 95.8 95.7 97.7 98.0 98.4 98.4 98.3 98.4 95.3 96.1 96.8 98.0 95.4 95.3 95.4 95.1 98.1 98.2 97.4\n      ibm-employee-attrition 62.9 62.1 58.3 67.9 56.0 61.0 64.2 64.0 65.9 61.4 64.4 59.9 65.2 64.2 63.6 63.8 65.0 59.1 73.9 70.5 74.6 73.8 72.3 73.8 61.3 63.7 58.7 61.3 61.7 61.0 61.7 58.9 62.7 63.0 63.7\n     first-order-theorem-proving 45.3 41.7 39.2 42.8 35.3 43.7 41.9 41.9 42.1 43.7 41.9 44.2 45.6 45.9 45.9 45.3 43.1 44.4 51.6 50.9 51.8 52.2 52.1 52.2 50.5 51.3 50.7 51.3 50.4 50.5 50.4 44.5 49.3 49.6 46.0\n        user-knowledge      80.2 76.4 76.8 69.1 74.3 77.3 79.2 79.2 77.1 77.3 79.2 77.6 84.3 80.2 77.9 80.2 77.0 84.5 85.6 86.2 83.5 83.9 84.9 83.9 79.0 81.0 81.1 81.2 76.2 75.3 76.2 78.5 82.1 82.0 83.0\n      online-shoppers-intention 74.4 79.8 70.6 79.3 70.9 75.3 80.8 80.8 80.1 75.5 79.8 74.2 76.0 75.4 76.3 76.3 81.1 76.5 81.6 82.4 85.8 85.5 85.0 85.5 73.0 76.5 75.8 80.2 73.7 73.4 73.7 73.6 77.0 77.7 77.3\n            kc1             63.2 67.8 47.5 69.6 64.7 63.1 65.5 68.8 66.8 63.3 69.1 62.4 67.4 65.9 68.1 65.9 68.3 66.3 73.0 67.8 73.4 73.9 73.6 73.9 67.7 66.7 62.2 67.0 63.3 62.7 63.3 61.2 65.1 64.4 62.1\n        thoracic-surgery    55.0 49.0 55.9 58.1 57.4 54.4 57.2 59.1 54.9 54.9 61.0 54.6 58.8 58.3 60.3 58.2 53.0 59.4 61.4 61.3 62.4 60.4 62.6 60.4 53.4 60.4 50.6 52.2 54.7 54.6 54.7 54.2 50.8 52.0 50.0\n          UCI_churn         83.4 80.3 68.0 75.6 78.2 83.5 84.5 84.6 84.5 83.6 84.0 82.5 84.2 84.2 84.6 83.7 83.5 84.6 90.2 89.1 89.0 89.8 90.0 89.8 84.1 85.0 86.6 88.1 83.6 83.3 83.6 83.1 87.4 87.1 86.8\n      arsenic-female-bladder 64.2 70.6 70.4 74.7 62.1 67.5 72.6 72.7 79.0 67.5 77.5 60.3 62.1 67.0 63.0 61.1 71.0 63.5 74.6 70.2 74.4 75.9 71.2 75.9 61.8 65.3 59.9 65.5 65.7 61.7 65.7 61.0 63.1 62.4 56.5\n         okcupid_stem       49.5 57.4 53.6 63.4 51.0 50.4 53.9 53.9 52.2 50.5 55.5 50.0 49.8 49.0 49.9 49.5 60.4 50.3 66.5 58.3 67.4 66.7 64.4 66.7 50.1 50.9 51.8 52.4 48.8 50.2 48.8 50.3 50.0 50.1 50.1\n           ecoli            74.7 73.4 75.1 73.3 73.3 76.7 78.5 80.3 78.4 74.7 78.0 80.4 77.4 76.7 77.8 77.5 75.4 76.0 83.7 82.3 83.9 84.7 84.1 84.7 78.0 76.9 81.2 79.8 76.4 80.2 76.4 79.3 83.3 81.3 83.6\n            pc4             71.2 81.6 81.7 82.0 77.9 74.1 84.3 81.9 81.6 74.8 82.8 74.0 77.8 76.6 75.3 76.5 82.7 75.4 85.9 84.6 88.6 89.0 88.1 89.0 72.3 78.5 71.8 78.8 73.1 73.6 73.1 71.9 73.5 73.9 72.0\n        bank-marketing      69.3 77.0 59.3 78.2 68.2 69.3 80.4 82.4 80.8 69.3 77.9 65.1 70.2 69.5 71.0 70.0 79.9 70.6 78.7 79.8 84.0 82.3 82.8 82.3 66.9 69.8 63.1 67.4 69.3 66.9 69.3 67.6 67.0 68.2 66.7\n   Diabetes-130-Hospitals_(Fairlearn) 51.2 52.8 50.5 56.3 50.6 51.7 52.4 53.3 52.7 51.5 52.2 51.3 51.4 51.6 51.3 51.4 52.9 51.5 57.6 52.2 58.3 56.1 56.1 56.1 51.2 51.2 50.2 50.3 51.5 51.2 51.5 51.2 50.1 50.0 50.2\nOtto-Group-Product-Classification-Challenge 65.0 63.8 55.5 62.3 52.1 65.2 64.5 64.5 65.2 61.8 64.4 65.0 65.2 62.9 64.4 64.1 67.4 65.2 77.8 77.3 78.4 77.3 77.7 77.3 65.6 65.9 73.2 75.0 65.5 66.0 65.5 65.3 75.2 75.0 71.4\n          eucalyptus        75.2 67.6 57.2 63.2 58.6 74.1 72.9 71.9 72.9 74.1 73.2 74.4 75.6 75.1 75.3 75.2 72.6 75.5 78.5 77.5 78.6 78.7 78.9 78.7 75.2 76.0 79.0 79.7 75.6 74.0 75.6 73.6 80.1 78.8 77.5\n          pendigits         96.8 97.6 97.3 97.6 88.1 97.0 97.8 97.7 97.7 96.9 97.5 97.4 97.5 97.0 97.7 97.1 98.1 97.0 99.2 99.1 98.7 99.0 99.5 99.0 97.3 97.3 98.7 98.9 97.3 97.6 97.3 97.1 99.4 99.4 99.3\n            pc3             62.7 68.9 61.5 70.3 69.5 61.4 75.0 77.1 74.2 61.0 71.1 62.2 65.4 65.3 67.6 65.2 71.2 63.8 77.8 72.9 79.7 79.3 77.4 79.3 64.8 64.8 58.3 64.5 63.6 64.7 63.6 63.8 61.9 61.1 58.4\n        page-blocks-bin     89.7 93.0 89.7 94.1 83.4 90.8 93.2 93.8 93.7 91.1 93.8 89.4 91.4 90.4 91.9 91.0 93.9 92.2 92.7 95.3 96.3 96.2 94.0 96.2 92.5 92.3 92.0 94.0 92.2 91.0 92.2 89.7 92.5 91.9 92.3\n          optdigits         92.1 93.6 85.3 92.4 85.7 92.3 93.1 93.0 93.1 92.5 92.8 93.1 93.9 93.1 93.6 93.8 94.3 93.9 97.0 97.7 98.5 98.0 97.7 98.0 93.5 94.2 94.9 95.7 92.5 94.2 92.5 93.9 97.0 97.1 97.2\n        mfeat-karhunen      89.0 91.5 89.2 87.8 91.1 89.0 89.5 89.5 89.5 89.0 88.9 91.4 93.2 90.5 93.6 90.7 93.4 92.9 96.9 97.1 97.3 97.2 98.6 97.2 91.9 93.3 92.6 94.0 88.1 91.9 88.1 91.4 95.9 96.7 95.7\n         mfeat-fourier      97.0 97.2 91.4 96.1 91.4 97.0 97.0 97.0 97.0 97.6 97.0 97.8 98.5 98.8 99.2 99.2 98.1 97.9 99.5 98.8 99.5 99.4 99.8 99.4 98.8 98.6 98.7 99.2 97.1 98.6 97.1 98.7 98.8 99.2 99.2\n         mfeat-zernike      95.5 95.0 92.2 94.2 90.4 95.7 96.6 95.9 96.7 95.7 96.5 93.6 95.8 94.9 97.2 93.7 96.4 95.2 96.1 96.6 98.0 98.3 98.3 98.3 95.4 95.6 94.9 97.1 94.6 94.3 94.6 94.3 96.1 96.2 95.6\n      Pulsar-Dataset-HTRU2  90.9 90.9 86.9 92.9 77.1 91.4 92.8 93.4 93.1 91.5 92.7 90.2 91.7 90.9 92.0 91.0 93.2 92.1 92.3 93.7 94.5 94.4 93.1 94.4 90.2 91.3 91.7 93.6 90.9 90.1 90.9 90.3 92.2 92.1 92.2\n           vowel            95.7 93.9 80.8 96.1 89.1 95.7 95.2 95.7 95.2 95.9 96.3 92.8 97.6 98.1 98.0 95.9 97.6 97.6 98.2 97.0 98.1 98.3 99.8 98.3 94.5 97.7 98.3 98.8 94.2 94.4 94.2 93.8 98.3 97.1 97.8\n           heart-h          36.5 28.5 25.1 35.9 31.9 36.7 36.5 36.5 28.7 36.7 36.5 34.3 33.0 37.0 34.5 35.1 29.9 27.5 42.9 38.0 38.8 38.7 35.7 38.7 32.6 36.5 37.7 38.9 34.9 33.0 34.9 36.3 37.8 34.1 35.4\n            pc1             66.9 67.6 53.1 75.6 66.7 67.2 74.1 71.9 73.4 68.0 70.9 64.5 69.6 68.1 69.4 68.1 73.3 69.3 76.5 76.9 80.3 79.2 75.1 79.2 68.1 68.9 61.5 66.2 65.7 67.5 65.7 64.0 64.5 65.0 61.1\n         seismic-bumps      56.4 59.3 48.3 68.0 59.5 58.5 66.2 68.3 66.2 58.8 64.5 56.5 57.2 59.3 55.8 58.4 63.4 57.2 68.1 63.3 70.7 71.7 72.0 71.7 55.5 58.9 53.5 55.6 56.2 56.5 56.2 55.8 56.6 54.7 52.0\n        ozone-level-8hr     62.8 74.8 72.4 76.1 52.6 61.6 66.0 69.4 71.5 62.9 66.9 60.3 68.9 67.4 67.8 69.5 71.1 68.9 80.7 76.8 83.1 83.0 82.3 83.0 61.7 70.5 57.1 62.2 61.9 60.9 61.9 59.9 64.8 63.4 60.2\n       microaggregation2    35.6 36.0 33.7 40.4 28.6 35.4 35.3 35.3 35.3 35.8 35.0 34.2 38.7 38.5 38.7 38.2 41.6 39.3 48.7 43.3 49.1 49.4 48.2 49.4 34.6 38.6 36.3 46.2 35.9 35.0 35.9 34.8 39.6 39.7 38.7\n         Sick_numeric       91.6 93.6 87.8 93.3 76.7 92.0 92.1 92.6 91.9 92.0 91.5 90.0 91.7 91.6 91.2 90.7 91.3 91.4 93.2 96.0 95.6 96.1 93.3 96.1 89.5 90.6 89.6 90.6 90.9 89.2 90.9 89.9 92.1 91.5 92.1\n       insurance_company    55.0 59.7 50.5 64.6 50.8 54.6 59.5 62.0 59.8 54.9 59.1 54.0 54.7 55.0 54.3 55.0 57.0 53.7 65.4 61.3 68.3 67.7 65.4 67.7 54.1 53.5 52.9 52.2 53.5 53.5 53.5 53.8 52.7 51.4 51.3\n            wilt            88.5 92.0 91.8 94.8 79.0 90.2 91.3 92.4 91.5 90.2 92.4 88.5 93.0 92.8 92.3 94.4 94.1 93.2 92.8 94.8 95.4 95.4 93.8 95.4 87.4 93.1 90.7 95.1 88.5 89.5 88.5 88.9 91.3 90.2 88.0\n      Click_prediction_small 53.2 57.3 50.1 61.2 49.3 53.3 54.4 55.1 54.9 53.3 54.5 52.8 53.9 53.8 53.8 53.8 56.7 53.8 62.9 56.3 64.9 62.7 61.4 62.7 52.8 54.0 51.3 51.8 53.1 52.8 53.1 52.8 51.1 50.8 51.1\n           jannis           44.5 46.7 36.3 45.7 36.0 45.2 51.8 51.7 51.7 45.3 47.9 44.8 47.1 46.4 47.3 47.3 48.9 47.1 61.4 50.4 61.8 61.6 54.2 61.6 45.8 48.6 52.4 54.3 44.8 45.6 44.8 45.0 54.5 54.7 53.4\n           letter           96.5 96.1 92.7 97.0 88.0 96.2 96.4 96.4 96.2 96.2 96.7 96.3 96.2 96.5 96.4 95.0 95.4 95.2 98.4 98.8 98.6 98.9 98.5 98.9 96.3 95.6 96.7 96.4 96.6 96.3 96.6 96.5 97.9 97.8 96.2\n        walking-activity    53.6 51.0 47.5 51.7 31.7 53.2 54.2 54.2 54.1 53.2 54.2 53.4 54.3 54.8 55.0 53.6 57.3 54.6 63.8 56.4 63.6 64.1 63.8 64.1 54.1 54.7 61.8 62.0 54.0 54.0 54.0 53.7 60.8 51.5 56.1\n           helena           11.5 10.6 9.3 12.5 8.6 11.5 11.5 11.5 11.5 11.5 11.5 11.8 13.4 13.7 13.7 11.5 14.1 13.3 21.5 23.0 24.5 24.9 20.6 24.9 12.3 14.2 21.1 23.1 12.3 12.4 12.3 11.8 19.5 2.5 18.8\n         mammography        79.3 86.9 71.4 74.1 65.5 80.5 83.0 82.6 83.0 80.3 83.9 78.0 84.0 83.0 84.6 81.2 86.4 83.6 86.4 85.0 90.5 90.0 91.3 90.0 77.0 84.0 74.7 83.2 79.9 77.0 79.9 77.6 80.4 79.6 78.9\n            dis             73.6 84.1 58.2 84.9 75.4 76.2 79.8 80.6 80.7 76.3 79.8 73.0 76.9 75.3 76.1 77.7 81.8 73.1 89.0 86.4 90.1 88.9 84.9 88.9 73.9 78.6 71.4 72.4 74.6 74.0 74.6 72.1 74.8 76.5 72.3\n          Satellite         85.0 87.7 84.8 90.7 62.2 84.4 85.7 85.7 85.5 84.4 86.2 79.1 85.4 85.0 85.0 84.7 85.8 85.4 86.5 88.3 91.9 93.3 90.9 93.3 78.4 86.7 78.0 82.6 85.1 79.8 85.1 79.1 82.6 84.0 82.0\n   Employee-Turnover-at-TECHCO 53.2 59.8 54.6 60.2 53.1 53.1 55.7 57.3 56.3 53.5 53.5 52.0 53.8 54.7 54.4 53.7 54.4 53.5 63.6 60.1 66.2 63.9 63.7 63.9 52.4 53.5 50.9 51.6 53.0 52.6 53.0 52.8 51.2 51.3 50.8\n         page-blocks        80.3 86.7 79.1 77.4 71.9 83.5 85.3 84.7 84.3 83.5 83.6 81.8 84.7 85.4 85.2 84.9 87.5 83.5 95.0 95.0 94.2 94.1 94.7 94.1 82.7 86.0 83.3 85.9 81.5 82.3 81.5 82.3 87.0 84.7 86.5\n           allbp            66.9 82.1 72.5 73.8 74.0 64.6 58.0 58.2 56.5 64.6 60.2 65.2 72.6 68.3 65.2 69.6 76.3 71.0 89.5 75.9 91.0 89.8 86.7 89.8 66.3 71.3 62.5 65.4 65.6 63.3 65.6 65.7 68.6 65.7 68.5\n     CreditCardFraudDetection 88.6 90.6 74.1 92.2 60.8 88.9 90.5 90.0 90.4 88.9 90.1 87.3 89.6 87.8 90.1 86.9 90.7 89.6 91.8 92.4 94.1 94.2 93.3 94.2 87.3 89.3 88.0 88.7 89.1 87.2 89.1 86.9 90.2 78.8 89.5",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 20,
+      "label": "Table 8"
+    },
+    {
+      "bid": "b0189",
+      "kind": "table",
+      "text": "                                   Table       9:   Detailed         full    results       on    each      dataset       on    runtime         (ms).\n       Dataset      Base RUS C U C ndersam I p H le T NM TL ENN REN C N leanin A g KNN OSS NCR ROS SMT Ov B e S r M sa T mple SSMT ASYN SENN Hybrid STom SPE BC Und B er R s F ampleEn E s E emble UBS UBA OBS Ov S e M rs B a S mpleEn O se B m A ble SMBA AdaC A C da o B st S -Sensiti A ve syBS CS XGB GB L D G T B s CAT\n       bwin_amlb    6.8  3.8 15.2 588.0 4.0 5.0 7.4  30.1 13.5 14.2 8.6  4.2 5.4  7.4  12.4 8.4 33.4 23.2 331.1 339.6 182.7 309.5 391.7 324.9 562.5 650.8 424.3 574.9 447.4 394.1 439.9 4.0 272.5 74.0 133.1\n       mozilla4     34.0 21.6 1445.1 4683.8 59.2 72.0 137.2 490.0 111.9 180.9 159.1 35.6 57.4 81.4 1724.8 89.2 204.9 211.9 2066.3 1973.1 1135.8 1926.5 2744.7 1912.8 4319.8 4665.6 3185.8 4464.1 4039.8 3804.6 4033.1 35.8 264.1 184.7 220.0\n        mc2         1.8  1.4 22.8 412.0 2.0 2.8 4.0  6.4  4.0  4.0  4.5  2.4 4.0  3.8  7.0  3.6 17.1 7.5 289.4 251.3 153.0 223.2 233.9 212.7 468.7 384.5 249.8 314.0 216.0 237.8 218.1 2.2 500.3 167.3 234.9\n     wholesale-customers 2.2 2.0 15.6 483.0 3.0 4.3 5.3 13.8 21.1 8.8 8.5 2.2 3.6 5.6  7.7  4.6 32.1 19.7 234.7 227.4 152.7 210.1 205.7 217.8 314.0 340.4 233.9 339.2 195.6 192.3 195.2 1.8 413.7 1697.6 157.1\n     vertebra-column 1.0 1.6 9.0 426.3 2.4 2.4  4.0  12.8 5.4  6.2  5.8  1.4 3.0  3.8  5.8  3.4 31.5 18.6 202.1 186.8 140.4 203.9 219.8 202.7 255.0 302.3 218.4 299.7 154.7 170.5 161.0 1.4 237.2 56.8 105.1\n   law-school-admission-bianry 39.7 29.2 2989.7 4231.6 213.1 362.9 324.3 4902.8 1903.1 603.7 852.0 51.3 198.6 429.6 5917.3 418.7 1376.1 975.9 3513.4 3640.4 1217.3 3264.7 3113.1 3240.3 6999.0 12094.0 5698.5 11381.4 5006.4 5186.8 5129.1 49.2 267.1 194.0 233.3\n       bank32nh     201.5 107.4 807.1 9568.5 159.8 326.8 245.5 479.5 950.3 361.0 335.8 235.0 318.1 343.0 969.8 362.1 340.3 531.1 9159.3 9385.4 5544.9 9501.8 20479.8 9490.1 26646.9 33913.7 18378.3 23142.3 22409.9 21346.6 22636.8 211.1 352.4 187.3 324.3\n       elevators    74.8 47.2 2234.0 5836.4 155.6 541.3 501.2 3050.8 838.7 624.0 689.1 85.5 180.4 312.7 1821.2 333.0 284.2 326.5 4227.1 4213.5 2390.0 4211.4 6506.5 4222.4 9354.2 14430.7 7879.3 14603.9 7632.1 7224.1 7592.4 68.3 288.5 247.0 256.6\n       cpu_small    43.4 25.4 583.3 3747.3 111.6 204.8 233.6 1068.4 645.8 325.7 286.1 53.3 107.8 167.9 370.9 186.4 754.4 547.3 2490.6 2405.5 1278.5 2335.3 3501.5 2358.9 6015.1 8119.0 4390.6 6527.4 5012.5 4770.8 4962.3 47.6 273.6 173.0 184.8\n  Credit_Approval_Classification 5.4 3.6 37.2 630.0 5.0 7.9 6.8 7.6 9.8 11.6 22.6 8.0 11.0 12.8 26.2 10.5 33.2 29.8 418.6 416.7 196.7 394.4 489.3 378.4 749.1 1012.2 616.6 810.7 489.0 542.5 532.1 4.0 325.9 288.6 220.9\n       house_8L     132.3 76.7 3239.4 9850.5 372.2 767.4 1028.1 3412.6 5327.3 3218.4 2836.1 157.0 484.7 1369.7 9715.4 1406.9 3566.2 2373.0 12746.5 14529.8 5977.8 6511.0 15241.0 8826.1 48039.0 54452.8 20050.6 18944.1 15453.1 15462.0 15755.9 137.2 287.3 205.9 251.7\n       house_16H    292.0 171.9 4210.7 19484.0 362.0 1181.5 972.5 3529.1 1794.5 1363.3 1282.7 350.1 541.3 732.6 3846.4 816.0 735.2 927.1 13168.7 15406.8 9104.9 14308.7 23041.9 14226.6 39188.7 51926.8 27528.0 40540.8 32000.0 32086.1 32211.3 311.8 322.6 186.6 290.7\n       phoneme      18.0 12.0 238.6 2420.8 21.6 27.7 26.7 76.2 43.9 68.2 62.6 22.3 34.6 38.4 243.7 46.7 107.4 96.6 1067.2 1088.1 659.2 1060.6 1449.9 1046.8 2619.8 3332.5 1772.9 2289.4 2159.5 2079.5 2141.4 21.0 254.0 165.1 145.0\n      ilpd-numeric  3.2  2.1 16.9 571.4 3.4 4.4 5.7  5.6  12.2 10.2 10.2 3.0 5.2  7.0  12.8 7.8 33.5 22.2 286.3 257.1 166.0 264.3 281.9 258.1 430.9 536.5 345.7 471.0 286.0 322.1 303.6 2.4 268.3 83.9 138.4\n      planning-relax 1.6 1.6 5.4 433.5 3.0 3.2  3.6  3.4  4.4  5.4  5.6  2.0 5.0  5.1  6.0  4.0 33.4 19.1 233.6 211.7 137.8 196.2 207.6 195.3 297.5 336.5 224.8 308.1 180.1 195.6 183.2 1.8 342.5 22.7 81.7\n      MiniBooNE    11421.9 5354.3 352768.8 350197.9 13489.4 50621.8 38412.4 213900.5 83752.8 58883.8 50310.3 14874.9 21436.0 30543.4 191814.8 31782.7 22782.6 32378.0 379865.7 452074.4 44202.2 481420.7 846681.6 486466.0 1598043.1 2183156.2 1132603.5 1665075.7 1245098.1 1213771.8 1221899.0 11828.5 700.9 438.5 1566.4\n      machine_cpu   0.8  1.2 5.6 379.9 2.0 2.2  2.4  4.2  4.4  4.6  5.0  1.0 1.8  3.6  4.4  3.0 30.8 17.3 186.3 164.7 124.1 168.0 165.6 167.8 196.7 184.3 170.6 250.7 108.4 104.8 101.7 1.0 284.1 35.6 70.1\n    telco-customer-churn 24.8 13.8 503.9 1702.6 43.1 124.6 97.6 1044.6 738.6 158.1 170.9 33.1 56.4 91.3 571.5 81.1 115.6 134.5 1972.4 1909.0 557.8 1660.9 1386.2 1633.4 3187.8 4633.4 3582.0 4598.3 2168.9 2199.8 2185.7 26.0 265.3 213.2 315.3\n       haberman     1.0  1.4 6.8 448.2 2.4 2.4  4.2  16.1 22.6 6.4  5.4  1.4 2.2  4.0  6.4  3.8 30.9 17.8 224.5 183.6 133.3 172.2 176.8 176.0 234.5 227.2 185.7 270.4 116.8 118.9 127.8 1.0 376.8 236.1 88.1\n        vehicle     3.0  2.8 20.4 582.0 3.9 5.4 9.0  22.9 9.0  7.9  11.0 4.4 7.2  8.2  12.3 10.3 26.7 25.5 324.0 295.0 178.8 277.7 323.3 280.4 522.5 842.9 405.6 628.2 323.9 329.8 324.7 2.8 251.8 111.4 145.4\n        cpu         1.0  1.0 5.4 382.7 2.2 1.8  3.2  3.8  3.8  3.1  4.3  1.2 1.8  2.4  4.0  2.8 6.2  5.5 217.4 191.7 130.9 180.8 168.6 178.6 204.3 196.1 224.2 259.3 100.1 107.1 102.5 1.0 339.0 137.8 138.2\n        ada         11.4 7.7 229.7 1107.1 17.4 54.2 60.7 287.1 143.9 64.2 79.4 23.3 30.4 38.7 185.7 44.2 92.5 104.1 815.7 787.2 360.2 823.9 934.2 817.1 2086.4 2975.8 1769.1 2533.7 1320.6 1366.2 1374.3 13.0 254.9 222.7 224.6\n        adult       451.7 200.2 72817.1 14514.1 1781.1 8740.8 6973.0 35287.1 16080.4 10662.0 9447.5 800.5 1419.8 3167.7 50721.2 3400.3 2229.0 2207.9 28388.0 27708.0 6958.4 25068.7 44634.6 30450.9 242023.7 297819.9 128392.3 217251.2 149107.8 142462.4 98830.2 445.7 481.8 379.7 1031.1\n  blood-transfusion-service-center 1.2 1.2 17.0 519.7 2.5 3.4 2.6 32.7 6.2 9.4 10.6 2.2 3.6 4.8 15.2 4.6 31.8 19.4 239.9 232.7 154.3 209.7 221.8 226.9 326.5 386.1 237.0 332.9 181.1 184.4 189.3 1.2 259.1 86.5 89.2\n   default-of-credit-card-clients 437.4 150.2 11897.6 20779.0 499.9 2005.0 1574.4 5697.7 3077.9 2295.9 2156.9 492.7 736.7 1063.4 15399.6 1027.3 1043.4 1350.3 12880.0 26953.1 7187.4 26209.6 24258.7 14772.1 58346.9 82664.8 70583.7 81441.7 50115.4 46239.5 49296.7 394.7 320.1 196.1 530.7\n   Customer_Churn_Classification 1835.5 784.6 466783.2 93533.7 10638.3 60348.6 48486.9 337850.7 115694.5 70833.6 64674.9 2640.4 7218.6 19188.1 563263.8 19161.5 12326.0 13801.1 67007.0 70532.8 39838.3 68900.0 91764.8 68767.4 282308.1 723570.9 225611.1 565491.7 233768.6 245187.2 234979.4 1674.5 485.7 488.9 1241.7\n       SPECTF       2.8  2.0 6.6 454.3 2.6 3.6  3.7  7.6  4.4  4.8  6.4  4.2 9.1  9.8  11.6 9.4 17.6 21.4 255.5 229.0 165.8 226.6 280.6 238.4 526.9 916.9 368.9 531.3 303.5 319.5 307.1 2.8 241.0 201.9 207.2\n  Medical-Appointment-No-Shows 500.7 206.2 159874.0 33280.6 4431.4 24476.0 19701.5 71004.8 42701.5 28274.0 24966.6 830.3 2603.7 7738.6 855622.3 7973.6 4677.9 4213.3 27234.0 29654.6 10958.9 25832.4 20695.4 27527.3 82677.8 137588.1 84576.7 195401.4 50300.9 49717.2 51772.3 549.1 450.5 358.3 918.2\n      JapaneseVowels 68.0 23.2 511.6 4572.5 130.6 220.0 464.5 1468.1 654.1 375.3 422.4 105.1 217.7 313.5 370.0 288.0 786.6 634.8 2156.2 2337.2 988.1 2354.9 2845.0 2385.2 11809.2 23292.2 7908.2 12345.3 8072.1 8403.0 8069.3 83.1 263.0 178.9 190.3\n    ibm-employee-attrition 11.4 4.4 35.2 841.8 6.6 17.8 27.2 44.6 30.5 20.2 28.4 16.6 27.3 30.9 53.0 26.2 60.8 59.3 634.9 615.6 311.2 541.1 602.7 529.5 1544.5 2578.5 1444.5 1962.3 1199.1 1067.7 1165.2 11.4 276.5 247.6 229.7\n   first-order-theorem-proving 260.6 123.0 1076.6 14412.8 189.2 564.0 376.0 377.1 451.6 581.2 696.8 494.5 1209.6 1387.6 16399.4 1393.4 507.1 753.1 14029.4 14742.7 2543.1 14821.9 22683.2 15135.4 54801.6 149905.1 60861.9 113144.1 63868.9 70784.0 67082.8 137.9 970.4 1264.2 480.2\n      user-knowledge 1.2 1.0 9.4 445.3 3.2 2.4  7.0  6.0  3.6  9.6  8.0  1.6 5.2  8.0  20.8 1.2 75.1 22.2 249.5 182.0 136.8 174.6 186.5 168.1 250.2 284.3 205.6 496.7 139.2 153.2 137.8 1.4 279.2 285.1 171.8\n    online-shoppers-intention 59.0 35.7 932.5 3352.5 70.6 357.1 345.9 1500.2 1245.3 392.7 432.3 89.4 152.9 191.9 1065.0 193.9 284.6 321.6 2719.6 3234.2 1051.6 2275.9 2352.1 2280.6 8023.8 15974.0 7939.9 11193.9 5435.3 5324.7 5426.7 57.8 287.1 238.8 337.2\n        kc1         11.0 4.8 43.4 1018.0 4.2 17.2 28.8 145.8 145.9 21.4 29.4 12.6 27.2 28.6 62.2 29.0 71.6 81.2 548.6 559.3 283.7 444.9 551.6 467.4 2477.4 4628.3 1163.0 1747.6 1503.6 1808.2 1488.7 9.4 255.5 227.4 173.4\n      thoracic-surgery 1.4 1.0 7.0 462.5 2.0 2.6 2.8 9.0  17.9 3.8  7.6  2.2 3.2  4.0  9.3  4.0 20.8 16.2 222.5 200.9 134.8 199.3 253.7 211.5 348.6 415.7 265.5 358.0 192.2 200.4 200.9 1.8 401.1 686.9 164.3\n       UCI_churn    22.7 6.2 77.9 1875.7 11.6 46.2 39.6 99.2 70.3 47.2 64.7 25.6 41.8 45.8 106.6 46.0 110.4 118.5 688.5 657.5 342.2 705.0 981.7 687.2 2986.1 4644.7 2223.0 3048.3 2640.1 2433.5 2638.2 24.7 263.7 211.4 134.5\n    arsenic-female-bladder 1.0 1.0 7.0 529.0 2.0 2.4 2.4 8.6 9.1 9.4 9.5 2.4 4.8  5.0  11.3 4.6 32.1 19.2 249.8 199.8 154.9 196.6 209.8 186.1 287.5 321.7 217.3 314.1 153.1 152.8 157.3 1.4 260.3 95.6 113.2\n      okcupid_stem  677.7 170.8 33141.2 29727.6 1770.0 13170.7 9867.2 9610.6 9452.7 12852.7 20467.5 3914.3 5342.9 8847.6 319856.7 11635.3 1804.5 2004.5 60835.2 60473.4 5368.4 43825.6 39398.3 46729.0 223807.9 215394.0 349760.3 480048.2 98005.7 102574.4 99067.5 278.4 634.3 702.2 673.9\n        ecoli       0.8  1.2 7.8 396.5 3.6 2.2  6.6  17.5 9.4  0.8  7.2  1.6 4.8  7.6  17.6 8.6 75.2 21.7 243.7 179.0 137.0 172.7 177.2 179.7 252.0 292.5 206.6 506.3 133.2 139.4 129.0 1.4 288.7 291.4 124.4\n        pc4         8.6  4.0 29.2 887.2 6.8 15.4 22.0 100.6 298.3 64.6 170.8 20.4 153.4 106.4 198.1 201.8 81.9 88.1 936.3 1917.4 1346.5 1291.6 1792.9 906.4 5024.9 14518.1 2946.5 2456.0 984.5 1078.9 975.6 10.1 288.8 1073.6 216.6\n      bank-marketing 22.6 5.9 140.6 1419.9 17.8 71.1 70.0 285.6 250.8 80.3 104.3 36.4 70.0 84.8 178.2 70.3 149.1 164.4 1097.8 1163.9 311.1 875.8 746.8 857.2 3243.3 6964.4 3621.8 4904.8 2288.0 2016.9 2198.1 22.4 269.0 216.1 254.8\n  Diabetes-130-Hospitals_(Fairlearn) 561.7 142.8 106332.6 26681.7 2729.1 23801.1 20950.1 120267.6 50427.3 26071.4 24390.4 1099.3 2066.7 4550.6 3751167.6 4560.9 5776.2 7213.0 22111.3 22994.3 6756.0 20215.9 14156.5 20308.6 102571.3 177673.0 115777.3 160993.5 51156.7 53470.3 50926.5 577.7 549.8 370.3 1097.1\nOtto-Group-Product-Classification-Challenge 911.5 210.1 12390.7 27696.4 1530.4 12848.0 38053.7 53203.7 51895.8 50469.0 57542.1 2118.4 21850.3 58771.5 1403163.3 58822.2 10757.4 11078.1 66475.9 73756.5 12228.7 23946.1 26298.5 23410.6 246684.7 1259334.9 199213.6 1077151.2 94282.3 89978.2 94552.6 911.8 1876.1 3178.6 1664.0\n       eucalyptus   16.0 4.7 88.7 1424.1 9.8 52.1 45.9 137.7 72.9 63.0 92.6 26.4 47.2 71.4 692.7 70.0 131.1 137.0 866.6 735.0 282.9 590.3 563.3 560.5 2452.2 3839.1 2338.2 3219.2 1578.1 1598.7 1574.5 17.2 411.8 844.7 247.9\n       pendigits    24.0 8.0 463.6 1996.3 36.1 228.1 217.9 816.1 579.0 194.6 311.8 51.2 146.3 161.4 205.6 173.0 284.7 302.0 883.3 821.5 505.2 865.2 905.5 879.9 5336.6 17508.9 4429.2 9634.1 2569.5 2244.1 2550.7 22.2 250.7 181.8 191.0\n        pc3         18.2 3.4 26.0 1001.1 5.4 20.5 16.8 35.7 28.5 23.1 34.3 24.2 52.8 57.2 59.8 49.2 97.3 97.0 500.7 456.7 258.8 444.8 475.9 444.1 2385.4 5365.0 1605.7 2869.2 1425.5 1567.1 1397.1 13.8 333.1 355.1 287.8\n      page-blocks-bin 24.2 4.8 125.4 2337.0 19.8 60.8 114.2 263.1 166.3 104.8 112.7 21.4 42.5 55.6 107.4 53.4 186.8 132.0 521.9 517.8 274.6 477.5 617.5 492.6 2466.9 4182.5 1742.8 2525.9 2289.6 1803.9 2281.3 19.0 255.7 170.1 148.0\n       optdigits    30.3 7.8 239.6 1410.9 18.8 111.6 136.8 333.9 372.0 111.4 159.5 60.6 184.4 266.6 239.9 247.2 303.9 327.1 879.5 874.6 390.8 995.2 1176.1 969.3 6458.1 21344.9 5498.7 12072.3 3027.8 2535.2 2986.0 28.0 244.0 240.0 281.7\n      mfeat-karhunen 64.0 7.8 51.2 2307.1 11.0 74.7 81.8 121.1 104.4 86.5 105.6 61.2 118.0 124.3 160.7 161.4 202.4 217.2 913.3 847.1 368.1 809.2 2082.6 827.9 6111.3 13804.2 4229.5 6882.7 7206.2 5055.5 7092.1 47.6 261.8 177.3 240.0\n      mfeat-fourier 50.8 7.2 50.0 1804.0 6.4 64.8 65.6 80.6 98.5 61.2 83.6 48.6 87.8 55.6 86.8 55.8 156.7 165.0 726.4 685.9 298.6 667.8 870.6 702.0 5506.3 9624.0 3387.5 4926.6 5902.1 4586.3 5932.1 41.8 247.5 150.6 261.2\n      mfeat-zernike 49.3 5.4 42.6 1631.7 10.6 59.7 55.6 89.1 108.0 55.6 71.6 36.2 72.9 117.8 103.1 131.8 130.2 140.6 621.5 563.5 240.9 540.5 691.0 522.3 4628.4 8538.4 2769.8 4111.0 5439.1 3662.1 5534.3 34.0 253.1 177.1 228.4\n    Pulsar-Dataset-HTRU2 121.3 16.0 1155.8 8254.9 53.1 196.8 347.8 1008.9 959.2 330.4 335.0 122.0 231.8 289.2 602.1 270.1 545.7 575.3 1753.4 1712.5 1038.1 1543.4 1718.8 1528.8 13964.2 26289.2 9597.8 13977.6 12430.5 10533.6 12346.7 100.4 277.4 166.3 243.3\n        vowel       4.6  2.2 11.2 658.1 3.0 6.0 9.4  10.8 16.4 7.0  15.7 7.4 11.6 12.4 19.4 9.4 37.6 33.9 332.7 294.5 159.6 266.6 244.9 230.5 614.6 1115.6 541.7 672.1 429.3 402.2 441.3 3.8 330.6 123.7 213.9\n        heart-h     1.2  1.2 28.0 463.9 3.5 2.8 1.2  1.2  3.4  8.9  6.8  2.2 7.1  9.0  21.1 10.8 79.6 27.9 244.9 180.0 134.7 168.7 178.1 173.4 281.6 516.1 229.5 550.9 149.5 142.0 143.2 2.1 360.3 1009.4 254.0\n        pc1         7.0  1.8 12.2 753.6 3.0 8.4 9.2  30.0 16.0 10.4 22.2 9.0 19.4 23.0 25.0 19.0 48.2 47.2 295.7 276.0 193.6 257.7 279.5 981.2 3575.0 7249.5 1847.8 4098.2 2464.1 2372.5 1067.2 7.2 321.9 191.9 162.6\n      seismic-bumps 10.2 3.4 37.2 850.1 4.7 25.5 19.8 73.1 56.7 26.5 39.2 14.0 24.0 25.4 64.2 22.1 75.4 77.6 399.2 396.4 186.8 307.4 295.3 328.0 1331.0 2292.1 1160.4 1589.8 920.3 849.3 955.7 9.8 248.1 225.1 194.1\n      ozone-level-8hr 51.4 6.6 46.8 1906.4 9.8 77.8 84.1 134.0 137.0 71.1 87.4 80.1 307.1 325.8 260.0 339.5 426.9 518.8 741.6 725.6 349.6 831.6 977.4 764.3 8320.1 35409.2 6505.2 14094.1 5769.0 4602.5 5743.8 47.2 287.2 167.9 255.9\n     microaggregation2 1220.8 217.6 5210.9 64866.7 132.0 3544.0 3127.6 4149.7 4462.9 4343.6 4182.0 1765.4 4173.1 5988.0 179954.5 6436.2 1257.3 1615.2 17042.1 18120.0 3204.2 16980.7 21923.3 14979.5 183654.5 371543.8 123515.5 151562.9 81786.0 73032.8 79009.0 267.3 652.4 1217.6 457.4\n      Sick_numeric  5.2  2.0 57.8 790.4 5.8 33.6 58.6 178.1 84.8 34.8 71.8 9.4 24.4 25.6 74.6 27.0 93.6 91.3 298.9 261.8 173.9 265.0 299.4 279.3 1153.9 2695.4 938.2 1550.0 606.1 564.6 612.5 5.2 243.3 196.7 232.3\n     insurance_company 79.4 10.8 563.1 3037.9 41.2 385.0 365.3 1544.3 1351.5 408.4 451.9 142.5 266.4 298.2 1076.6 288.3 627.7 459.0 1317.6 1550.7 706.0 1474.2 1511.2 1491.8 34002.0 99486.3 12913.7 23275.9 17608.9 20050.4 17797.2 78.5 284.8 236.7 417.2\n        wilt        9.8  2.2 61.8 1528.9 8.0 20.5 24.2 91.3 49.2 63.8 63.4 13.0 31.5 34.3 68.2 35.2 118.9 109.2 297.3 260.1 203.9 267.6 309.0 284.0 1539.9 3488.9 1057.8 2050.2 1132.3 1026.0 1124.9 11.0 243.9 158.4 125.6\n    Click_prediction_small 1450.0 100.4 75864.6 103644.5 4190.4 27669.1 35284.3 284226.3 101745.9 41736.9 47578.5 2032.1 3575.9 6102.0 1004007.4 5854.6 93854.2 78565.5 12687.0 14319.0 6547.1 12579.4 16464.6 13074.9 224088.0 365607.3 145942.9 209790.4 180609.9 134679.2 180747.4 1194.6 403.2 308.1 610.4\n        jannis      5975.0 320.7 13357.5 191782.1 826.9 21431.0 17283.5 17854.6 24018.1 21497.7 20216.9 9139.8 17042.0 25743.2 1025985.7 24947.4 18865.3 27276.7 33066.8 28760.6 21504.7 32947.5 42475.3 33026.5 1003717.3 1639967.7 714558.6 1233356.6 674985.3 721266.5 675848.2 7532.5 1823.9 1040.3 1306.1\n        letter      26.2 6.6 708.4 2576.7 41.2 718.2 825.9 2634.7 1991.2 777.3 888.4 66.1 199.0 413.0 530.9 428.5 505.9 497.1 667.6 607.9 375.4 787.9 748.9 817.5 7361.4 22313.8 6512.6 13313.3 2907.7 2363.3 2902.3 22.9 258.6 206.6 232.3\n      walking-activity 516.8 77.9 5542.0 78582.4 419.6 761.2 2209.4 2159.5 708.9 2260.3 2302.2 1054.9 3424.1 5318.1 3287728.1 516.8 6882.8 7530.3 10926.8 12079.9 5096.0 8808.4 10774.6 8794.6 122064.1 327060.8 92157.9 178258.3 54302.0 55166.5 53989.5 567.2 3337.9 5363.0 4752.5\n        helena      4926.2 832.0 1946.5 246348.5 946.2 11196.0 4926.2 4926.2 4926.2 12233.3 4926.2 10596.8 41087.7 46828.5 6315447.7 4926.2 72655.4 75208.4 69963.1 84508.9 12560.6 72655.9 81538.4 72813.2 1121199.7 4359434.9 823848.2 2264119.6 516875.9 661500.6 513454.7 6850.2 21578.2 12935.4 15790.2\n      mammography   20.4 2.4 124.0 2189.2 15.6 111.3 204.0 613.6 1399.4 189.1 209.1 24.3 80.1 93.8 188.1 83.6 415.4 443.1 371.0 339.6 247.6 342.4 364.4 328.2 2698.2 8031.1 2041.3 3643.7 2589.7 1665.0 2621.8 15.0 257.8 164.3 198.5\n        dis         4.8  1.4 21.4 727.9 5.0 33.7 35.2 168.2 229.7 43.2 61.6 9.8 41.9 41.2 59.4 51.2 121.9 125.6 264.6 215.8 156.9 218.3 223.5 228.0 1185.5 5054.4 942.4 1884.5 519.4 494.5 538.1 5.2 248.7 226.3 220.5\n       Satellite    37.6 2.0 36.2 1653.9 6.9 86.5 130.6 227.9 777.1 90.4 127.0 34.0 145.6 182.0 135.1 177.2 257.0 287.9 325.9 266.7 189.2 349.4 307.6 349.1 3665.1 16468.3 2744.8 8415.9 3555.8 1963.7 3563.1 20.2 241.0 170.6 248.0\n  Employee-Turnover-at-TECHCO 73.2 7.0 1254.9 7483.5 109.8 183.8 259.1 1970.8 1010.1 503.9 508.5 110.6 391.1 416.3 2774.4 435.7 1081.1 946.3 851.5 738.2 544.7 913.0 968.7 975.4 12363.1 42872.0 10162.0 23923.9 13708.9 7113.5 7566.2 57.8 279.7 168.9 280.2\n       page-blocks  28.1 2.4 52.4 2483.4 8.2 59.4 68.0 176.8 155.0 105.6 120.4 36.7 159.4 183.0 444.6 187.0 400.9 390.4 325.2 227.8 184.6 272.0 246.4 233.6 4412.8 245827.6 2959.8 6549.9 13788.1 23071.1 15383.8 20.5 412.1 787.0 323.2\n        allbp       4.8  1.0 8.4 798.0 3.2 32.8 63.2 112.7 112.2 35.9 63.0 12.2 62.4 61.5 97.0 67.0 140.3 144.8 241.3 196.9 160.2 219.9 212.9 221.5 1517.3 7062.9 1169.9 2648.9 560.0 545.8 561.2 5.2 305.8 571.6 312.6\n    CreditCardFraudDetection 17036.6 36.2 24931.9 697456.0 540.2 176305.0 174927.9 905467.1 492383.6 164374.1 177349.5 9470.2 32968.9 40940.0 154072.2 39378.4 80576.2 83859.9 5784.3 4574.3 3208.0 10149.7 6132.8 10237.6 1082641.6 3648147.1 877987.9 1533083.7 2009871.3 1025467.7 1932752.0 6785.9 610.4 448.0 2014.4",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 20,
+      "label": "Table 9"
+    },
+    {
+      "bid": "b0190",
+      "kind": "text",
+      "text": "0.78",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0191",
+      "kind": "text",
+      "text": "0.76",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0192",
+      "kind": "text",
+      "text": "0.74",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0193",
+      "kind": "text",
+      "text": "0.72",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0194",
+      "kind": "text",
+      "text": "0.70",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0195",
+      "kind": "text",
+      "text": "0.68",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0196",
+      "kind": "text",
+      "text": "0 20 40 60 80 100 120 1F .gvA UEBEA SPE BRF B SP C E UBS OBA SMBA 0.80 EE B U U C B B A S SMBA 0.78 BRF OBA AS N Y S RN C M O R T S B E S N T O M N L S T S AK RE N N N N SSMT AsyBS A A d d aU aC BS OBS SMBS 0.76 S N E M N C N R T A R da E U N B N S A A A O s d K y B a N B S C S N BSMT SMBS SSMT Base CS 0.74 BaseOSS TL ASYN CS RUS ROS 0.72 Low Imbalance Medium Imbalance IR<5 (29 datasets) 5 IR<10 (24 datasets) NM IHT CC 0.70 RUS IHT NM CC 0 50 100 150 200",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0197",
+      "kind": "text",
+      "text": "0.66",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0198",
+      "kind": "text",
+      "text": "0.64",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0199",
+      "kind": "text",
+      "text": "0.62",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0200",
+      "kind": "text",
+      "text": "0.60",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0201",
+      "kind": "text",
+      "text": "0.58",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0202",
+      "kind": "text",
+      "text": "0 100 200 300 400 500 600 700 800 Avg. Training Time (s) 1F .gvA Undersample Cleaning Oversample Undersample Ensemble Oversample Ensemble Cost-Sensitive",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0203",
+      "kind": "text",
+      "text": "SPE SMBA SMBA UBS OBA 0.76 OSS ENN OBA U E B E AN E C N R N BSMT SPE N T C L R AKNN A R d E a N U N BS AAsdyaBCS B R B a E C s N e N A O d S T a S L C O A B d S aUBS SMBS SSMT 0.74 BS R M C O S T S B S a S s M e T OBS RO CS S S A M SY T N AKNN AsyBS 0.72 SMT SMBS BRF ASYN High Imbalance BC Extreme Imbalance RUS 10 IR<50 (15 datasets) 0.70 UBSUBA IR 50 (6 datasets) NM IHT CC REUES BRF CC IHT NM 0 100 200 300 400 500 600 Avg. Training Time (s)",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0204",
+      "kind": "caption",
+      "text": "Figure 6: Macro F1 score versus runtime analysis, following the dataset grouping in Table 2. The x-axis shows the average runtime of each CIL algorithm, and the y-axis shows the average AUPRC score. Desired methods are closer to the upper-left corner with high performance and low cost. Different markers indicate different CIL method categories, the gray dashed line denotes the base model (no balancing) performance and runtime.",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21,
+      "label": "Figure 6"
+    },
+    {
+      "bid": "b0205",
+      "kind": "text",
+      "text": "0.80 0.78 0.76 0.74 0.72",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0206",
+      "kind": "text",
+      "text": "0.70",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0207",
+      "kind": "text",
+      "text": "0.68 0 20 40 60 80 100 120 CAB .gvA BRF EE 0.84 BRF EE SP B E C UBA UBS 0.82 UBSU SP B E A ENN N A C K R NN RENN OBA SMBA 0.80 NCR BC R S B U R M a O S T s S e B T A S L S M C Y S T N IH O T SS CC SS A M s T y A B d S A a d U a B C S OBS SMBS 0 0 0 . . . 7 7 7 4 6 8 E B S N M as N T T O e L S I S R H B E S T A N M s N A y T R d B U A a S S K O C A A N B d S N a A Y U N BS OB S S S M M B B A S SSMT NM Low Imbalance CS Medium Imbalance IR<5 (29 datasets) 0.72 ROS CC 5 IR<10 (24 datasets) NM 0.70 0 50 100 150 200",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0208",
+      "kind": "text",
+      "text": "0.725",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0209",
+      "kind": "text",
+      "text": "0.700",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0210",
+      "kind": "text",
+      "text": "0.675",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0211",
+      "kind": "text",
+      "text": "0.650",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0212",
+      "kind": "text",
+      "text": "0.625 0.600",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0213",
+      "kind": "text",
+      "text": "0.575 0 100 200 300 400 500 600 700 800 Avg. Training Time (s) CAB .gvA Undersample Cleaning Oversample Undersample Ensemble Oversample Ensemble Cost-Sensitive",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0214",
+      "kind": "text",
+      "text": "UBA BRF BRF EE EE SPE UBASPE UBS 0.85 UBS B R C ENN BC RUS E A N K N NN NC I R HT RUS SMBA 0.80 SMT IHT O B R S S C O S M S S B T a S s T e M L T A A d A a d S O U a Y B C B N A S OB A S syBS 10 I H R ig < S h M 5 I B 0 m S ( b 1 a 5 l a d n a c t e asets) SSMT 0.75 R B O B A S S a S M s Y T e N CS O E T S N S L S S N MT A N K C N R N OB R A E O A N B d N S aUB S S MBA A A I s E d R y x a B t C S re 5 m 0 e (6 I m da b t a a l s a e n t c s e ) SMBS CC NCCM 0.70 NM 0 100 200 300 400 500 600 Avg. Training Time (s)",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21
+    },
+    {
+      "bid": "b0215",
+      "kind": "caption",
+      "text": "Figure 7: Balanced Accuracy versus runtime analysis, following the dataset grouping in Table 2. The x-axis shows the average runtime of each CIL algorithm, and the y-axis shows the average AUPRC score. Desired methods are closer to the upper-left corner with high performance and low cost. Different markers indicate different CIL method categories, the gray dashed line denotes the base model (no balancing) performance and runtime.",
+      "section": "C.5 Detailed main results on each dataset.",
+      "page": 21,
+      "label": "Figure 7"
+    }
+  ],
+  "source": {
+    "doi": "10.48550/arXiv.2505.17451",
+    "authors": [
+      "Zhining Liu",
+      "Zihao Li",
+      "Ze Yang",
+      "Tianxin Wei",
+      "Jian Kang",
+      "Yada Zhu",
+      "Hendrik Hamann",
+      "Jingrui He",
+      "Hanghang Tong"
+    ],
+    "year": 2025,
+    "url": "https://arxiv.org/abs/2505.17451v2"
+  }
+}
