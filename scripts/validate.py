@@ -42,6 +42,8 @@ def validate_inputs(path, input_schema, paper_schema, sources_path):
             if paper_id in sources:
                 raise ValueError(f"{sources_path}: duplicate paper_id {paper_id}")
             sources[paper_id] = source
+        if not sources:
+            raise ValueError(f"{sources_path}: expected at least one source")
 
     inputs = list(read_jsonl(path))
     paper_paths = {}

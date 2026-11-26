@@ -14,7 +14,7 @@
 | --- | ---: | ---: | ---: |
 | CUB | 33 | 512 | 27 |
 | CAR-bench | 20 | 308 | 6 |
-| Evaluation of Test-Time Adaptation | 16 | 280 | 11 |
+| Evaluation of Test-Time Adaptation | 16 | 276 | 11 |
 | MATH-Perturb | 18 | 333 | 8 |
 | CLIMB | 21 | 215 | 9 |
 | Flaw or Artifact? | 11 | 234 | 5 |
