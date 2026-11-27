@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-27",
+  "currency": "RUB",
+  "unit": "per token",
+  "providers": {
+    "DeepSeek": {
+      "model": "deepseek/deepseek-v4-flash", "route": "streamlake",
+      "input": 0.0000046066724886, "output": 0.0000092133449772, "cache_read": 0.00000092133449772
+    },
+    "Luna": {
+      "model": "openai/gpt-6-luna", "route": "openai",
+      "input": 0.000010676445, "output": 0.000053382225, "cache_read": 0.0000010676445, "cache_write": 0.00001334555625
+    },
+    "Grok": {
+      "model": "x-ai/grok-4.7", "route": "xai",
+      "input": 0.0002135289, "output": 0.0006405867, "cache_read": 0.000053382225
+    },
+    "Inkling": {
+      "model": "thinkingmachines/inkling-2-mini", "route": "darkbloom",
+      "input": 0.0000028025668125, "output": 0.00001121026725, "cache_read": 0.00000140128340625
+    },
+    "Gemini": {
+      "model": "google/gemini-3.1-flash-lite", "route": "google-vertex",
+      "input": 0.0000266911125, "output": 0.000160146675, "cache_read": 0.00000266911125, "cache_write": 0.0000088970375
+    },
+    "GLM": {
+      "model": "z-ai/glm-5.3-flash", "route": "pareto-inference",
+      "input": 0.0000044040335625, "output": 0.000014680111875, "cache_read": 0.0000008808067125
+    }
+  }
+}
