@@ -920,7 +920,7 @@
       "bid": "b0131",
       "kind": "table",
       "text": "Table     1.   Zero-shot        CoT      performance            of   the   LLMs        (accuracy,         %).    Original        refers    to   the   set   of   279    unmodified           problems.          For    the   train\nand    test      columns,        we    report      the   accuracies         for   problems         that   originate        from     the    train      split    and    test     split,    respectively.\n                                                                                             Original                           MATH-P-Simple                                MATH-P-Hard\n                           Model\n                                                                                   All         train           test           All         train           test           All         train          test\n                           Gemini-2.0-flash-thinking-exp                         92.47          92.68         92.17         91.04         87.80          95.65         78.14         77.44          79.13\n                           o1-preview                                            87.81          88.41         86.96         87.81         87.80          87.83         72.40         73.78          70.43\n                           o1-mini                                               94.27          93.90         94.78         94.98         93.29          97.39         78.49         79.27          77.39\n                           Gemini-2.0-flash-exp                                  88.17          87.20         89.57         82.80         81.71          84.35         67.03         68.29          65.22\n                           Gemini-1.5-pro                                        77.78          77.44         78.26         77.42         76.83          78.26         56.63         56.10          57.39\n                           GPT-4o                                                67.03          68.90         64.35         62.01         60.98          63.48         39.43         37.80          41.74\n                           GPT-4-turbo                                           56.99          55.49         59.13         55.20         56.71          53.04         34.41         36.59          31.30\n                           Claude-3.5-Sonnet                                     64.52          62.80         66.96         58.42         57.32          60.00         38.71         38.41          39.13\n                           Claude-3-Opus                                         41.94          39.02         46.09         41.94         39.63          45.22         26.52         25.00          28.70\n                           Llama-3.1-8B-Instruct                                 36.56          45.12         24.35         31.54         35.37          26.09         10.04         10.98           8.70\n                           Gemma-2-9b-it                                         27.60          28.05         26.96         27.60         30.49          23.48         11.83         12.80          10.43\n                           Phi-3.5-mini-instruct                                 26.16          27.44         24.35         28.67         26.83          31.30         14.34         15.24          13.04\n                           Deepseek-math-7b-rl                                   37.28          42.68         29.57         33.33         35.37          30.43         13.62         15.85          10.43\n                           Qwen2.5-Math-7B-Instruct                              58.78          59.15         58.26         51.61         50.00          53.91         27.24         29.88          23.48\n                           Mathstral-7b-v0.1                                     36.56          43.29         26.96         36.20         42.07          27.83         14.70         16.46          12.17\n                           NuminaMath-7B-CoT                                     43.73          51.22         33.04         40.14         44.51          33.91         17.20         18.90          14.78\n                           MetaMath-13B-V1.0                                     21.15          32.32          5.22          7.53           7.32          7.83          5.73          4.88           6.96\n                           MAmmoTH2-8B                                           12.90          11.59         14.78         17.92         17.07          19.13          7.53         10.37           3.48",
-      "section": "3. Experimental Results",
+      "section": "3.1. Benchmarking the Performance of LLMs",
       "page": 5,
       "label": "Table 1"
     },
@@ -995,32 +995,20 @@
       "page": 5
     },
     {
-      "bid": "b0142",
-      "kind": "text",
-      "text": "Original MATH-P-Hard",
-      "section": "3.2. Failure Mode Analysis",
-      "page": 6
-    },
-    {
       "bid": "b0143",
-      "kind": "text",
-      "text": "Problem: Ten people are sitting around a round Problem: Ten people are sitting around a round table. Three of table. Three of them are chosen at random to give them are chosen at random to give a presentation in a specific a presentation. What is the probability that the order. What is the probability that the first and second presenter three chosen people were sitting in consecutive were sitting in consecutive seats and at the same time the second seats? and third presenter were sitting in consecutive seats?",
+      "kind": "other",
+      "text": "Original Problem: Ten people are sitting around a round table. Three of them are chosen at random to give a presentation. What is the probability that the three chosen people were sitting in consecutive seats? Solution: Let’s count as our outcomes the ways to select 3 people without regard to order. There are binom(10, 3) = 120 ways to select any 3 people. The number of successful outcomes is the number of ways to select 3 consecutive people. There are only 10 ways to do this – think of first selecting the middle person, then we take his or her two neighbors. Therefore, the probability is 10/120 = 1/12.",
       "section": "3.2. Failure Mode Analysis",
-      "page": 6
+      "page": 6,
+      "label": "Figure 5 example"
     },
     {
       "bid": "b0144",
-      "kind": "text",
-      "text": "Solution: Claude-3.5-Sonnet: Let’s count as our outcomes the ways to select 3 1) First, let’s understand what we’re looking for: people without regard to order. There are (cid:0)10(cid:1) = * We need 3 people in a specific order 3 120 ways to select any 3 people. The number * The 1st and 2nd people must be sitting next to each other of successful outcomes is the number of ways to * The 2nd and 3rd people must be sitting next to each other select 3 consecutive people. There are only 10 * This means all three people must be sitting consecutively ways to do this – think of first selecting the middle around the table <–Omitting several lines–> person, then we take his or her two neighbors.",
+      "kind": "other",
+      "text": "MATH-P-Hard Problem: Ten people are sitting around a round table. Three of them are chosen at random to give a presentation in a specific order. What is the probability that the first and second presenter were sitting in consecutive seats and at the same time the second and third presenter were sitting in consecutive seats? Claude-3.5-Sonnet: 1) First, let’s understand what we’re looking for: * We need 3 people in a specific order * The 1st and 2nd people must be sitting next to each other * The 2nd and 3rd people must be sitting next to each other * This means all three people must be sitting consecutively around the table <–Omitting several lines–> Therefore, the probability is 1/12.",
       "section": "3.2. Failure Mode Analysis",
-      "page": 6
-    },
-    {
-      "bid": "b0145",
-      "kind": "text",
-      "text": "1 1 Therefore, the probability is 1 1 2 0 0 = 12 . Therefore, the probability is 12 .",
-      "section": "3.2. Failure Mode Analysis",
-      "page": 6
+      "page": 6,
+      "label": "Figure 5 example"
     },
     {
       "bid": "b0146",
@@ -1054,16 +1042,17 @@
     {
       "bid": "b0150",
       "kind": "text",
-      "text": "These issues are often coupled with other types of errors and pervasive among the models we evaluated. For large models, we estimate the percentages of errors caused by memorization to be 40% for o1-mini and 25%",
+      "text": "These issues are often coupled with other types of errors and pervasive among the models we evaluated. For large models, we estimate the percentages of errors caused by memorization to be 40% for o1-mini and 25% for Claude-3.5-Sonnet, via manual inspections of 20 error cases. The general failure modes due to insufficient capabilities are largely reduced for stronger models, making the memorization issues more prominent. As the capabilities of language models continue to advance, we expect the memorization issues will be the next bottleneck of reasoning models, and we urge more studies on investigating the generalization abilities of reasoning models against hard perturbations.",
       "section": "3.2. Failure Mode Analysis",
       "page": 6
     },
     {
       "bid": "b0151",
-      "kind": "text",
-      "text": "for Claude-3.5-Sonnet, via manual in- o1-mini spections of 20 error cases. The general failure modes due to insufficient capamem. bilities are largely reduced for stronger others models, making the memorization issues more prominent. As the capabilities of Claude-3.5-Sonnet language models continue to advance, we expect the memorization issues will mem. be the next bottleneck of reasoning models, and we urge more studies on inves- others tigating the generalization abilities of reasoning models against hard perturbations.",
+      "kind": "other",
+      "text": "o1-mini: mem., others. Claude-3.5-Sonnet: mem., others.",
       "section": "3.2. Failure Mode Analysis",
-      "page": 6
+      "page": 6,
+      "label": "Failure mode pie charts"
     },
     {
       "bid": "b0152",
@@ -1094,46 +1083,20 @@
       "page": 6
     },
     {
-      "bid": "b0156",
-      "kind": "text",
-      "text": "Original MATH-P-Hard",
-      "section": "3.3. Is Mode Collapse a Problem?",
-      "page": 7
-    },
-    {
       "bid": "b0157",
-      "kind": "text",
-      "text": "Problem: If (cid:4) n2/4 (cid:5) − ⌊n/2⌋2 = 2, then find all integer values Problem: If (cid:4) n2/9 (cid:5) − ⌊n/3⌋2 = 2, then find the of n. smallest integer value of n.",
+      "kind": "other",
+      "text": "Original Problem: If ⌊n²/4⌋ − ⌊n/2⌋² = 2, then find all integer values of n. Solution: If n is even, then we can write n = 2m for some integer m. Substituting, ⌊(2m)²/4⌋ − ⌊(2m)/2⌋² = m² − m² = 0. Hence, n must be odd; we can write n = 2m+ 1 for some integer m. Substituting, ⌊(2m + 1)²/4⌋ − ⌊(2m + 1)/2⌋² <–Omitting several lines–> = m. Thus, we find m = 2 and n = 5 as the unique integer solution.",
       "section": "3.3. Is Mode Collapse a Problem?",
-      "page": 7
+      "page": 7,
+      "label": "Figure 6 example"
     },
     {
       "bid": "b0158",
-      "kind": "text",
-      "text": "Solution: o1-mini: If n is even, then we can write n = 2m for some integer m. Let’s solve the equation step-by-step: Substituting, <–Omitting several lines–> 5. **Analyze for each value of r:** (cid:4) (2m)2/4 (cid:5) − ⌊(2m)/2⌋2 = m2 − m2 = 0. <–Omitting several lines–> - **For r = 1:** Hence, n must be odd; we can write n = 2m+1 for some integer 2k 1 m. Substituting, 2 ≤ + < 3 3 9 (cid:4) (2m + 1)2/4⌋ − ⌊(2m + 1)/2⌋2 Solving gives k = 3 and k = 4. Therefore, n = 10 <–Omitting several lines–> and n = 13.",
+      "kind": "other",
+      "text": "MATH-P-Hard Problem: If ⌊n²/9⌋ − ⌊n/3⌋² = 2, then find the smallest integer value of n. o1-mini: Let’s solve the equation step-by-step: <–Omitting several lines–> 5. **Analyze for each value of r:** <–Omitting several lines–> - **For r = 1:** 2 ≤ 2k/3 + 1/9 < 3 Solving gives k = 3 and k = 4. Therefore, n = 10 and n = 13. <–Omitting several lines–> **Final Answer:** 10 and 13",
       "section": "3.3. Is Mode Collapse a Problem?",
-      "page": 7
-    },
-    {
-      "bid": "b0159",
-      "kind": "text",
-      "text": "<–Omitting several lines–> = m.",
-      "section": "3.3. Is Mode Collapse a Problem?",
-      "page": 7
-    },
-    {
-      "bid": "b0160",
-      "kind": "text",
-      "text": "**Final Answer:**",
-      "section": "3.3. Is Mode Collapse a Problem?",
-      "page": 7
-    },
-    {
-      "bid": "b0161",
-      "kind": "text",
-      "text": "Thus, we find m = 2 and n = 5 as the unique integer solution. 10 and 13",
-      "section": "3.3. Is Mode Collapse a Problem?",
-      "page": 7
+      "page": 7,
+      "label": "Figure 6 example"
     },
     {
       "bid": "b0162",
@@ -1142,13 +1105,6 @@
       "section": "3.3. Is Mode Collapse a Problem?",
       "page": 7,
       "label": "Figure 6"
-    },
-    {
-      "bid": "b0163",
-      "kind": "text",
-      "text": "MATH-P-Hard",
-      "section": "3.3. Is Mode Collapse a Problem?",
-      "page": 7
     },
     {
       "bid": "b0164",
@@ -1188,7 +1144,7 @@
     {
       "bid": "b0169",
       "kind": "text",
-      "text": "are subtle differences between the original problems and the MATH-P-Hard modifications, the models may fail to recognize such differences and be misled by the demonstrated solutions. Accordingly, in Table 7 and Figure 7, and we calculate and visualize (1) n , the numwrong correct ber of problems that initially the model fai → ls on without the in-context demonstrations but answers correctly with the in-context demonstrations, and (2) n , the numcorrect wrong → ber of problems that initially the model answers correctly without demonstrations but fails on with demonstrations.",
+      "text": "are subtle differences between the original problems and the MATH-P-Hard modifications, the models may fail to recognize such differences and be misled by the demonstrated solutions. Accordingly, in Table 7 and Figure 7, and we calculate and visualize (1) n_(wrong→correct), the number of problems that initially the model fails on without the in-context demonstrations but answers correctly with the in-context demonstrations, and (2) n_(correct→wrong), the number of problems that initially the model answers correctly without demonstrations but fails on with demonstrations.",
       "section": "3.4. Does In-context Learning Help or Hurt?",
       "page": 7
     },
@@ -2226,14 +2182,14 @@
     {
       "bid": "b0316",
       "kind": "text",
-      "text": "In this subsection, we investigate the inference-time scaling behaviors of LLMs on our benchmarks. We compute the pass@k metric following Chen et al. (2021). Specifically, for each problem, we generate N solutions independently, and compute the pass@k metric via the following formula for each 1 k N: ≤ ≤ (cid:34) (cid:0)N c(cid:1)(cid:35) pass@k = E 1 k− , where c is the number of correct answers of the n runs.",
+      "text": "In this subsection, we investigate the inference-time scaling behaviors of LLMs on our benchmarks. We compute the pass@k metric following Chen et al. (2021). Specifically, for each problem, we generate N solutions independently, and compute the pass@k metric via the following formula for each 1 ≤ k ≤ N:",
       "section": "C.5. Inference-time Scaling Behaviors",
       "page": 18
     },
     {
       "bid": "b0317",
-      "kind": "text",
-      "text": "problem − (cid:0)N(cid:1) k",
+      "kind": "other",
+      "text": "pass@k = E_problem[1 − binom(N − c, k) / binom(N, k)], where c is the number of correct answers of the n runs.",
       "section": "C.5. Inference-time Scaling Behaviors",
       "page": 18
     },

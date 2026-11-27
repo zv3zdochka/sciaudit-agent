@@ -1,0 +1,36 @@
+{"instance_id": "p05_cub_01", "source_location": "§6.4 Impact of Model and Input Features, PDF p. 8, Table 4"}
+{"instance_id": "p05_cub_02", "source_location": "§6.1 Overall Trends, PDF p. 7; Appendix A.1, PDF p. 16, Table 6"}
+{"instance_id": "p05_cub_03", "source_location": "§6.1 Overall Trends, PDF p. 7, Figure 2 on p. 6; Appendix A.1, PDF p. 16, Table 6"}
+{"instance_id": "p05_cub_04", "source_location": "§6.2 CMT Comparison, PDF p. 7 (discusses Figure 3 on p. 6)"}
+{"instance_id": "p05_cub_05", "source_location": "§6.2 CMT Comparison, PDF p. 7 (discusses Figure 3 on p. 6)"}
+{"instance_id": "p05_cub_06", "source_location": "§6.1 Overall Trends, PDF p. 7 (discusses Figure 2 on p. 6)"}
+{"instance_id": "p16_car_bench_01", "source_location": "§4.2 Results, PDF p. 7, Table 4"}
+{"instance_id": "p16_car_bench_02", "source_location": "§4.2 Results, PDF p. 8, finding F2 (Table 4 on p. 7)"}
+{"instance_id": "p16_car_bench_03", "source_location": "§4.2 Results, PDF p. 8, finding F3 (Table 4 on p. 7)"}
+{"instance_id": "p16_car_bench_04", "source_location": "§5 Discussion, PDF p. 9, Reasoning as partial mitigation; PDF p. 7, Table 4"}
+{"instance_id": "p16_car_bench_05", "source_location": "§5 Discussion, PDF p. 9, Table 5"}
+{"instance_id": "p16_car_bench_06", "source_location": "§4.2 Results, PDF p. 8, User simulation errors"}
+{"instance_id": "p27_tta_01", "source_location": "§4.1 Episodic Evaluation of TTA, PDF p. 6, finding (i) (Table 2 on p. 5)"}
+{"instance_id": "p27_tta_02", "source_location": "§4.1 Episodic Evaluation of TTA, PDF p. 6, finding (ii); PDF p. 5, Table 2"}
+{"instance_id": "p27_tta_03", "source_location": "§3.2 Realistic Online Evaluation Protocol, PDF p. 4, Table 1"}
+{"instance_id": "p27_tta_04", "source_location": "§4.2 Continual Evaluation of TTA, PDF p. 7, finding (ii) (Figure 3 on p. 6)"}
+{"instance_id": "p27_tta_05", "source_location": "§4.4 Results on Other Benchmarks and Architectures, PDF p. 8, Table 4"}
+{"instance_id": "p27_tta_06", "source_location": "§4.4 Results on Other Benchmarks and Architectures, PDF p. 8, concluding paragraph and Table 4"}
+{"instance_id": "p35_math_perturb_01", "source_location": "§3.1 Benchmarking the Performance of LLMs, PDF p. 5, Table 1"}
+{"instance_id": "p35_math_perturb_02", "source_location": "§3.1 Benchmarking the Performance of LLMs, PDF p. 5, Table 1"}
+{"instance_id": "p35_math_perturb_03", "source_location": "§3.1 Benchmarking the Performance of LLMs, PDF p. 5, Table 1 and discussion of the test split"}
+{"instance_id": "p35_math_perturb_04", "source_location": "§3.2 Failure Mode Analysis, PDF p. 6, final paragraph of the section"}
+{"instance_id": "p35_math_perturb_05", "source_location": "§3.4 Does In-context Learning Help or Hurt?, PDF p. 7 (Table 6 on p. 16)"}
+{"instance_id": "p35_math_perturb_06", "source_location": "§3.4 Does In-context Learning Help or Hurt?, PDF p. 7 (Tables 6–7 on pp. 16–17)"}
+{"instance_id": "p48_climb_01", "source_location": "§4.1 Main Benchmark Results, PDF p. 6, RQ2 and Table 2"}
+{"instance_id": "p48_climb_02", "source_location": "§4.1 Main Benchmark Results, PDF p. 7, RQ3 (Table 2 on p. 6)"}
+{"instance_id": "p48_climb_03", "source_location": "§4.2 Performance versus Runtime Analysis, PDF pp. 7–8, RQ4 and Figure 3 on p. 7"}
+{"instance_id": "p48_climb_04", "source_location": "§4.2 Performance versus Runtime Analysis, PDF p. 8, RQ5 (Figure 3 on p. 7)"}
+{"instance_id": "p48_climb_05", "source_location": "§4.3 Robustness Analysis, PDF p. 9, RQ6 (Figure 4 on p. 8)"}
+{"instance_id": "p48_climb_06", "source_location": "§4.3 Robustness Analysis, PDF pp. 8–9, Figure 4 and RQ7"}
+{"instance_id": "p50_flaw_01", "source_location": "§3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs, PDF p. 3, Table 1"}
+{"instance_id": "p50_flaw_02", "source_location": "§3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs, PDF p. 4, Figure 2 and accompanying text"}
+{"instance_id": "p50_flaw_03", "source_location": "§3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs, PDF p. 4, paragraph on well-designed heuristics"}
+{"instance_id": "p50_flaw_04", "source_location": "§3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs, PDF p. 4, paragraph on SimpleQA"}
+{"instance_id": "p50_flaw_05", "source_location": "§3.3 Consistency of LLM-as-a-Judge Evaluation Across LLM Judges, PDF p. 5, Table 2"}
+{"instance_id": "p50_flaw_06", "source_location": "§4 LLM-as-a-Judge Evaluation Aligns with Human Annotations, PDF p. 5, Table 3"}

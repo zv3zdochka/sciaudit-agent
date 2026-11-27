@@ -230,14 +230,14 @@
     {
       "bid": "b0033",
       "kind": "text",
-      "text": "Performance Variation. For each model and dataset, we compute the accuracy under every prompt template and report the standard deviation across all prompt variants. Let P = p , p , . . . , p denote the set of prompt templates 1 2 n { } for a given benchmark D, and let f be the model under evaluation. The performance of model f under prompt p is denoted by A pi . The prompt sensii f,D tivity of model f on dataset D is then quantified as: n std = StdDev A pi . A lower standard f f,D i=1 deviation indicate(cid:16)snthat thoe mo(cid:17)del’s performance is stable across different prompt templates.",
+      "text": "Performance Variation. For each model and dataset, we compute the accuracy under every prompt template and report the standard deviation across all prompt variants. Let P = {p₁, p₂, …, pₙ} denote the set of prompt templates for a given benchmark D, and let f be the model under evaluation. The performance of model f under prompt p_i is denoted by A^(p_i)_(f,D). The prompt sensitivity of model f on dataset D is quantified as std_f = StdDev({A^(p_i)_(f,D)} for i = 1, …, n). A lower standard deviation indicates that the model’s performance is stable across different prompt templates.",
       "section": "2.3 Prompt Sensitivity Measurement",
       "page": 3
     },
     {
       "bid": "b0034",
       "kind": "text",
-      "text": "Ranking Consistency. Beyond absolute performance, we also measure how model rankings vary across prompt templates. Given a set of K models, we rank them based on their performance under each prompt and compute pairwise Spearman’s rank correlation between all prompt pairs (Spearman, 1904). Given two templates p and p , and the i j corresponding performance vectors A pi K { fk,D}k=1 and A pj K , we calculate Spearman’s rank { fk,D}k=1 6 K d2 correlation coefficient ρ = 1 k=1 k , where ij − K(K2 1) d is the difference in rankings of P the k− -th model k under prompts p and p , and K is the number i j of models. The rank correlation coefficient, ρ, ranges from 1 to 1, with higher values indicating − stronger agreement in ranking consistency.",
+      "text": "Ranking Consistency. Beyond absolute performance, we also measure how model rankings vary across prompt templates. Given a set of K models, we rank them based on their performance under each prompt and compute pairwise Spearman’s rank correlation between all prompt pairs (Spearman, 1904). Given two templates p_i and p_j and the corresponding performance vectors {A^(p_i)_(f_k,D)}_(k=1)^K and {A^(p_j)_(f_k,D)}_(k=1)^K, we calculate Spearman’s rank correlation coefficient ρ_ij = 1 − 6 Σ_(k=1)^K d_k² / [K(K² − 1)], where d_k is the difference in rankings of the k-th model under prompts p_i and p_j, and K is the number of models. The rank correlation coefficient, ρ, ranges from −1 to 1, with higher values indicating stronger agreement in ranking consistency.",
       "section": "2.3 Prompt Sensitivity Measurement",
       "page": 3
     },
@@ -301,7 +301,7 @@
       "bid": "b0043",
       "kind": "table",
       "text": "                    Dataset                    ρ¯                          ρ¯\n                                                 Heuristic                   LLM\n                                       *\n            ARC-Challenge                       0.3036            0.9546      (0.9187)\n                                     *\n             OpenbookQA                         0.4212            0.9386      (0.7360)\n                                        *\n           GPQA         Diamond                 0.1542            0.8960      (0.5048)\n                                    †\n              NarrativeQA                       0.5927                   0.8662\n                    MATH                        0.9593                   0.9647\n                 SimpleQA                           –                    0.8121\nTable       1:   Average          Spearman            rank     correlation           (ρ¯)   across\nprompt         templates           using       heuristic        vs.    LLM-as-a-Judge.\nResults        use     all   7   models         unless       noted:        *  heuristic         uses\nonly      4  open-source             models         (parentheses             show       LLM-as-\na-Judge         restricted        to   the    same      4   models);         †  NarrativeQA\nuses     LLaMA-3.1                and     3   proprietary           models         due     to   con-\ntext    limits;       “–”    indicates         heuristic         not    applicable.",
-      "section": "3.1 Experimental Setup",
+      "section": "3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs",
       "page": 3,
       "label": "Table 1"
     },
@@ -538,16 +538,9 @@
       "label": "Figure 2"
     },
     {
-      "bid": "b0077",
-      "kind": "text",
-      "text": "Qwen-2 show much higher standard deviations un- and high ranking consistency. These results indi-",
-      "section": "3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs",
-      "page": 4
-    },
-    {
       "bid": "b0078",
       "kind": "text",
-      "text": "der heuristics. For instance, Gemma-2.0 yields a deviation of 0.28, versus just 0.005 with LLM-asa-Judge. Its accuracy range spans 0.25–0.90 under heuristics, compared to only 0.17 with LLM-asa-Judge. Additionally, mean accuracy improves under LLM-as-a-Judge, suggesting heuristic methods often miss valid answers due to overly rigid extraction rules.",
+      "text": "Qwen-2 show much higher standard deviations under heuristics. For instance, Gemma-2.0 yields a deviation of 0.28, versus just 0.005 with LLM-as-a-Judge. Its accuracy range spans 0.25–0.90 under heuristics, compared to only 0.17 with LLM-as-a-Judge. Additionally, mean accuracy improves under LLM-as-a-Judge, suggesting heuristic methods often miss valid answers due to overly rigid extraction rules.",
       "section": "3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs",
       "page": 4
     },
@@ -561,7 +554,7 @@
     {
       "bid": "b0080",
       "kind": "text",
-      "text": "Well-designed heuristic methods show low prompt sensitivity similar to LLM-as-a-Judge. For MATH (Hendrycks et al., 2021b), the heuristic approach incorporates symbolic simplification, expression normalization, and equivalence checking using tools such as sympy. Under these conditions, we observe prompt sensitivity results that are comparable to those obtained via LLM-as-a-Judge evaluation, with similarly low accuracy variance",
+      "text": "Well-designed heuristic methods show low prompt sensitivity similar to LLM-as-a-Judge. For MATH (Hendrycks et al., 2021b), the heuristic approach incorporates symbolic simplification, expression normalization, and equivalence checking using tools such as sympy. Under these conditions, we observe prompt sensitivity results that are comparable to those obtained via LLM-as-a-Judge evaluation, with similarly low accuracy variance and high ranking consistency. These results indicate that, with sufficient domain-specific prompt engineering, heuristic methods can provide stable evaluations. This further supports the conclusion that modern LLMs exhibit less prompt-induced variance than previously reported.",
       "section": "3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs",
       "page": 4
     },
@@ -569,13 +562,6 @@
       "bid": "b0081",
       "kind": "text",
       "text": "198",
-      "section": "3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs",
-      "page": 4
-    },
-    {
-      "bid": "b0082",
-      "kind": "text",
-      "text": "cate that, with sufficient domain-specific prompt engineering, heuristic methods can provide stable evaluations. This further supports the conclusion that modern LLMs exhibit less prompt-induced variance than previously reported.",
       "section": "3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs",
       "page": 4
     },

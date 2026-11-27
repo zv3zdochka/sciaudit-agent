@@ -17,15 +17,18 @@
 
 ## Как пользоваться данными
 
-1. Найдите шесть записей для своей статьи в [inputs.jsonl](data/submission/inputs.jsonl) по полю `paper_id`. Поле `claim.source_location` указывает место исходной формулировки. `PDF p. N` означает страницу PDF с нумерацией от 1.
-2. Откройте PDF по `pdf_url` или JSON по `article_path`. В JSON ищите по `section`, `page` и `label`. У каждого блока есть свой `bid`, который понадобится при ручной разметке.
-3. Если добавляете утверждение, используйте уникальный `instance_id`, `paper_id`, `article_path` и объект `claim` с полями `text`, `claim_type` и `source_location`. По одной записи на строку. Формат показан в [синтетическом примере](data/examples/inputs.jsonl).
+1. Найдите шесть записей для своей статьи в [inputs.jsonl](data/submission/inputs.jsonl) по полю `paper_id`. Используйте поля `instance_id`, `paper_id`, `article_path` и `claim` с текстом и типом утверждения.
+2. Откройте PDF по `pdf_url` или JSON по `article_path`. Для сверки исходной формулировки найдите `instance_id` в [claim_sources.jsonl](reports/claim_sources.jsonl). `PDF p. N` означает страницу PDF с нумерацией от 1. Ссылки на фрагменты в разметке указываются через `bid` блоков статьи.
+3. В [manual.jsonl](data/submission/manual.jsonl) находится ручная разметка команды. Поля `annotator_id` и `human_minutes` содержат ID участника и время проверки, указанное командой. Статус `draft` означает, что записи ожидают взаимной проверки.
+4. Для будущего прогона LLM используйте `inputs.jsonl` и шесть JSON статей по `article_path`. Места формулировок и ручная разметка нужны команде для проверки.
 
 Проверить готовые данные можно сразу после клонирования. Для повторного извлечения скрипт скачивает зафиксированные PDF в `.cache/papers/` и сверяет их SHA-256. Параметр `--pdf-dir` позволяет использовать уже скачанные PDF с именами `<paper_id>.pdf`.
 
 ```bash
 python -m pip install -r requirements.txt
-python scripts/validate.py --kind input --path data/submission/inputs.jsonl --sources data/submission/paper_sources.jsonl
+python scripts/validate.py --kind input --path data/submission/inputs.jsonl \
+  --sources data/submission/paper_sources.jsonl \
+  --claim-sources reports/claim_sources.jsonl --manual data/submission/manual.jsonl
 python scripts/prepare_papers.py
 ```
 
@@ -60,7 +63,7 @@ python scripts/prepare_papers.py
 
 Формат `.jsonl`: один JSON-объект в одной строке, UTF-8. Все строки, относящиеся к одному утверждению, имеют один `instance_id`. `article_path` указывает на путь от корня проекта. Для реальных статей заполните `data/papers/`, а материалы для сдачи — `data/submission/`. Не копируйте синтетические примеры как реальные результаты.
 
-В `data/examples/` лежат синтетические (вымышленные) данные: статья, вход, ручная разметка, ответы моделей, их исправления, финальная разметка и иллюстрация проверки устойчивости. Готовые входы и метаданные лежат в `data/submission/`. Там же команда будет сохранять ручную разметку, результаты и проверки. Данные эксперимента на устойчивость будут в `data/robustness/`.
+В `data/examples/` лежат синтетические данные для демонстрации форматов. Готовые входы, метаданные и ручная разметка лежат в `data/submission/`. Результаты последующих этапов команда будет сохранять там же. Данные эксперимента на устойчивость будут в `data/robustness/`.
 
 ## Команды следующих этапов
 
