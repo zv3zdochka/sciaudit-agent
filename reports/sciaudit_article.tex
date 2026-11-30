@@ -1,0 +1,216 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=22mm,right=22mm,top=20mm,bottom=21mm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\usepackage[russian]{babel}
+\usepackage{array,booktabs}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\setmainfont{Georgia}
+\setsansfont{Arial}
+\setmonofont{Menlo}
+\definecolor{ink}{HTML}{17283A}
+\definecolor{muted}{HTML}{475B6C}
+\definecolor{teal}{HTML}{00645B}
+\definecolor{blue}{HTML}{315978}
+\definecolor{paper}{HTML}{EEF6F4}
+\definecolor{line}{HTML}{C6D7DC}
+\color{ink}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,
+  pdftitle={SciAudit — проверка научных утверждений по тексту статьи},
+  pdfauthor={Олег Бациев, Арина Яровенко, Мирослава Ладудько},
+  pdfsubject={Предварительный отчёт, версия 0.2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{teal}SciAudit}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}Предварительный отчёт · версия 0.2}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}28 ноября 2026}
+\fancyfoot[R]{\sffamily\small\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1.5em}
+\linespread{1.06}
+\setlength{\tabcolsep}{4.8pt}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}l}
+\newcommand{\code}[1]{{\ttfamily\small\detokenize{#1}}}
+\newcommand{\secname}[2]{\par\addvspace{10pt}{\sffamily\large\bfseries\color{ink}#1\quad #2}\par\nobreak\vspace{2pt}}
+\newcommand{\minor}[1]{\par\addvspace{6pt}{\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\meta}[1]{{\sffamily\footnotesize\color{muted}#1\par}}
+\newcommand{\captext}[1]{\par\vspace{2pt}{\small\raggedright\color{muted}#1\par}}
+\newcommand{\track}[2]{\noindent\rlap{{\color{line}\rule{70mm}{3mm}}}{\color{#1}\rule{#2mm}{3mm}}\par}
+\newcommand{\measure}[4]{\sffamily\footnotesize #1\hfill{\bfseries #2}\par\vspace{-1pt}\track{#3}{#4}\vspace{3pt}}
+\newcommand{\case}[2]{\par\addvspace{9pt}{\sffamily\bfseries\color{teal}#1}\hfill\code{#2}\par\nobreak\vspace{1pt}}
+\newcommand{\pair}[2]{#1\,/\,#2}
+
+\begin{document}
+\vspace*{2mm}
+{\sffamily\fontsize{29}{33}\selectfont\bfseries Проверка научных\\ утверждений по статье\par}
+\vspace{3mm}
+{\sffamily\large\color{muted}Однопроходная языковая модель и многошаговый агент\par}
+\vspace{5mm}
+{\sffamily\normalsize\bfseries Олег Бациев, Арина Яровенко, Мирослава Ладудько\par}
+\vspace{4mm}
+
+\begingroup
+\setlength{\fboxsep}{10pt}
+\noindent\colorbox{paper}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{
+{\sffamily\bfseries\color{teal}Аннотация}\par
+На 36 утверждениях из шести статей мы сравнили DeepSeek V4 Flash Low за один запрос и агента на той же модели с поиском BM25 и отдельной перепроверкой. С проверенным человеком baseline совпали 36 из 36 сырых однопроходных вердиктов и 32 из 36 вердиктов агента. Поиск агента включил в контекст 54 из 68 ссылок из предварительной разметки. Во всех четырёх расхождениях недоставало хотя бы одного блока, использованного при человеческой проверке. Итоговая взаимная разметка и эксперимент на устойчивость ещё не завершены.
+}}
+\endgroup
+
+\secname{1}{Постановка задачи}
+Для каждого утверждения нужно найти фрагменты исходной публикации, сверить числа, метрику и условия опыта и обосновать один из четырёх вердиктов. Корректность метки и качество ссылок оцениваются отдельно: несколько фрагментов одной статьи могут независимо обосновывать тот же результат.
+
+\secname{2}{Корпус и разметка}
+В корпусе шесть утверждений на статью и по 12 на участника. Полные тексты разбиты на блоки со стабильными идентификаторами \code{bid} и номерами страниц PDF. Порядок чтения, приложения, библиография, таблицы и подписи сохранены при извлечении. Графические элементы доступны преимущественно через подписи и текст статьи, поэтому отдельные значения с рисунков требуют сверки с PDF.
+
+{\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}Yrrrr@{}}
+\toprule
+\textbf{Статья} & \textbf{Стр.} & \textbf{Блоки} & \textbf{Таблицы} & \textbf{Claims}\\
+\midrule
+CUB [1] & 33 & 512 & 27 & 6\\
+CAR-bench [2], контрольная & 20 & 308 & 6 & 6\\
+Test-Time Adaptation [3] & 16 & 272 & 11 & 6\\
+MATH-Perturb [4] & 18 & 326 & 8 & 6\\
+CLIMB [5] & 21 & 217 & 9 & 6\\
+Flaw or Artifact? [6] & 11 & 232 & 5 & 6\\
+\midrule
+\textbf{Всего} & \textbf{119} & \textbf{1\,867} & \textbf{66} & \textbf{36}\\
+\bottomrule
+\end{tabular*}
+}
+\captext{Таблица 1. Объём корпуса. Для CLIMB использована версия arXiv v2.}
+\newpage
+
+\secname{3}{Протокол сравнения}
+\minor{Три способа разметки}
+\textbf{Ручная разметка.} Участники зафиксировали вердикты, ссылки и обоснования. Из 36 ручных записей 34 имеют метку \code{warranted}, одна — \code{overclaimed}, одна — \code{contradicted}.
+
+\textbf{Один запрос.} Модель DeepSeek V4 Flash Low получала утверждение и полную статью через RouterAI с маршрутом StreamLake. Исходный ответ сохранён отдельно. При проверке по статьям участники уточнили ссылки в 10 ответах и объяснения в 11. Всего изменено 16 записей, ни один вердикт не изменился.
+
+\textbf{Агент.} Локальная Python-программа получает от той же модели поисковые термины, ранжирует все блоки BM25 и передаёт до 12 кандидатов на вынесение вердикта. Отдельный запрос сверяет решение с кандидатами. Для каждого шага сохраняются запросные параметры, найденные блоки, время, usage и ответ. В обоих запусках модель не получает ручные ссылки или готовый вердикт.
+
+\minor{Какие ответы служат ориентиром}
+Согласованная разметка ещё не готова. Для этой версии ориентиром служит проверенный человеком однопроходный ответ. Полные результаты для CAR-bench показаны отдельно: утверждения этой статьи не входили в десять пилотных примеров.
+
+\secname{4}{Основные результаты}
+\noindent\begin{minipage}[t]{0.47\linewidth}
+{\sffamily\bfseries Совпадение вердиктов}\par
+\measure{Один запрос}{36/36}{blue}{70}
+\measure{Агент}{32/36}{teal}{62.22}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+{\sffamily\bfseries Найденные ссылки из ориентира}\par
+\measure{Один запрос}{59/68}{blue}{60.74}
+\measure{Агент}{47/68}{teal}{48.38}
+\end{minipage}\par
+\captext{Рисунок 1. Длины полос показывают долю от всех вердиктов или ссылок в предварительном ориентире.}
+
+{\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}Yrr@{}}
+\toprule
+\textbf{Показатель} & \textbf{Один запрос} & \textbf{Агент}\\
+\midrule
+Совпавшие ссылки среди выданных (\emph{precision}) & 59/67 & 47/66\\
+CAR-bench, совпадение вердиктов & 6/6 & 6/6\\
+CAR-bench, совпавшие ссылки из ориентира & 7/9 & 7/9\\
+Медианное время API на утверждение, с & 8,64 & 22,19\\
+Стоимость полного прогона, руб. & 6,47 & 1,56\\
+\bottomrule
+\end{tabular*}
+}
+\captext{Таблица 2. У агента время — сумма трёх успешных запросов на claim, расход включает одну повторную попытку. Цены отражают измеренный режим кэширования.}
+
+Кандидаты BM25 включили 54 из 68 проверенных ссылок. Отдельная перепроверка изменила объяснения в 16 ответах, добавила одну ссылку и сохранила все 36 предварительных вердиктов. Указанное командой время проверки baseline составило 164 минуты, медиана — 4 минуты. Для ручного прохода соответствующие значения — 371 и 10 минут. Проверка ответов агента ещё не проведена.
+
+\newpage
+\secname{5}{Разбор расхождений}
+Во всех четырёх несовпадениях поиск пропустил блок, указанный при человеческой проверке. При этом отсутствие совпадающего \code{bid} само по себе не означает, что у ответа нет подходящего источника.
+
+\case{Общий вывод и контрпример}{p05_cub_03}
+DeepSeek отметил чрезмерное обобщение. Агент подтвердил формулировку по авторскому выводу \code{b0089}. Таблица \code{b0233}, оставшаяся вне контекста, показывает, что для Pythia после fine-tuning BCU вырос с 56,5 до 65,1. Это контрпример к утверждению о результате почти 100 у всех рассматриваемых моделей. Окончательный выбор между \code{overclaimed} и \code{contradicted} остаётся за взаимной проверкой.
+
+\case{Расхождение текста и таблицы}{p27_tta_02}
+Агент подтвердил фразу из \code{b0091}, согласно которой BN лучше SAR на 1,7 п. п. Для указанного режима таблица \code{b0073} показывает ошибку BN 66,7\% и SAR 63,4\%. У BN ошибка выше на 3,3 п. п. DeepSeek Low указала обе ссылки и вердикт \code{contradicted}. В полном прогоне перепроверка агента сохранила \code{warranted}.
+
+\case{Среднее изменение по типам контекста}{p05_cub_05}
+Агент вернул \code{insufficient} без ссылок. В пропущенном блоке \code{b0093} сказано, что сводные значения изменения BCU относительно Regular для NQ и DRUID близки к нулю. Этот блок был в однопроходном ответе и даёт основание для \code{warranted}.
+
+\case{Качественное описание и точный подсчёт}{p35_math_perturb_05}
+Агент нашёл общее описание роста точности \code{b0167}, но вернул \code{insufficient} для точной доли. Таблица \code{b0284} подтверждает, что на MATH-P-Simple улучшились 17 из 18 моделей. Однопроходный ответ сослался и на таблицу, и на текст.
+
+\minor{Что именно изменила перепроверка}
+В полном прогоне по CLIMB (\code{p48_climb_06}) перепроверка добавила \code{b0008} к \code{b0067}. Дополнительный абзац повторяет сравнение шума меток и пропусков с усилением дисбаланса. В отдельном пилоте на MATH-P-Hard (\code{p35_math_perturb_06}) перепроверка по таблице исправила количество моделей с положительным приростом меньше 5 п. п. с 16 до 10. Этот единичный результат относится к пилоту.
+
+\secname{6}{Ограничения и следующие измерения}
+Выборка небольшая и несбалансированная. Правило «всегда \code{warranted}» совпало бы с предварительной разметкой на 34 из 36 утверждений. Однопроходные ответы входят в процесс получения ориентира, а человеческая проверка сохранила все их вердикты. Из этих результатов нельзя оценить абсолютную точность методов. Сравнение времени человека тоже предварительное: полные замеры проверки агента отсутствуют.
+
+До окончательных выводов нужны взаимная проверка, согласованные метки, проверка ответов агента и тест устойчивости. В тесте предусмотрены восемь исходных утверждений и два варианта на каждое: перефразирование и нейтральное изменение форматирования статьи.
+
+\newpage
+\secname{7}{Дополнительные однопроходные прогоны}
+Архив содержит 15 полных прогонов на 36 утверждениях и четыре ответа веб-пилота DeepSeek. Согласие с исходной ручной разметкой и расходы приведены в порядке режимов.
+
+{\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}Y l r r@{}}
+\toprule
+\textbf{Модель} & \textbf{Режимы} & \textbf{Совпадения} & \textbf{Расход, руб.}\\
+\midrule
+DeepSeek V4 Flash & low / medium / high & 36 / 35 / 35 & 6,47 / 1,53 / 1,56\\
+GPT-6 Luna & low / medium & \pair{31}{35} & \pair{3,98}{4,16}\\
+Grok 4.7 & low / medium & \pair{36}{36} & \pair{118,17}{118,25}\\
+Inkling 2 Mini & low / medium & \pair{34}{35} & \pair{4,03}{3,88}\\
+Gemini 3.1 Flash-Lite & low / medium & \pair{35}{35} & \pair{16,02}{14,94}\\
+GLM 5.3 Flash & low / high & \pair{36}{36} & \pair{2,28}{2,41}\\
+Qwen3.7-Plus & Fast, веб & 30 & —\\
+MiMo V2.6 Flash & Chat, веб & 35 & —\\
+DeepSeek Web & пилот, 4 ответа & 3 из 4 & —\\
+\bottomrule
+\end{tabular*}
+}
+\captext{Таблица 3. В полных прогонах знаменатель — 36. У MiMo 12 запросов отправлены с сокращённым контекстом. Цена зависит от поставщика и прогрева кэша.}
+
+\secname{8}{Предварительный вывод}
+На данном корпусе однопроходная модель с полной статьёй чаще воспроизводила предварительные оценки и ссылки. Агент использовал около 0,35 млн токенов против 1,40 млн у baseline, но имел большую медианную задержку на утверждение. Наблюдаемые ошибки указывают на два конкретных узких места: поиск нужной таблицы и проверка условий, при которых получены её числа.
+
+\par\addvspace{10pt}{\sffamily\large\bfseries Источники и материалы}\par\nobreak
+\begingroup\small\raggedright
+[1] Hagström L. et al. \href{https://aclanthology.org/2026.acl-long.1151/}{CUB: Benchmarking Context Utilisation Techniques for Language Models}. ACL, 2026.\par
+[2] Kirmayr J. et al. \href{https://aclanthology.org/2026.acl-long.1886/}{CAR-bench: Evaluating the Consistency and Limit-Awareness of LLM Agents under Real-World Uncertainty}. ACL, 2026.\par
+[3] Alfarra M. et al. \href{https://proceedings.mlr.press/v235/alfarra24a.html}{Evaluation of Test-Time Adaptation Under Computational Time Constraints}. ICML, 2024.\par
+[4] Huang K. et al. \href{https://proceedings.mlr.press/v267/huang25k.html}{MATH-Perturb: Benchmarking LLMs’ Math Reasoning Abilities against Hard Perturbations}. ICML, 2025.\par
+[5] Liu Z. et al. \href{https://arxiv.org/abs/2505.17451v2}{CLIMB: Class-imbalanced Learning Benchmark on Tabular Data}. arXiv v2, 2025.\par
+[6] Hua A. et al. \href{https://aclanthology.org/2025.emnlp-main.1006/}{Flaw or Artifact? Rethinking Prompt Sensitivity in Evaluating LLMs}. EMNLP, 2025.\par
+\endgroup
+\meta{\href{https://github.com/zv3zdochka/sciaudit-agent}{Репозиторий SciAudit} · \href{https://github.com/zv3zdochka/sciaudit-agent/tree/master/data/experiments/llm_baselines}{Архив однопроходных ответов}}
+
+\newgeometry{layoutwidth=297mm,layoutheight=210mm,left=17mm,right=17mm,top=11mm,bottom=11mm}
+\special{papersize=297mm,210mm}
+\thispagestyle{empty}
+{\sffamily\footnotesize\bfseries\color{teal}SCIAUDIT\hfill ПРИЛОЖЕНИЕ A\par}
+{\sffamily\Large\bfseries Сравнение API-прогонов\par}
+\meta{Шесть моделей, 13 однопроходных прогонов, 36 утверждений из шести статей}
+\noindent\makebox[\linewidth][c]{%
+  \includegraphics[width=242mm,trim=0 13bp 0 89bp,clip]{figures/sciaudit_api_comparison.pdf}}\par
+
+{\sffamily\large\bfseries\color{teal}Агент и DeepSeek Low на тех же 36 утверждениях\par}
+{\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Способ} & \textbf{Вердикты} & \textbf{Ссылки из ориентира} & \textbf{Стоимость прогона, руб.} & \textbf{Медиана на claim, с}\\
+\midrule
+DeepSeek Low · один запрос & 36/36 & 59/68 & 6,47 & 8,64\\
+Агент v1 · BM25 по целым блокам & 32/36 & 47/68 & 1,56 & 22,19\\
+Агент v2 · поиск по строкам таблиц & 36/36 & 46/68 & 3,26 & 10,19\\
+\bottomrule
+\end{tabular*}\par
+}
+\captext{Версия v1 пропускала нужные таблицы. В v2 поиск ранжирует отдельные строки с заголовками, а при проблемах проверки расширяет контекст. Вердикты сравнивались с предварительной разметкой. Расходы v2 рассчитаны по доступному usage API.}
+\end{document}

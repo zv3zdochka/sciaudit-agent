@@ -1,0 +1,37 @@
+instance_id,paper_id,reference_verdict,draft_verdict,verdict,reference_bids,predicted_bids,missing_initial_bids,hits,reference_count,expanded,issues,cost_rub,tokens,seconds,api_calls,accept_attempt
+p05_cub_01,p05_cub,warranted,warranted,warranted,b0107 b0105,b0105 b0107,,2,2,False,,0.08575975102422,9112,7.734,2,1
+p05_cub_02,p05_cub,warranted,warranted,warranted,b0233 b0088,b0233 b0088,,2,2,False,,0.12090323327628,12536,12.05,2,1
+p05_cub_03,p05_cub,overclaimed,overclaimed,overclaimed,b0089 b0233,b0233,,1,2,False,,0.1439960439099,13781,20.36,2,1
+p05_cub_04,p05_cub,warranted,warranted,warranted,b0093 b0079,b0233,b0079,0,2,False,,0.16245994849266002,14863,24.493,2,1
+p05_cub_05,p05_cub,warranted,warranted,warranted,b0093,b0093 b0233,,1,1,False,,0.11505029620266001,12086,11.974,2,1
+p05_cub_06,p05_cub,warranted,warranted,warranted,b0087 b0088,b0087 b0088 b0107 b0233,,2,2,False,,0.145378681769412,13529,25.448,2,1
+p16_car_bench_01,p16_car_bench,warranted,warranted,warranted,b0087,b0087,,1,1,True,claim_decimal_missing_from_cited_blocks,0.130267932594072,12482,22.463,3,1
+p16_car_bench_02,p16_car_bench,warranted,warranted,warranted,b0087,b0087,,1,1,True,claim_decimal_missing_from_cited_blocks,0.09536236059714001,9946,8.689,2,4
+p16_car_bench_03,p16_car_bench,warranted,warranted,warranted,b0087 b0113,b0087 b0029,,1,2,True,claim_decimal_missing_from_cited_blocks,0.106356227966352,11034,13.661,3,1
+p16_car_bench_04,p16_car_bench,warranted,warranted,warranted,b0087 b0074 b0075,b0087 b0029,b0074 b0075,1,3,False,,0.039387939122532,4273,5.33,1,4
+p16_car_bench_05,p16_car_bench,warranted,warranted,warranted,b0127,b0127,,1,1,True,claim_decimal_missing_from_cited_blocks,0.10651138682839201,10809,13.375,2,4
+p16_car_bench_06,p16_car_bench,warranted,warranted,warranted,b0117,b0117,,1,1,False,,0.037103655875832,4118,6.234,2,1
+p27_tta_01,p27_tta,warranted,warranted,warranted,b0073 b0088,b0073 b0088,,2,2,False,,0.06508397066371202,6949,8.56,2,1
+p27_tta_02,p27_tta,contradicted,contradicted,contradicted,b0073 b0091,b0073,,1,2,True,claim_decimal_missing_from_cited_blocks,0.17840683153566,17780,22.133,3,1
+p27_tta_03,p27_tta,warranted,warranted,warranted,b0067 b0059,b0067 b0092,,1,2,False,,0.06565805845326,6822,7.256,2,1
+p27_tta_04,p27_tta,warranted,warranted,warranted,b0098 b0099 b0107 b0252,b0107 b0131,b0098 b0099 b0252,1,4,False,,0.08119980446760001,8228,9.791,2,1
+p27_tta_05,p27_tta,warranted,warranted,warranted,b0118,b0118,,1,1,False,,0.066420060864612,7175,8.417,2,1
+p27_tta_06,p27_tta,warranted,warranted,warranted,b0118,b0118,,1,1,False,,0.0713730765384,7179,7.997,2,1
+p35_math_perturb_01,p35_math_perturb,warranted,warranted,warranted,b0130 b0131,b0131,,1,2,False,,0.058489719027012,6616,6.014,2,1
+p35_math_perturb_02,p35_math_perturb,warranted,warranted,warranted,b0131 b0136 b0072 b0130,b0131 b0130,b0072,2,4,False,,0.08031195097926,7741,12.612,2,1
+p35_math_perturb_03,p35_math_perturb,warranted,warranted,warranted,b0131,b0131,,1,1,False,,0.053834953165812,5909,7.706,2,1
+p35_math_perturb_04,p35_math_perturb,warranted,warranted,warranted,b0150,b0150,,1,1,False,,0.07720015380168,7788,8.922,2,1
+p35_math_perturb_05,p35_math_perturb,warranted,warranted,warranted,b0284 b0167,b0284,,1,2,False,,0.07310051186911201,7449,9.869,2,1
+p35_math_perturb_06,p35_math_perturb,warranted,warranted,warranted,b0170 b0284,b0284 b0170,,2,2,False,,0.097986269352972,8971,17.819,2,1
+p48_climb_01,p48_climb,warranted,warranted,warranted,b0037 b0032,b0032 b0037,,2,2,False,,0.132112599064992,12935,18.192,2,1
+p48_climb_02,p48_climb,warranted,warranted,warranted,b0032 b0040,b0032,b0040,1,2,False,,0.147723304573572,13863,24.671,2,1
+p48_climb_03,p48_climb,warranted,warranted,warranted,b0056 b0057,b0057,b0056,1,2,False,,0.108571551718812,11849,10.336,2,1
+p48_climb_04,p48_climb,warranted,warranted,warranted,b0056 b0057,b0057,,1,2,False,,0.108743950454412,11673,10.488,2,1
+p48_climb_05,p48_climb,warranted,warranted,warranted,b0066 b0067,b0066 b0067,,2,2,False,,0.100322272220352,11074,8.187,2,1
+p48_climb_06,p48_climb,warranted,warranted,warranted,b0065 b0066 b0067,b0067,,1,3,False,,0.108028495701672,11782,9.374,2,1
+p50_flaw_01,p50_flaw,warranted,warranted,warranted,b0043,b0043,,1,1,False,,0.043956505615932,4735,6.573,2,1
+p50_flaw_02,p50_flaw,warranted,warranted,warranted,b0046 b0078,b0017 b0078,,1,2,False,,0.04312037174827201,4498,7.391,2,1
+p50_flaw_03,p50_flaw,warranted,warranted,warranted,b0041 b0080 b0043,b0043 b0080,b0041,2,3,False,,0.048697470844932,4809,10.682,2,1
+p50_flaw_04,p50_flaw,warranted,warranted,warranted,b0043 b0083,b0043 b0083,,2,2,False,,0.050369738580252,5008,11.151,2,1
+p50_flaw_05,p50_flaw,warranted,warranted,warranted,b0087,b0087,,1,1,False,,0.058972435486691996,5573,12.629,2,1
+p50_flaw_06,p50_flaw,warranted,warranted,warranted,b0090 b0097,b0097 b0090,,2,2,False,,0.046947623678592,4645,10.051,2,1

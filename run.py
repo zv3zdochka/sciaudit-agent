@@ -10,6 +10,7 @@ from tempfile import NamedTemporaryFile
 from jsonschema import ValidationError
 
 from src.agent import run_agent
+from src.agent_v2 import run_agent_v2
 from src.baseline import run_baseline
 from src.paper_loader import load_cases
 from src.routerai import MODEL, ROUTE, RouterAI
@@ -50,11 +51,13 @@ def run_cases(cases, args, client, log_file):
             "model": MODEL, "route": ROUTE, "reasoning_effort": args.effort,
             "max_context_chars": args.max_context_chars,
             "top_k": args.top_k if args.method == "agent" else None,
+            "agent_version": args.agent_version if args.method == "agent" else None,
             "article_path": case["article_path"],
         })
         try:
             if args.method == "agent":
-                result = run_agent(
+                agent = run_agent_v2 if args.agent_version == "v2" else run_agent
+                result = agent(
                     case, paper, complete, write_event,
                     max_context_chars=args.max_context_chars, top_k=args.top_k,
                 )
@@ -85,6 +88,7 @@ def main():
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--log", type=Path, help="Defaults to logs/<output stem>.<method>.jsonl")
+    parser.add_argument("--agent-version", choices=("v1", "v2"), default="v2")
     parser.add_argument("--effort", choices=("low", "medium", "high"), default="low")
     parser.add_argument("--top-k", type=int, default=12, help="Max article blocks used by the agent")
     parser.add_argument("--max-context-chars", type=int, default=250_000)
