@@ -1,50 +1,29 @@
 """Validate article JSON and the inputs for the annotation stage."""
 
 import argparse
-import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
-from jsonschema import Draft202012Validator, ValidationError
+from jsonschema import ValidationError
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.paper_loader import index_rows, load_cases, read_json
+from src.validation import validate_paper as validate_paper_object
+from src.validation import validate_prediction, validator
+
 PDF_PAGE = re.compile(r"\bPDF pp?\.\s*(\d+)(?:[–-](\d+))?")
 PDF_SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
-def read_json(path):
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def read_jsonl(path):
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        try:
-            yield json.loads(line)
-        except json.JSONDecodeError as error:
-            raise ValueError(f"{path}:{number}: {error.msg}") from error
-
-
-def validate_paper(path, schema):
+def validate_paper(path):
     paper = read_json(path)
-    schema.validate(paper)
-    block_ids = [block["bid"] for block in paper["blocks"]]
-    if len(block_ids) != len(set(block_ids)):
-        raise ValueError(f"{path}: duplicate bid")
+    validate_paper_object(paper)
     return paper
-
-
-def index_rows(path, key):
-    rows = {}
-    for row in read_jsonl(path):
-        value = row.get(key) if isinstance(row, dict) else None
-        if not isinstance(value, str) or not value.strip():
-            raise ValueError(f"{path}: expected a nonempty {key}")
-        if value in rows:
-            raise ValueError(f"{path}: duplicate {key} {value}")
-        rows[value] = row
-    return rows
 
 
 def validate_sources(path):
@@ -81,7 +60,7 @@ def validate_location(instance_id, location, page_count):
             raise ValueError(f"{instance_id}: PDF page outside the recorded version")
 
 
-def validate_inputs(path, input_schema, paper_schema, sources, location_path):
+def validate_inputs(path, sources, location_path):
     inputs = index_rows(path, "instance_id")
     locations = index_rows(location_path, "instance_id") if location_path else {}
     if location_path and locations.keys() != inputs.keys():
@@ -90,14 +69,14 @@ def validate_inputs(path, input_schema, paper_schema, sources, location_path):
     papers = {}
     counts = Counter()
     for instance_id, row in inputs.items():
-        input_schema.validate(row)
+        validator("claim_input").validate(row)
         paper_id = row["paper_id"]
         relative_path = Path(row["article_path"])
         paper_path = (ROOT / relative_path).resolve()
         if relative_path.is_absolute() or not paper_path.is_relative_to(ROOT):
             raise ValueError(f"{instance_id}: article_path must stay inside the project")
         if paper_id not in papers:
-            paper = validate_paper(paper_path, paper_schema)
+            paper = validate_paper(paper_path)
             if paper_id != paper["paper_id"]:
                 raise ValueError(f"{instance_id}: input and article paper_id differ")
             papers[paper_id] = paper_path, {block["bid"] for block in paper["blocks"]}
@@ -137,7 +116,7 @@ def validate_inputs(path, input_schema, paper_schema, sources, location_path):
 
 
 def validate_manual(path, inputs, article_bids):
-    schema = Draft202012Validator(read_json(ROOT / "schemas/student_annotation.schema.json"))
+    schema = validator("student_annotation")
     annotations = index_rows(path, "instance_id")
     if annotations.keys() != inputs.keys():
         raise ValueError(f"{path}: instance_id set differs from inputs")
@@ -155,27 +134,42 @@ def validate_manual(path, inputs, article_bids):
     print(f"{len(annotations)} annotations and their evidence references validated")
 
 
+def validate_predictions(path, input_path):
+    cases = load_cases(input_path)
+    predictions = index_rows(path, "instance_id")
+    if predictions.keys() != {case["instance_id"] for case, _ in cases}:
+        raise ValueError(f"{path}: instance_id set differs from inputs")
+    for case, paper in cases:
+        iid = case["instance_id"]
+        bids = {block["bid"] for block in paper["blocks"]}
+        validate_prediction(predictions[iid], iid, bids)
+    print(f"{len(predictions)} predictions and their evidence references validated")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--kind", choices=("paper", "input"), required=True)
+    parser.add_argument("--kind", choices=("paper", "input", "prediction"), required=True)
     parser.add_argument("--path", type=Path, required=True)
     parser.add_argument("--sources", type=Path, help="Check the full annotation corpus against these sources")
     parser.add_argument("--claim-sources", type=Path, help="Check separate locations and model-only input fields")
     parser.add_argument("--manual", type=Path, help="Check annotation schema, completeness and block references")
+    parser.add_argument("--inputs", type=Path, help="Claim input JSONL for --kind prediction")
     args = parser.parse_args()
     if args.claim_sources and not args.sources:
         parser.error("--claim-sources requires --sources")
-    if args.kind == "paper" and (args.sources or args.claim_sources or args.manual):
+    if args.kind != "input" and (args.sources or args.claim_sources or args.manual):
         parser.error("--sources, --claim-sources and --manual require --kind input")
-    paper_schema = Draft202012Validator(read_json(ROOT / "schemas/paper.schema.json"))
+    if (args.kind == "prediction") != (args.inputs is not None):
+        parser.error("--inputs is required for --kind prediction and unavailable in other modes")
     try:
         if args.kind == "paper":
-            paper = validate_paper(args.path, paper_schema)
+            paper = validate_paper(args.path)
             print(f"{paper['paper_id']}: {len(paper['blocks'])} blocks validated")
+        elif args.kind == "prediction":
+            validate_predictions(args.path, args.inputs)
         else:
             sources = validate_sources(args.sources) if args.sources else {}
-            input_schema = Draft202012Validator(read_json(ROOT / "schemas/claim_input.schema.json"))
-            inputs, article_bids = validate_inputs(args.path, input_schema, paper_schema, sources, args.claim_sources)
+            inputs, article_bids = validate_inputs(args.path, sources, args.claim_sources)
             if args.manual:
                 validate_manual(args.manual, inputs, article_bids)
     except (OSError, ValueError, ValidationError) as error:

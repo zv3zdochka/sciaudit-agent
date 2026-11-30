@@ -51,7 +51,7 @@ python scripts/prepare_papers.py
 - `reports/report.md`, `reports/contributions.md` — исследовательский отчёт и личный вклад участников.
 - `tests/` — собственные тесты команды.
 
-Статьи, утверждения и ручная разметка подготовлены. Сырые ответы однопроходных моделей, промпты, время и токены сохранены в [архиве эксперимента](data/experiments/llm_baselines/README.md). [Сравнение моделей](reports/baseline_experiments.md).
+Статьи, утверждения и ручная разметка подготовлены. В `data/submission/` сохранены исходные и проверенные ответы DeepSeek Low. Остальные ответы, промпты, время и токены доступны в [архиве эксперимента](data/experiments/llm_baselines/README.md). [Сравнение моделей](reports/baseline_experiments.md).
 
 ## Формат данных
 
@@ -65,15 +65,20 @@ python scripts/prepare_papers.py
 
 В `data/examples/` лежат синтетические данные для демонстрации форматов. Готовые входы, метаданные и ручная разметка лежат в `data/submission/`. Результаты последующих этапов команда будет сохранять там же. Данные эксперимента на устойчивость будут в `data/robustness/`.
 
-## Команды следующих этапов
+## Запуск baseline и агента
+
+Установите `requirements.txt` и задайте `ROUTERAI_API_KEY` в окружении. Оба режима используют DeepSeek V4 Flash через RouterAI, маршрут StreamLake и `--effort low` по умолчанию. Для готового корпуса baseline передаёт весь текст и повторяет архивный формат промптов. Если запрос превышает лимит, baseline выбирает целые блоки с помощью BM25 по исходному claim и логирует покрытие.
+
+Агент выделяет проверяемые условия и английские поисковые термины отдельным запросом, ранжирует все блоки статьи по BM25, запрашивает предварительный вердикт и отдельно перепроверяет его. По умолчанию в вердикт и перепроверку передаёт до 12 блоков в порядке статьи. Бюджет на запрос задаётся `--max-context-chars` и по умолчанию равен 250 000 символов. Поиск можно ограничить через `--top-k`.
+
+Проверка на одном синтетическом утверждении:
 
 ```bash
-python run.py --method baseline --input data/submission/inputs.jsonl --output data/submission/llm_raw.jsonl
-python run.py --method agent --input data/submission/inputs.jsonl --output data/submission/agent_raw.jsonl
-python scripts/check_submission.py --data-dir data/submission
-python scripts/score.py --gold data/submission/final_annotations.jsonl --pred data/submission/agent_raw.jsonl
+python run.py --method baseline --input data/examples/inputs.jsonl --output outputs/baseline_smoke.jsonl
+python run.py --method agent --input data/examples/inputs.jsonl --output outputs/agent_smoke.jsonl --top-k 3
+python scripts/validate.py --kind prediction --path outputs/agent_smoke.jsonl --inputs data/examples/inputs.jsonl
 ```
 
-Эти команды задают интерфейс для дальнейшей реализации.
+Для прогона на корпусе передайте `--input data/submission/inputs.jsonl` и новый путь в `outputs/`. Для отчёта сохраняйте отдельный лог каждого прогона. По умолчанию это `logs/<имя файла без .jsonl>.<метод>.jsonl`. Путь можно задать через `--log`. В логе агента остаются параметры, ранги и ID кандидатов, предварительный и итоговый ответы, причина изменений, а также время и usage отдельных API-вызовов. При повторе используйте новые пути для результата и лога: существующие результаты защищены от перезаписи.
 
 Не коммитьте API-ключи, секреты и полные тексты статей без права на распространение.
