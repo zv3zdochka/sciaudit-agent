@@ -1,0 +1,16 @@
+{"source_instance_id": "p05_cub_01", "variant_instance_id": "p05_cub_01_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "p05_cub_01", "variant_instance_id": "p05_cub_01_article_format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "automated_whitespace_check"}
+{"source_instance_id": "p05_cub_03", "variant_instance_id": "p05_cub_03_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "p05_cub_03", "variant_instance_id": "p05_cub_03_article_format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "automated_whitespace_check"}
+{"source_instance_id": "p16_car_bench_04", "variant_instance_id": "p16_car_bench_04_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "p16_car_bench_04", "variant_instance_id": "p16_car_bench_04_article_format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "automated_whitespace_check"}
+{"source_instance_id": "p27_tta_01", "variant_instance_id": "p27_tta_01_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "p27_tta_01", "variant_instance_id": "p27_tta_01_article_format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "automated_whitespace_check"}
+{"source_instance_id": "p27_tta_02", "variant_instance_id": "p27_tta_02_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "p27_tta_02", "variant_instance_id": "p27_tta_02_article_format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "automated_whitespace_check"}
+{"source_instance_id": "p35_math_perturb_05", "variant_instance_id": "p35_math_perturb_05_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "p35_math_perturb_05", "variant_instance_id": "p35_math_perturb_05_article_format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "automated_whitespace_check"}
+{"source_instance_id": "p48_climb_02", "variant_instance_id": "p48_climb_02_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "p48_climb_02", "variant_instance_id": "p48_climb_02_article_format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "automated_whitespace_check"}
+{"source_instance_id": "p50_flaw_01", "variant_instance_id": "p50_flaw_01_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "p50_flaw_01", "variant_instance_id": "p50_flaw_01_article_format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "automated_whitespace_check"}

@@ -1,0 +1,791 @@
+[
+  {
+    "run": "deepseek_streamlake_high",
+    "kind": "one_pass_api",
+    "model": "deepseek/deepseek-v4-flash",
+    "provider": "StreamLake",
+    "reasoning_effort": "high",
+    "cost_rub": 1.5582373733073749,
+    "median_seconds_per_claim": 8.435,
+    "input_tokens": 1367537,
+    "cached_input_tokens": 1362688,
+    "output_tokens": 30435,
+    "tokens": 1397972,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 35,
+        "verdict_accuracy": 0.9722222222222222,
+        "schema_valid": 36,
+        "evidence_hits": 41,
+        "evidence_predicted": 60,
+        "evidence_reference": 57,
+        "evidence_precision": 0.6833333333333333,
+        "evidence_recall": 0.7192982456140351,
+        "exact_evidence_sets": 11,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> contradicted": 1,
+          "overclaimed -> warranted": 1,
+          "warranted -> warranted": 34
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 6,
+        "evidence_predicted": 10,
+        "evidence_reference": 9,
+        "evidence_precision": 0.6,
+        "evidence_recall": 0.6666666666666666,
+        "exact_evidence_sets": 3,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "deepseek_streamlake_low",
+    "kind": "one_pass_api",
+    "model": "deepseek/deepseek-v4-flash",
+    "provider": "StreamLake",
+    "reasoning_effort": "low",
+    "cost_rub": 6.474509578514217,
+    "median_seconds_per_claim": 8.64,
+    "input_tokens": 1367537,
+    "cached_input_tokens": 33792,
+    "output_tokens": 32480,
+    "tokens": 1400017,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 36,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 36,
+        "evidence_hits": 43,
+        "evidence_predicted": 67,
+        "evidence_reference": 57,
+        "evidence_precision": 0.6417910447761194,
+        "evidence_recall": 0.7543859649122807,
+        "exact_evidence_sets": 13,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> contradicted": 1,
+          "overclaimed -> overclaimed": 1,
+          "warranted -> warranted": 34
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 6,
+        "evidence_predicted": 11,
+        "evidence_reference": 9,
+        "evidence_precision": 0.5454545454545454,
+        "evidence_recall": 0.6666666666666666,
+        "exact_evidence_sets": 2,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "deepseek_streamlake_medium",
+    "kind": "one_pass_api",
+    "model": "deepseek/deepseek-v4-flash",
+    "provider": "StreamLake",
+    "reasoning_effort": "medium",
+    "cost_rub": 1.5278701882625236,
+    "median_seconds_per_claim": 7.295,
+    "input_tokens": 1367537,
+    "cached_input_tokens": 1362688,
+    "output_tokens": 27139,
+    "tokens": 1394676,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 35,
+        "verdict_accuracy": 0.9722222222222222,
+        "schema_valid": 36,
+        "evidence_hits": 42,
+        "evidence_predicted": 63,
+        "evidence_reference": 57,
+        "evidence_precision": 0.6666666666666666,
+        "evidence_recall": 0.7368421052631579,
+        "exact_evidence_sets": 11,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> contradicted": 1,
+          "overclaimed -> warranted": 1,
+          "warranted -> warranted": 34
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 6,
+        "evidence_predicted": 9,
+        "evidence_reference": 9,
+        "evidence_precision": 0.6666666666666666,
+        "evidence_recall": 0.6666666666666666,
+        "exact_evidence_sets": 3,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "gemini31_flash_lite_low",
+    "kind": "one_pass_api",
+    "model": "google/gemini-3.1-flash-lite",
+    "provider": "Google",
+    "reasoning_effort": "low",
+    "cost_rub": 16.02237322417875,
+    "median_seconds_per_claim": 10.645,
+    "input_tokens": 1571505,
+    "cached_input_tokens": 1299427,
+    "output_tokens": 29045,
+    "tokens": 1600550,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 35,
+        "verdict_accuracy": 0.9722222222222222,
+        "schema_valid": 36,
+        "evidence_hits": 39,
+        "evidence_predicted": 54,
+        "evidence_reference": 57,
+        "evidence_precision": 0.7222222222222222,
+        "evidence_recall": 0.6842105263157895,
+        "exact_evidence_sets": 13,
+        "invalid_bid_references": 1,
+        "confusion": {
+          "contradicted -> contradicted": 1,
+          "overclaimed -> warranted": 1,
+          "warranted -> warranted": 34
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 4,
+        "evidence_predicted": 9,
+        "evidence_reference": 9,
+        "evidence_precision": 0.4444444444444444,
+        "evidence_recall": 0.4444444444444444,
+        "exact_evidence_sets": 3,
+        "invalid_bid_references": 1,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "gemini31_flash_lite_medium",
+    "kind": "one_pass_api",
+    "model": "google/gemini-3.1-flash-lite",
+    "provider": "Google",
+    "reasoning_effort": "medium",
+    "cost_rub": 14.943339626475,
+    "median_seconds_per_claim": 11.555,
+    "input_tokens": 1571507,
+    "cached_input_tokens": 1281970,
+    "output_tokens": 23688,
+    "tokens": 1595195,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 35,
+        "verdict_accuracy": 0.9722222222222222,
+        "schema_valid": 36,
+        "evidence_hits": 37,
+        "evidence_predicted": 53,
+        "evidence_reference": 57,
+        "evidence_precision": 0.6981132075471698,
+        "evidence_recall": 0.6491228070175439,
+        "exact_evidence_sets": 12,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> contradicted": 1,
+          "overclaimed -> warranted": 1,
+          "warranted -> warranted": 34
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 6,
+        "evidence_predicted": 11,
+        "evidence_reference": 9,
+        "evidence_precision": 0.5454545454545454,
+        "evidence_recall": 0.6666666666666666,
+        "exact_evidence_sets": 3,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "glm53_flash_high",
+    "kind": "one_pass_api",
+    "model": "z-ai/glm-5.3-flash",
+    "provider": "Pareto Inference",
+    "reasoning_effort": "high",
+    "cost_rub": 2.4073433956143,
+    "median_seconds_per_claim": 8.395,
+    "input_tokens": 1412388,
+    "cached_input_tokens": 1152157,
+    "output_tokens": 16788,
+    "tokens": 1429176,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 36,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 36,
+        "evidence_hits": 47,
+        "evidence_predicted": 97,
+        "evidence_reference": 57,
+        "evidence_precision": 0.4845360824742268,
+        "evidence_recall": 0.8245614035087719,
+        "exact_evidence_sets": 6,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> contradicted": 1,
+          "overclaimed -> overclaimed": 1,
+          "warranted -> warranted": 34
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 7,
+        "evidence_predicted": 14,
+        "evidence_reference": 9,
+        "evidence_precision": 0.5,
+        "evidence_recall": 0.7777777777777778,
+        "exact_evidence_sets": 2,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "glm53_flash_low",
+    "kind": "one_pass_api",
+    "model": "z-ai/glm-5.3-flash",
+    "provider": "Pareto Inference",
+    "reasoning_effort": "low",
+    "cost_rub": 2.2765729590318,
+    "median_seconds_per_claim": 5.835,
+    "input_tokens": 1412388,
+    "cached_input_tokens": 1152157,
+    "output_tokens": 7880,
+    "tokens": 1420268,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 36,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 36,
+        "evidence_hits": 49,
+        "evidence_predicted": 90,
+        "evidence_reference": 57,
+        "evidence_precision": 0.5444444444444444,
+        "evidence_recall": 0.8596491228070176,
+        "exact_evidence_sets": 8,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> contradicted": 1,
+          "overclaimed -> overclaimed": 1,
+          "warranted -> warranted": 34
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 7,
+        "evidence_predicted": 13,
+        "evidence_reference": 9,
+        "evidence_precision": 0.5384615384615384,
+        "evidence_recall": 0.7777777777777778,
+        "exact_evidence_sets": 2,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "gpt6_luna_low",
+    "kind": "one_pass_api",
+    "model": "openai/gpt-6-luna",
+    "provider": "OpenAI",
+    "reasoning_effort": "low",
+    "cost_rub": 3.9779056808595,
+    "median_seconds_per_claim": 5.555,
+    "input_tokens": 1273347,
+    "cached_input_tokens": 1038861,
+    "output_tokens": 6843,
+    "tokens": 1280190,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 31,
+        "verdict_accuracy": 0.8611111111111112,
+        "schema_valid": 36,
+        "evidence_hits": 48,
+        "evidence_predicted": 80,
+        "evidence_reference": 57,
+        "evidence_precision": 0.6,
+        "evidence_recall": 0.8421052631578947,
+        "exact_evidence_sets": 8,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> warranted": 1,
+          "overclaimed -> contradicted": 1,
+          "warranted -> overclaimed": 3,
+          "warranted -> warranted": 31
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 6,
+        "evidence_predicted": 9,
+        "evidence_reference": 9,
+        "evidence_precision": 0.6666666666666666,
+        "evidence_recall": 0.6666666666666666,
+        "exact_evidence_sets": 2,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "gpt6_luna_medium",
+    "kind": "one_pass_api",
+    "model": "openai/gpt-6-luna",
+    "provider": "OpenAI",
+    "reasoning_effort": "medium",
+    "cost_rub": 4.16204126013,
+    "median_seconds_per_claim": 4.92,
+    "input_tokens": 1273357,
+    "cached_input_tokens": 1038870,
+    "output_tokens": 10292,
+    "tokens": 1283649,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 35,
+        "verdict_accuracy": 0.9722222222222222,
+        "schema_valid": 36,
+        "evidence_hits": 51,
+        "evidence_predicted": 80,
+        "evidence_reference": 57,
+        "evidence_precision": 0.6375,
+        "evidence_recall": 0.8947368421052632,
+        "exact_evidence_sets": 11,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> contradicted": 1,
+          "overclaimed -> contradicted": 1,
+          "warranted -> warranted": 34
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 8,
+        "evidence_predicted": 9,
+        "evidence_reference": 9,
+        "evidence_precision": 0.8888888888888888,
+        "evidence_recall": 0.8888888888888888,
+        "exact_evidence_sets": 4,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "grok47_low",
+    "kind": "one_pass_api",
+    "model": "x-ai/grok-4.7",
+    "provider": "xAI",
+    "reasoning_effort": "low",
+    "cost_rub": 118.1726585403,
+    "median_seconds_per_claim": 9.559999999999999,
+    "input_tokens": 1391678,
+    "cached_input_tokens": 1135296,
+    "output_tokens": 4407,
+    "tokens": 1396085,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 36,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 36,
+        "evidence_hits": 51,
+        "evidence_predicted": 86,
+        "evidence_reference": 57,
+        "evidence_precision": 0.5930232558139535,
+        "evidence_recall": 0.8947368421052632,
+        "exact_evidence_sets": 11,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> contradicted": 1,
+          "overclaimed -> overclaimed": 1,
+          "warranted -> warranted": 34
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 7,
+        "evidence_predicted": 11,
+        "evidence_reference": 9,
+        "evidence_precision": 0.6363636363636364,
+        "evidence_recall": 0.7777777777777778,
+        "exact_evidence_sets": 3,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "grok47_medium",
+    "kind": "one_pass_api",
+    "model": "x-ai/grok-4.7",
+    "provider": "xAI",
+    "reasoning_effort": "medium",
+    "cost_rub": 118.246806450825,
+    "median_seconds_per_claim": 14.004999999999999,
+    "input_tokens": 1391678,
+    "cached_input_tokens": 1135297,
+    "output_tokens": 4523,
+    "tokens": 1396201,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 36,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 36,
+        "evidence_hits": 52,
+        "evidence_predicted": 98,
+        "evidence_reference": 57,
+        "evidence_precision": 0.5306122448979592,
+        "evidence_recall": 0.9122807017543859,
+        "exact_evidence_sets": 9,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> contradicted": 1,
+          "overclaimed -> overclaimed": 1,
+          "warranted -> warranted": 34
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 8,
+        "evidence_predicted": 14,
+        "evidence_reference": 9,
+        "evidence_precision": 0.5714285714285714,
+        "evidence_recall": 0.8888888888888888,
+        "exact_evidence_sets": 3,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "inkling2_mini_low",
+    "kind": "one_pass_api",
+    "model": "thinkingmachines/inkling-2-mini",
+    "provider": "Darkbloom",
+    "reasoning_effort": "low",
+    "cost_rub": 4.0313690468415,
+    "median_seconds_per_claim": 26.525,
+    "input_tokens": 1512280,
+    "cached_input_tokens": 327680,
+    "output_tokens": 22504,
+    "tokens": 1534784,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 34,
+        "verdict_accuracy": 0.9444444444444444,
+        "schema_valid": 35,
+        "evidence_hits": 46,
+        "evidence_predicted": 71,
+        "evidence_reference": 57,
+        "evidence_precision": 0.647887323943662,
+        "evidence_recall": 0.8070175438596491,
+        "exact_evidence_sets": 10,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> contrad": 1,
+          "overclaimed -> warranted": 1,
+          "warranted -> warranted": 34
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 6,
+        "evidence_predicted": 9,
+        "evidence_reference": 9,
+        "evidence_precision": 0.6666666666666666,
+        "evidence_recall": 0.6666666666666666,
+        "exact_evidence_sets": 3,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "inkling2_mini_medium",
+    "kind": "one_pass_api",
+    "model": "thinkingmachines/inkling-2-mini",
+    "provider": "Darkbloom",
+    "reasoning_effort": "medium",
+    "cost_rub": 3.8795483974747498,
+    "median_seconds_per_claim": 32.510000000000005,
+    "input_tokens": 1512280,
+    "cached_input_tokens": 507904,
+    "output_tokens": 31489,
+    "tokens": 1543769,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 35,
+        "verdict_accuracy": 0.9722222222222222,
+        "schema_valid": 36,
+        "evidence_hits": 48,
+        "evidence_predicted": 83,
+        "evidence_reference": 57,
+        "evidence_precision": 0.5783132530120482,
+        "evidence_recall": 0.8421052631578947,
+        "exact_evidence_sets": 9,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> contradicted": 1,
+          "overclaimed -> warranted": 1,
+          "warranted -> warranted": 34
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 7,
+        "evidence_predicted": 12,
+        "evidence_reference": 9,
+        "evidence_precision": 0.5833333333333334,
+        "evidence_recall": 0.7777777777777778,
+        "exact_evidence_sets": 3,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "bm25_v1",
+    "kind": "project_agent",
+    "model": "deepseek/deepseek-v4-flash",
+    "provider": "StreamLake",
+    "reasoning_effort": "low",
+    "cost_rub": 1.563352899595032,
+    "median_seconds_per_claim": 22.185000000000002,
+    "input_tokens": 250423,
+    "cached_input_tokens": 16640,
+    "output_tokens": 108415,
+    "tokens": 358838,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 32,
+        "verdict_accuracy": 0.8888888888888888,
+        "schema_valid": 36,
+        "evidence_hits": 37,
+        "evidence_predicted": 66,
+        "evidence_reference": 57,
+        "evidence_precision": 0.5606060606060606,
+        "evidence_recall": 0.6491228070175439,
+        "exact_evidence_sets": 6,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> warranted": 1,
+          "overclaimed -> warranted": 1,
+          "warranted -> insufficient": 2,
+          "warranted -> warranted": 32
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 7,
+        "evidence_predicted": 13,
+        "evidence_reference": 9,
+        "evidence_precision": 0.5384615384615384,
+        "evidence_recall": 0.7777777777777778,
+        "exact_evidence_sets": 1,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "table_aware_v2",
+    "kind": "project_agent",
+    "model": "deepseek/deepseek-v4-flash",
+    "provider": "StreamLake",
+    "reasoning_effort": "low",
+    "cost_rub": 3.255169138067028,
+    "median_seconds_per_claim": 10.1935,
+    "input_tokens": 271777,
+    "cached_input_tokens": 12288,
+    "output_tokens": 57843,
+    "tokens": 329620,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 36,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 36,
+        "evidence_hits": 40,
+        "evidence_predicted": 55,
+        "evidence_reference": 57,
+        "evidence_precision": 0.7272727272727273,
+        "evidence_recall": 0.7017543859649122,
+        "exact_evidence_sets": 15,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> contradicted": 1,
+          "overclaimed -> overclaimed": 1,
+          "warranted -> warranted": 34
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 6,
+        "evidence_predicted": 8,
+        "evidence_reference": 9,
+        "evidence_precision": 0.75,
+        "evidence_recall": 0.6666666666666666,
+        "exact_evidence_sets": 4,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  },
+  {
+    "run": "codex_cli",
+    "kind": "codex_cli",
+    "model": "gpt-5.6-sol",
+    "provider": "Codex CLI / ChatGPT",
+    "reasoning_effort": "medium",
+    "cost_rub": null,
+    "estimated_cost_usd": 1.109,
+    "median_seconds_per_claim": null,
+    "input_tokens": 479007,
+    "cached_input_tokens": 289280,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 11719,
+    "reasoning_output_tokens": 5631,
+    "tokens": 490726,
+    "results": {
+      "all": {
+        "claims": 36,
+        "verdict_matches": 35,
+        "verdict_accuracy": 0.9722222222222222,
+        "schema_valid": 36,
+        "evidence_hits": 50,
+        "evidence_predicted": 72,
+        "evidence_reference": 57,
+        "evidence_precision": 0.6944444444444444,
+        "evidence_recall": 0.8771929824561403,
+        "exact_evidence_sets": 15,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "contradicted -> contradicted": 1,
+          "overclaimed -> contradicted": 1,
+          "warranted -> warranted": 34
+        }
+      },
+      "car_bench": {
+        "claims": 6,
+        "verdict_matches": 6,
+        "verdict_accuracy": 1.0,
+        "schema_valid": 6,
+        "evidence_hits": 6,
+        "evidence_predicted": 10,
+        "evidence_reference": 9,
+        "evidence_precision": 0.6,
+        "evidence_recall": 0.6666666666666666,
+        "exact_evidence_sets": 3,
+        "invalid_bid_references": 0,
+        "confusion": {
+          "warranted -> warranted": 6
+        }
+      }
+    }
+  }
+]

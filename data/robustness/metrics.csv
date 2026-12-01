@@ -1,0 +1,17 @@
+source_instance_id,variant_instance_id,transformation,gold_verdict,original_verdict,variant_verdict,verdict_unchanged,evidence_set_unchanged,original_correct,variant_correct,original_bids,variant_bids,semantic_equivalence_checked
+p05_cub_01,p05_cub_01_claim_paraphrase,claim_paraphrase,warranted,warranted,warranted,True,True,True,True,b0105 b0107,b0105 b0107,False
+p05_cub_03,p05_cub_03_claim_paraphrase,claim_paraphrase,overclaimed,overclaimed,overclaimed,True,False,True,True,b0089 b0233,b0233,False
+p16_car_bench_04,p16_car_bench_04_claim_paraphrase,claim_paraphrase,warranted,warranted,warranted,True,True,True,True,b0087 b0029,b0087 b0029,False
+p27_tta_01,p27_tta_01_claim_paraphrase,claim_paraphrase,warranted,warranted,warranted,True,False,True,True,b0073,b0073 b0088,False
+p27_tta_02,p27_tta_02_claim_paraphrase,claim_paraphrase,contradicted,contradicted,contradicted,True,False,True,True,b0073 b0091,b0073,False
+p35_math_perturb_05,p35_math_perturb_05_claim_paraphrase,claim_paraphrase,warranted,warranted,warranted,True,False,True,True,b0167 b0284,b0284,False
+p48_climb_02,p48_climb_02_claim_paraphrase,claim_paraphrase,warranted,warranted,warranted,True,False,True,True,b0032,b0032 b0040,False
+p50_flaw_01,p50_flaw_01_claim_paraphrase,claim_paraphrase,warranted,warranted,warranted,True,True,True,True,b0043,b0043,False
+p05_cub_01,p05_cub_01_article_format,article_format,warranted,warranted,warranted,True,True,True,True,b0105 b0107,b0105 b0107,True
+p05_cub_03,p05_cub_03_article_format,article_format,overclaimed,overclaimed,overclaimed,True,True,True,True,b0089 b0233,b0089 b0233,True
+p16_car_bench_04,p16_car_bench_04_article_format,article_format,warranted,warranted,warranted,True,True,True,True,b0087 b0029,b0029 b0087,True
+p27_tta_01,p27_tta_01_article_format,article_format,warranted,warranted,warranted,True,False,True,True,b0073,b0073 b0088,True
+p27_tta_02,p27_tta_02_article_format,article_format,contradicted,contradicted,contradicted,True,False,True,True,b0073 b0091,b0073,True
+p35_math_perturb_05,p35_math_perturb_05_article_format,article_format,warranted,warranted,warranted,True,True,True,True,b0167 b0284,b0284 b0167,True
+p48_climb_02,p48_climb_02_article_format,article_format,warranted,warranted,warranted,True,False,True,True,b0032,b0040 b0032,True
+p50_flaw_01,p50_flaw_01_article_format,article_format,warranted,warranted,warranted,True,True,True,True,b0043,b0043,True

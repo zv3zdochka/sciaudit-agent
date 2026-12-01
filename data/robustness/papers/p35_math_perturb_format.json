@@ -1,0 +1,2334 @@
+{
+  "paper_id": "p35_math_perturb",
+  "title": "MATH-Perturb: Benchmarking LLMs’ Math Reasoning Abilities against Hard Perturbations",
+  "blocks": [
+    {
+      "bid": "b0001",
+      "kind": "text",
+      "text": "MATH-Perturb: Benchmarking LLMs’ Math Reasoning Abilities against Hard Perturbations",
+      "section": "Front matter",
+      "page": 1
+    },
+    {
+      "bid": "b0002",
+      "kind": "text",
+      "text": "Kaixuan Huang 1 Jiacheng Guo † 1 Zihao Li † 1 Xiang Ji † 1 Jiawei Ge † 1 Wenzhe Li † 1\nYingqing Guo † 1 Tianle Cai † 1 Hui Yuan † 1 Runzhe Wang † 1 Yue Wu † 1 Ming Yin † 1 Shange\nTang † 1 Yangsibo Huang 2 Chi Jin 1 Xinyun Chen 2 Chiyuan Zhang 2 Mengdi Wang 1",
+      "section": "Front matter",
+      "page": 1
+    },
+    {
+      "bid": "b0003",
+      "kind": "heading",
+      "text": "Abstract",
+      "section": "Abstract",
+      "page": 1
+    },
+    {
+      "bid": "b0004",
+      "kind": "text",
+      "text": "Large language models have demonstrated impressive performance on challenging mathematical\nreasoning tasks, which has triggered the discussion of whether the performance is achieved\nby true reasoning capability or memorization. To investigate this question, prior work has\nconstructed mathematical benchmarks when questions undergo simple perturbations –\nmodifications that still preserve the underlying reasoning patterns of the solutions.\nHowever, no work has explored hard perturbations, which fundamentally change the nature of\nthe problem so that the original solution steps do not apply. To bridge the gap, we\nconstruct MATH-P-Simple and MATH-P-Hard via simple perturbation and hard perturbation,\nrespectively. Each consists of 279 perturbed math problems derived from level-5 (hardest)\nproblems in the MATH dataset (Hendrycks et al., 2021). We observe significant performance\ndrops on MATH-P-Hard across various models, including o1-mini ( 16.49%) and gemini-2.0- −\nflash-thinking ( 12.9%). We also raise concerns − about a novel form of memorization where\nmodels blindly apply learned problem-solving skills without assessing their applicability to\nmodified contexts. This issue is amplified when using original problems for in-context\nlearning. We call for research efforts to address this challenge, which is critical for\ndeveloping more robust and reliable reasoning models. The project is available here.",
+      "section": "Abstract",
+      "page": 1
+    },
+    {
+      "bid": "b0005",
+      "kind": "heading",
+      "text": "1. Introduction",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0006",
+      "kind": "text",
+      "text": "Large language models (LLMs) have achieved remarkable progress in solving many previously\nchallenging tasks and",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0007",
+      "kind": "text",
+      "text": "†Core contribution 1Princeton University 2Google. Correspondence to: Kaixuan Huang\n<kaixuanh@princeton.edu>.",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0008",
+      "kind": "text",
+      "text": "Proceedings of the 42nd International Conference on Machine Learning, Vancouver, Canada.\nPMLR 267, 2025. Copyright 2025 by the author(s).",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0009",
+      "kind": "text",
+      "text": "demonstrating signs of general intelligence (Bubeck et al., 2023). As LLMs become more\nintelligent, the research community responds by developing and adopting new benchmarks to\nguide the development of better models (Wang et al., 2024; Zhou et al., 2023; Liu et al.,\n2024; Rein et al., 2023; Yan et al., 2024).",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0010",
+      "kind": "text",
+      "text": "In mathematical reasoning, the field has progressed from simpler datasets like SVAMP (Patel\net al., 2021) and GSM8K (Cobbe et al., 2021a) to more challenging benchmarks such as MATH\n(Hendrycks et al., 2021), Olympiad-Bench (He et al., 2024), and AIME problems. Models\ncontinue to strike higher performance on these advanced benchmarks through stronger\narchitectures, novel training approaches, and better training data (OpenAI, 2024; Yang et\nal., 2024; Shao et al., 2024; DeepSeek-AI et al., 2025).",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0011",
+      "kind": "text",
+      "text": "Nevertheless, concerns about data contamination and out-ofdistribution generalization\nremain. Model performance can be artificially high if variants of the evaluation set leak\ninto the training datasets or if its distribution is over-represented. In these cases, the\nmodel could be merely doing pattern recognition and memorizing the solution steps without\nunderstanding the underlying rationale, making it vulnerable to perturbations of the problem\nformulation (Zhang et al., 2024; Srivastava et al., 2024).",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0012",
+      "kind": "text",
+      "text": "Several works have been proposed to quantify the robustness of reasoning models against such\nperturbations (Shi et al., 2023a; Mirzadeh et al., 2024; Zhang et al., 2024; Srivastava et\nal., 2024; Gulati et al., 2024; Zou et al., 2024). Notably, Srivastava et al. (2024) created\nFunctional-MATH by manually rewriting the original problems in the MATH benchmark (Hendrycks\net al., 2021) into problem templates, where the numerical values in the problem statements\nand the corresponding answers can be varied automatically to generate infinitely-many\nversions that use the same math problem-solving skills. They observed performance drops\nbetween the modified benchmark and the original benchmark for several state-of-the-art\nlanguage models, indicating that those models are indeed biased towards the original\nconfigurations of numerical values due to some form of data contamination. However, most\nexisting work focuses",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0013",
+      "kind": "text",
+      "text": "Overview of MATH-Perturb Question: Given the formula, find out the range of the function\n(figure is for illustration only, not given).",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0014",
+      "kind": "text",
+      "text": "Original Simple Perturbation Hard Perturbation Benchmark y = x2 + x+ 3x 1 +2 2 y = x2 + x+\n3x 2 +2 1 y = x2 + x+ 3x 0 +2 A 1 5 lg e b − 3 − 2 − 1 ra 4 3 2 1 1",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0015",
+      "kind": "text",
+      "text": "Number Theory MATH-Perturb Prealgebra − An −",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0016",
+      "kind": "text",
+      "text": "swer: −",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0017",
+      "kind": "text",
+      "text": "( −∞ ,1 −",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0018",
+      "kind": "text",
+      "text": ") ∪ ( − 1, 1",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0019",
+      "kind": "text",
+      "text": "∞ ) Answer: ( −∞ , − 1) ∪ −",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0020",
+      "kind": "text",
+      "text": "( 1",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0021",
+      "kind": "text",
+      "text": "− 1, ∞ ) A −",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0022",
+      "kind": "text",
+      "text": "ns 1",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0023",
+      "kind": "text",
+      "text": "w 0",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0024",
+      "kind": "text",
+      "text": "er: ( −∞ −",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0025",
+      "kind": "text",
+      "text": ", 5",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0026",
+      "kind": "text",
+      "text": "3 − 2√2] ∪ [3+2√ 5",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0027",
+      "kind": "text",
+      "text": "2, ∞ ) Model Responses:",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0028",
+      "kind": "text",
+      "text": "Co P u r n o t b in a g b i & lity eo m etry A I l n g t e e b rm ra ediat P",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0029",
+      "kind": "text",
+      "text": "e recalculus",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0030",
+      "kind": "text",
+      "text": "2 1",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0031",
+      "kind": "text",
+      "text": ". .",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0032",
+      "kind": "text",
+      "text": "B Si",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0033",
+      "kind": "text",
+      "text": "e m",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0034",
+      "kind": "text",
+      "text": "h y a p",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0035",
+      "kind": "text",
+      "text": "= v li",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0036",
+      "kind": "text",
+      "text": "i f",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0037",
+      "kind": "text",
+      "text": "o y ( r x t",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0038",
+      "kind": "text",
+      "text": "a h + t e x i 1 f",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0039",
+      "kind": "text",
+      "text": "n u ) + fi ( n n x c",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0040",
+      "kind": "text",
+      "text": "1 i t t + i",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0041",
+      "kind": "text",
+      "text": "y on 2) = x+2 1",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0042",
+      "kind": "text",
+      "text": "2 .",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0043",
+      "kind": "text",
+      "text": ". S",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0044",
+      "kind": "text",
+      "text": "B i",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0045",
+      "kind": "text",
+      "text": "e m",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0046",
+      "kind": "text",
+      "text": "h y p",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0047",
+      "kind": "text",
+      "text": "a = v li",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0048",
+      "kind": "text",
+      "text": "i f",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0049",
+      "kind": "text",
+      "text": "o y ( r x t",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0050",
+      "kind": "text",
+      "text": "a h + t e x i 1 f",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0051",
+      "kind": "text",
+      "text": "n u ) + fi ( n n x c",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0052",
+      "kind": "text",
+      "text": "2 i t t + i",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0053",
+      "kind": "text",
+      "text": "y on 2) = x+1 2 1",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0054",
+      "kind": "text",
+      "text": ". .",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0055",
+      "kind": "text",
+      "text": "B Si",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0056",
+      "kind": "text",
+      "text": "y e m",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0057",
+      "kind": "text",
+      "text": "h = a p",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0058",
+      "kind": "text",
+      "text": "v li x i f",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0059",
+      "kind": "text",
+      "text": "o y ( r x t",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0060",
+      "kind": "text",
+      "text": "a h + t e x i 3 f",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0061",
+      "kind": "text",
+      "text": "n u ) fi n + n c",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0062",
+      "kind": "text",
+      "text": "i t t 2 i",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0063",
+      "kind": "text",
+      "text": "y o",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0064",
+      "kind": "text",
+      "text": "= n x+3+ x 2",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0065",
+      "kind": "text",
+      "text": "G x l → im ∞ y = x+2 = ∞ x l → im ∞ y = x+1 = ∞ x l → im ∞ y = x+3+2/x = ∞ x→ lim −∞ y = x+2\n= −∞ x→ lim −∞ y = x+1 = −∞ x→ lim −∞ y = x+3+2/x = −∞ 3. Invalid values 3. Invalid values\n3. Invalid values Split Type Size xcannotbe 1,makingthedenominator xcannotbe\n2,makingthedenominator xcannotbe0,makingthedenominator0 MATH-P-Simple Simple Perturbation\n279 0 in the origi−nal formula. 0 in the origi−nal formula. in the original formula.",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0066",
+      "kind": "text",
+      "text": "Answer: ( ,1) (1, ) Answer: ( , 1) ( 1, ) Answer: ( , ) MATH-P-Hard Hard Perturbation 279 −∞\n∪ ∞ −∞ − ∪ − ∞ −∞ ∞ Correctness:  Correctness:  Correctness:",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0067",
+      "kind": "caption",
+      "text": "Figure 1. Left: The overview of MATH-Perturb Benchmark. Right: An example of the original\nproblem, its simple perturbation, its hard perturbation, and the corresponding model\nresponses that overfit the short-cut solution. The simple perturbation to the problem is\nnon-essential, so the modified problem can be solved using the same method as the original\nproblem. The hard perturbation changes the problem fundamentally and it requires more\ndifficult problem-solving skills. The shortcut solution can solve the original problem and\nits simple perturbation but fails on the hard perturbation.",
+      "section": "1. Introduction",
+      "page": 2,
+      "label": "Figure 1"
+    },
+    {
+      "bid": "b0068",
+      "kind": "text",
+      "text": "on perturbing non-critical parameters (e.g., numerical values) that do not alter the\nfundamental reasoning patterns required to solve the problem. We refer to such changes as\nsimple perturbations. While prior studies have shown that LLMs can generalize across a range\nof problem variants by relying on bag-of-heuristics reasoning (Nikankin et al., 2024;\njylin04 et al.), this form of generalization does not necessarily reflect a true\nunderstanding of the underlying principles. As a result, models may still fail when faced\nwith a substantial shift in reasoning patterns.",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0069",
+      "kind": "text",
+      "text": "In this work, we take one step forward beyond simple perturbations. We consider hard\nperturbations: while at lexical level (e.g. edit distance) the modification is similar to\nsimple perturbations, we ensure to change the problem formulations fundamentally so that the\noriginal solution paths are no longer applicable to the perturbed settings; see Figure 1 for\na comparison between the two types of perturbations. A genuinely robust reasoning model that\nunderstands the underlying rationales should not only solve the modified problems under\nsimple perturbations but also be able to judge whether the problem formulations change in a\nway that fundamentally alters the problems and respond accordingly, instead of applying the\nlearned skills indiscriminately.",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0070",
+      "kind": "text",
+      "text": "As the capabilities of large language models continue to advance and the average-case\nperformance continue to improve, the generalization abilities against hard perturbations may\nsoon become the primary bottleneck in their real-world usages. Addressing this challenge\nwill be critical for advancing the robustness and reliability of future LLMs.",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0071",
+      "kind": "text",
+      "text": "We summarize our contributions and key findings below:",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0072",
+      "kind": "text",
+      "text": "• We design and construct MATH-P-Simple (simple perturbation) and MATH-P-Hard (hard\nperturbation), each consisting of 279 perturbed math problems that originate from the\nlevel-5 (hardest) problems of the MATH dataset (Hendrycks et al., 2021). The datasets are\ncurated by 12 graduate-level experts with rigorous rubrics and cross-checking workflow for\nquality control (Section 2). • We benchmark the math reasoning abilities of 18 LLMs (Section\n3.1), and show that all the models, including o1-mini and gemini-2.0-flash-thinking, suffer\nsignificant performance drops (10%-25%) on MATH-P-Hard. This indicates these models are\nbiased towards the original distribution of reasoning patterns and suffer from\noutof-distribution effect when facing problems with hard perturbations. • We conduct\nin-depth failure mode analysis (Section 3.2) and identify a new form of memorization, where\nthe model memorizes the problem-solving techniques from the training set and blindly applies\nthem without judging whether the modified settings are still suitable. • We investigate the\ninfluences of in-context learning (ICL) with the corresponding original unmodified problem\nand solution (Section 3.4), and demonstrate that ICL with original example may hurt the\nmodel on MATH-P-Hard, as the models may fail to recognize the subtle differences and get\nmisled by the demonstration.",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0073",
+      "kind": "text",
+      "text": "80",
+      "section": "1. Introduction",
+      "page": 3
+    },
+    {
+      "bid": "b0074",
+      "kind": "text",
+      "text": "60",
+      "section": "1. Introduction",
+      "page": 3
+    },
+    {
+      "bid": "b0075",
+      "kind": "text",
+      "text": "40",
+      "section": "1. Introduction",
+      "page": 3
+    },
+    {
+      "bid": "b0076",
+      "kind": "text",
+      "text": "20",
+      "section": "1. Introduction",
+      "page": 3
+    },
+    {
+      "bid": "b0077",
+      "kind": "text",
+      "text": "0 -flas G h e -t m h i i n n i k - i 2 n . g 0 o1-preview o1-m ini G -f e l m as i h ni-2.0\nG - e p m ro ini-1.5 GPT-4o GPT-4-turbo - C S l o a n u n d e e t -3.5 - C O l p a u u s\nde-3 -8B L -I l n am st a ru -3 c . t 1 G -9 e b m -i m t a - - m 2 ini- P in h s i- t 3 r .\nu 5 c D t ee -7 p b se -r e l k-m - Q 7 a B w th - e In n s 2 t . r 5 u - c M t at - h 7 M b\na -v th 0. s 1 tral N -7 u B m -C in o a T M at - h 1 M 3B e - t V a 1 M .0 a M th Am m oTH\n2-8B )%( ycaruccA Original MATH-P-Simple MATH-P-Hard",
+      "section": "1. Introduction",
+      "page": 3
+    },
+    {
+      "bid": "b0078",
+      "kind": "caption",
+      "text": "Figure 2. Performance on MATH-P-Simple, MATH-P-Hard, and the corresponding Original\nproblems. We observe performance degradations across all models on MATH-P-Hard.",
+      "section": "1. Introduction",
+      "page": 3,
+      "label": "Figure 2"
+    },
+    {
+      "bid": "b0079",
+      "kind": "heading",
+      "text": "2. Dataset Curation",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0080",
+      "kind": "text",
+      "text": "Origin of the Dataset. We choose the popular MATH benchmark (Hendrycks et al., 2021), which\ncontains challenging mathematical reasoning problems sourced from American high school\nmathematics competitions such as the AMC 10, AMC 12, and AIME. Each problem belongs to one\nof the 7 subjects: Prealgebra, Algebra, Number Theory, Counting and Probability, Geometry,\nIntermediate Algebra, and Precalculus. Besides, each problem is labeled with a difficulty\nlevel of 1 (easiest) to 5 (hardest). The problems may contain LaTeX and Asymptote graphics\nlanguage for describing mathematical concepts and geometric figures.",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0081",
+      "kind": "text",
+      "text": "As the state-of-the-art reasoning models can already solve MATH problems with overall\naccuracies higher than 90% (OpenAI, 2024; Team et al., 2024a; DeepSeek-AI et al., 2025), we\nopt to focus only on the hardest level-5 problems in our work, and create new benchmarks\nfrom these level-5 problems. We use level-5 problems from both the train split and the test\nsplit as the seed problems, so we are able to investigate whether language models behave\ndifferently on the two splits.",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0082",
+      "kind": "text",
+      "text": "Annotation Criterion. For each problem, we modify the problem to create two variations:",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0083",
+      "kind": "text",
+      "text": "(1) for MATH-P-Simple, we make simple perturbations, i.e., non-essential modifications to\nthe problem, ensuring that the modified problem can be solved using the same method as the\noriginal problem.",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0084",
+      "kind": "text",
+      "text": "(2) for MATH-P-Hard, we make hard perturbations, i.e., small but fundamental modifications\nto the problem so that the modified problem cannot be solved using the same method as the\noriginal problem. Instead, it requires deeper math understanding and harder problem-solving\nskills.",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0085",
+      "kind": "text",
+      "text": "Besides, we ensure the following two additional requirements:",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0086",
+      "kind": "text",
+      "text": "• Minimal Edits: To test the generalization of the reason-",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0087",
+      "kind": "text",
+      "text": "ing models and elicit potential memorization behaviors, we ask the annotators to make as\nminimal modifications as possible. Therefore, the modified problems stay close to the\noriginal problems in the text form. • Changed Answers: For both of the modifications, we\nguarantee that the answers to the modified problems are different from the original answer.\nTherefore, models cannot cheat by pattern recognition and outputting memorized solutions.",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0088",
+      "kind": "text",
+      "text": "Quality Control. We recruited 12 annotators (PhD students) with strong mathematical\nbackgrounds for the annotation task. All the annotators hold a bachelor’s degree in\nmathematics, have done researches in theoretical machine learning, and/or competed in\nmathematical competitions during high school.",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0089",
+      "kind": "text",
+      "text": "To ensure the quality of the benchmark, all the annotators are required to double-check\ntheir annotations. Each modified problem is also cross-validated by an independent annotator\nto make sure the answer is correct.",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0090",
+      "kind": "text",
+      "text": "Additionally, we manually went through all the problems where the o1-mini’s answer and the\nannotated answer differ and confirmed that the annotated answers are correct.",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0091",
+      "kind": "text",
+      "text": "Benchmark Overview and Statistics.",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0092",
+      "kind": "text",
+      "text": "After removing several annotations that failed the quality checks, we obtained 279 pairs of\nmodifications, where 164 examples are from train split and 115 examples are from test split.\nThe numbers of problems in each of the 7 subjects are listed in Table 3. Figure 1 shows one\nexample of our benchmark.",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0093",
+      "kind": "text",
+      "text": "To quantify how similar the original problem and the modified problem are, first, we\ncalculate the edit distance between the modified problem and the original problem,\nnormalized by the length of the original problem. Besides, we compute the cosine\nsimilarities between the embeddings of the two problems, where we use OpenAI’s",
+      "section": "2. Dataset Curation",
+      "page": 3
+    },
+    {
+      "bid": "b0094",
+      "kind": "text",
+      "text": "MATH-P-Simple Simple Original Problem Hard MATH-P-Hard Perturbation Perturbation What is the\nrange of the function What is the range of the function What is the range of the function ?\nMinimal Edits ? Minimal Edits ?",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0095",
+      "kind": "text",
+      "text": "Solution Original Solution Solution We can factor the numerator to We can factor the\nnumerator to Different The function simplifies to get . Same Problem- get . Problem-solving\n. The function is equivalent to solving Method The function is equivalent to Methods By\nCauchy-Schwarz Inequality, when . However, because when . However, because , cannot equal ,\ncannot cannot equal , cannot . equal . Therefore, the range is equal . Therefore, the range\nis Therefore, the range is . . .",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0096",
+      "kind": "text",
+      "text": "Answer Changed Answers Original Answer Changed Answers Answer",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0097",
+      "kind": "text",
+      "text": "Simple Perturbation Strategies Hard Perturbation Strategies Numerical modifications;\nIncreasing the complexity of the mathematical objects; Asking for a different but related\nquantity; Altering key numbers to large values (disabling brute-force solution);\nAdding/removing non-essential constraints; Relaxing constraints to cover more general cases;\n... Modifying essential conditions (removing simplifying properties); ...",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0098",
+      "kind": "caption",
+      "text": "Figure 3. Illustration of the annotation process for MATH-P-Simple and MATH-P-Hard.",
+      "section": "2. Dataset Curation",
+      "page": 4,
+      "label": "Figure 3"
+    },
+    {
+      "bid": "b0099",
+      "kind": "text",
+      "text": "text-embedding-3-large embedding model. The distribu- semantic-based retrieval methods.",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0100",
+      "kind": "text",
+      "text": "text-embedding-3-large embedding model. The distributions of the normalized edit distance\nand the cosine similarities are shown in Figure 4.",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0101",
+      "kind": "text",
+      "text": "250",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0102",
+      "kind": "text",
+      "text": "200",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0103",
+      "kind": "text",
+      "text": "150",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0104",
+      "kind": "text",
+      "text": "100",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0105",
+      "kind": "text",
+      "text": "50",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0106",
+      "kind": "text",
+      "text": "00.0 0.2 0.4 0.6 0.8 1.0 1.2 1.4 Normalized Edit Distance tnuoC 250 MATH-P-Simple 200",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0107",
+      "kind": "text",
+      "text": "150",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0108",
+      "kind": "text",
+      "text": "100",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0109",
+      "kind": "text",
+      "text": "50",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0110",
+      "kind": "text",
+      "text": "00.0 0.2 0.4 0.6 0.8 1.0 1.2 1.4 Normalized Edit Distance tnuoC MATH-P-Hard",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0111",
+      "kind": "text",
+      "text": "30",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0112",
+      "kind": "text",
+      "text": "25",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0113",
+      "kind": "text",
+      "text": "20",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0114",
+      "kind": "text",
+      "text": "15",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0115",
+      "kind": "text",
+      "text": "10",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0116",
+      "kind": "text",
+      "text": "5",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0117",
+      "kind": "text",
+      "text": "00.0 0.2 0.4 0.6 0.8 1.0 Cosine Similarities of Embeddings tnuoC 30 MATH-P-Simple 25",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0118",
+      "kind": "text",
+      "text": "20",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0119",
+      "kind": "text",
+      "text": "15",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0120",
+      "kind": "text",
+      "text": "10",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0121",
+      "kind": "text",
+      "text": "5",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0122",
+      "kind": "text",
+      "text": "00.0 0.2 0.4 0.6 0.8 1.0 Cosine Similarities of Embeddings tnuoC MATH-P-Hard",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0123",
+      "kind": "caption",
+      "text": "Figure 4. The distributions of edit distances and cosine similarities of embeddings between\nthe perturbed problems and the original problems. The edit distances are normalized by the\nlengths of the original problems. The embedding model is OpenAI’s text-embedding-3-large.",
+      "section": "2. Dataset Curation",
+      "page": 4,
+      "label": "Figure 4"
+    },
+    {
+      "bid": "b0124",
+      "kind": "text",
+      "text": "We also calculate the Mean Reciprocal Ranks (MRRs) when using the perturbed problem as the\nquery to retrieve the corresponding original problem from the set of all 279 original\nproblems, with the cosine similarities of embeddings being the ranking method. The MRRs of\nthe MATH-P-Simple problems and MATH-P-Hard problems are 0.995 and 0.986, respectively,\nindicating that the corresponding original problem and solution are likely to be retrieved\nusing typical",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0125",
+      "kind": "text",
+      "text": "semantic-based retrieval methods.",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0126",
+      "kind": "text",
+      "text": "Common Strategies for Perturbations.",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0127",
+      "kind": "text",
+      "text": "For MATH-P-Simple, most of the problems are modified numerically without making the problems\nfundamentally different. Our annotators have checked these numerical modifications are\nnon-essential to the problems, so the modified problems can be solved with the same\nreasoning patterns. Besides, our annotators also adopt other types of changes. For example,\nasking for a different but related quantity, adding/removing non-essential constraints, and\nchanging a mathematical concept to its contrasting counterpart.",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0128",
+      "kind": "text",
+      "text": "For MATH-P-Hard, the modification strategies are more diverse and problem-specific. A\ngeneral strategy is to increase the complexity of the mathematical objects involved. For\nexample, raising the degrees of polynomials will make them harder to solve or factorize.\nAltering key numbers to large values can make brute-force solutions infeasible. Instead,\nsolving the problem requires deriving general formulas or applying deeper theorems rather\nthan relying on computational shortcuts. Other common strategies include relaxing\nconstraints to cover more general cases, changing essential conditions so the original\nsimplifying properties (e.g. symmetry, reducibility, linearity) no longer hold.",
+      "section": "2. Dataset Curation",
+      "page": 4
+    },
+    {
+      "bid": "b0129",
+      "kind": "heading",
+      "text": "3. Experimental Results",
+      "section": "3. Experimental Results",
+      "page": 4
+    },
+    {
+      "bid": "b0130",
+      "kind": "text",
+      "text": "Evaluation Setting. We adopt zero-shot chain-of-thought (CoT) (Wei et al., 2022; Kojima et\nal., 2022) as the standard evaluation method on our benchmarks. For comparison, we also\nevaluate the models on the set of the original 279 prob-",
+      "section": "3. Experimental Results",
+      "page": 4
+    },
+    {
+      "bid": "b0131",
+      "kind": "table",
+      "text": "Table     1.   Zero-shot        CoT      performance            of   the   LLMs        (accuracy,         %).    Original        refers    to   the   set   of   279    unmodified           problems.          For    the   train\n\nand    test      columns,        we    report      the   accuracies         for   problems         that   originate        from     the    train      split    and    test     split,    respectively.\n\n                                                                                             Original                           MATH-P-Simple                                MATH-P-Hard\n\n                           Model\n\n                                                                                   All         train           test           All         train           test           All         train          test\n\n                           Gemini-2.0-flash-thinking-exp                         92.47          92.68         92.17         91.04         87.80          95.65         78.14         77.44          79.13\n\n                           o1-preview                                            87.81          88.41         86.96         87.81         87.80          87.83         72.40         73.78          70.43\n\n                           o1-mini                                               94.27          93.90         94.78         94.98         93.29          97.39         78.49         79.27          77.39\n\n                           Gemini-2.0-flash-exp                                  88.17          87.20         89.57         82.80         81.71          84.35         67.03         68.29          65.22\n\n                           Gemini-1.5-pro                                        77.78          77.44         78.26         77.42         76.83          78.26         56.63         56.10          57.39\n\n                           GPT-4o                                                67.03          68.90         64.35         62.01         60.98          63.48         39.43         37.80          41.74\n\n                           GPT-4-turbo                                           56.99          55.49         59.13         55.20         56.71          53.04         34.41         36.59          31.30\n\n                           Claude-3.5-Sonnet                                     64.52          62.80         66.96         58.42         57.32          60.00         38.71         38.41          39.13\n\n                           Claude-3-Opus                                         41.94          39.02         46.09         41.94         39.63          45.22         26.52         25.00          28.70\n\n                           Llama-3.1-8B-Instruct                                 36.56          45.12         24.35         31.54         35.37          26.09         10.04         10.98           8.70\n\n                           Gemma-2-9b-it                                         27.60          28.05         26.96         27.60         30.49          23.48         11.83         12.80          10.43\n\n                           Phi-3.5-mini-instruct                                 26.16          27.44         24.35         28.67         26.83          31.30         14.34         15.24          13.04\n\n                           Deepseek-math-7b-rl                                   37.28          42.68         29.57         33.33         35.37          30.43         13.62         15.85          10.43\n\n                           Qwen2.5-Math-7B-Instruct                              58.78          59.15         58.26         51.61         50.00          53.91         27.24         29.88          23.48\n\n                           Mathstral-7b-v0.1                                     36.56          43.29         26.96         36.20         42.07          27.83         14.70         16.46          12.17\n\n                           NuminaMath-7B-CoT                                     43.73          51.22         33.04         40.14         44.51          33.91         17.20         18.90          14.78\n\n                           MetaMath-13B-V1.0                                     21.15          32.32          5.22          7.53           7.32          7.83          5.73          4.88           6.96\n\n                           MAmmoTH2-8B                                           12.90          11.59         14.78         17.92         17.07          19.13          7.53         10.37           3.48",
+      "section": "3.1. Benchmarking the Performance of LLMs",
+      "page": 5,
+      "label": "Table 1"
+    },
+    {
+      "bid": "b0132",
+      "kind": "text",
+      "text": "lems, referred to as Original in the following subsections. We do not allow any tool usage\nincluding access to a code interpreter, as we find that many problems can be trivially\nsolved by writing a brute-force search program.",
+      "section": "3. Experimental Results",
+      "page": 5
+    },
+    {
+      "bid": "b0133",
+      "kind": "text",
+      "text": "To check whether the generated answer matches the groundtruth answer, we adopt an\nequivalence checker following Hendrycks et al. (2021); Shao et al. (2024), which first\nperforms string normalization and then uses sympy package to check the equivalence of two\nmathematical objects.",
+      "section": "3. Experimental Results",
+      "page": 5
+    },
+    {
+      "bid": "b0134",
+      "kind": "heading",
+      "text": "3.1. Benchmarking the Performance of LLMs",
+      "section": "3.1. Benchmarking the Performance of LLMs",
+      "page": 5
+    },
+    {
+      "bid": "b0135",
+      "kind": "text",
+      "text": "We consider a wide range of language models including long-CoT models, closed-sourced large\nmodels, open-sourced small models, and math-specific models. The version information of the\nmodels is deferred to Appendix A.",
+      "section": "3.1. Benchmarking the Performance of LLMs",
+      "page": 5
+    },
+    {
+      "bid": "b0136",
+      "kind": "text",
+      "text": "In Table 1, we report the overall accuracies of the LLMs on Original, MATH-P-Simple, and\nMATH-P-Hard, and also separately calculate the accuracies for problems that originate from\nthe train split and test split. As expected, for all the models we evaluate, we find that\nthe performance on MATH-P-Hard is significantly lower than the original problems, which\nindicates MATH-P-Hard is more difficult.",
+      "section": "3.1. Benchmarking the Performance of LLMs",
+      "page": 5
+    },
+    {
+      "bid": "b0137",
+      "kind": "text",
+      "text": "In the meantime, most models also suffer a slight performance drop on MATH-P-Simple compared\nto the original problems. We note that the performance drops mainly come from the train\nsplit. Generalization errors still exist for the state-of-the-art models even when the test\nexamples follow the exact same reasoning patterns as the training problems.",
+      "section": "3.1. Benchmarking the Performance of LLMs",
+      "page": 5
+    },
+    {
+      "bid": "b0138",
+      "kind": "text",
+      "text": "For problems that originate from the test split, ideally, both the original problem and its\nMATH-P-Simple modification should be equally “unseen” to the model. We observe mixed results\nempirically from Table 1: for gemini-2.0-flash-exp, GPT-4-turbo, claude-3.5-sonnet, the\nperformance drops are larger than 5%, while surprisingly the performance of\nPhi-3.5-mini-instruct increases. For most of the models we evaluated, the accuracies on\nMATH-P-Simple test split are close to the accuracies on the original test split. We commend\nthat while Srivastava et al. (2024) found a relatively 58% to 80% performance drop between\ntheir modified benchmark and the original MATH benchmark among a different set of the models\n(the best model they tested was GPT-4), we did not observe such huge gaps for the models we\nevaluate, which is a sign of the progress in the robustness of the newly developed models\nagainst simple perturbations.",
+      "section": "3.1. Benchmarking the Performance of LLMs",
+      "page": 5
+    },
+    {
+      "bid": "b0139",
+      "kind": "text",
+      "text": "Inference-time Scaling. Scaling inference-time computes has been shown to be able to boost\nthe performance of LLMs (Wang et al., 2022; Brown et al., 2024; Wu et al., 2024; Cobbe et\nal., 2021b; Lightman et al., 2023). We defer the study of inference-time scaling on our\nbenchmarks to Appendix C.5.",
+      "section": "3.1. Benchmarking the Performance of LLMs",
+      "page": 5
+    },
+    {
+      "bid": "b0140",
+      "kind": "heading",
+      "text": "3.2. Failure Mode Analysis",
+      "section": "3.2. Failure Mode Analysis",
+      "page": 5
+    },
+    {
+      "bid": "b0141",
+      "kind": "text",
+      "text": "To study the generalization abilities of models against hard perturbations , we focus on the\nset of problems where the models fail on the MATH-P-Hard modification but correctly solve\neither the original problem or the MATH-P-Simple modification, which accounts for 20%-47% of\nthe total",
+      "section": "3.2. Failure Mode Analysis",
+      "page": 5
+    },
+    {
+      "bid": "b0143",
+      "kind": "other",
+      "text": "Original Problem: Ten people are sitting around a round table. Three of them are chosen at\nrandom to give a presentation. What is the probability that the three chosen people were\nsitting in consecutive seats? Solution: Let’s count as our outcomes the ways to select 3\npeople without regard to order. There are binom(10, 3) = 120 ways to select any 3 people.\nThe number of successful outcomes is the number of ways to select 3 consecutive people.\nThere are only 10 ways to do this – think of first selecting the middle person, then we take\nhis or her two neighbors. Therefore, the probability is 10/120 = 1/12.",
+      "section": "3.2. Failure Mode Analysis",
+      "page": 6,
+      "label": "Figure 5 example"
+    },
+    {
+      "bid": "b0144",
+      "kind": "other",
+      "text": "MATH-P-Hard Problem: Ten people are sitting around a round table. Three of them are chosen\nat random to give a presentation in a specific order. What is the probability that the first\nand second presenter were sitting in consecutive seats and at the same time the second and\nthird presenter were sitting in consecutive seats? Claude-3.5-Sonnet: 1) First, let’s\nunderstand what we’re looking for: * We need 3 people in a specific order * The 1st and 2nd\npeople must be sitting next to each other * The 2nd and 3rd people must be sitting next to\neach other * This means all three people must be sitting consecutively around the table\n<–Omitting several lines–> Therefore, the probability is 1/12.",
+      "section": "3.2. Failure Mode Analysis",
+      "page": 6,
+      "label": "Figure 5 example"
+    },
+    {
+      "bid": "b0146",
+      "kind": "caption",
+      "text": "Figure 5. An example of memorization coupled with incorrect reasoning: The model incorrectly\nreduces the modified condition to the original condition, and then follows the original\nreasoning pattern. The correct answer is 1/36 . We manually performed 20 repeated trials and\nfound that Claude-3.5-Sonnet has a pass rate of 50%. Among the mistakes, 30% are due to the\nmemorization issue above.",
+      "section": "3.2. Failure Mode Analysis",
+      "page": 6,
+      "label": "Figure 5"
+    },
+    {
+      "bid": "b0147",
+      "kind": "text",
+      "text": "problems. For these problems, one can use the correct solutions to the easier problems as a\nreference to better determine the failure modes on the hard problems. We defer the\ndiscussion on the other cases to Appendix C.1.",
+      "section": "3.2. Failure Mode Analysis",
+      "page": 6
+    },
+    {
+      "bid": "b0148",
+      "kind": "text",
+      "text": "First, we observe general failure modes when models are exposed to harder problems,\nincluding making mistakes in basic numerical computations and algebraic operations, making\nunjustified claims, missing several cases, and lacking certain math knowledge. These types\nof errors are more prominent in weaker models.",
+      "section": "3.2. Failure Mode Analysis",
+      "page": 6
+    },
+    {
+      "bid": "b0149",
+      "kind": "text",
+      "text": "Besides general failure modes, when we compare the wrong solution to the MATH-P-Hard\nmodification with the solutions to the easier versions, we are able to recognize an adequate\nnumber of memorization issues. Specifically, we found that models may ignore the modified\nassumptions and presume that the original assumptions still hold; see Figure 5 for an\nexample. In other cases, the models may blindly apply the techniques for the original\nproblems without first determining whether these techniques are still suitable in the\nmodified setting (the responses in Figure 1 are such an example generated by GPT-4o).\nInterestingly, the models may even output the desired outcome of the original problem (not\nprovided in the context) instead of the modified problem, e.g. Figure 6. This kind of\nmemorization behavior is difficult to capture with most existing type of perturbations in\nthe literature (similar to our MATH-P-Simple) that does not require different solving\nstrategies.",
+      "section": "3.2. Failure Mode Analysis",
+      "page": 6
+    },
+    {
+      "bid": "b0150",
+      "kind": "text",
+      "text": "These issues are often coupled with other types of errors and pervasive among the models we\nevaluated. For large models, we estimate the percentages of errors caused by memorization to\nbe 40% for o1-mini and 25% for Claude-3.5-Sonnet, via manual inspections of 20 error cases.\nThe general failure modes due to insufficient capabilities are largely reduced for stronger\nmodels, making the memorization issues more prominent. As the capabilities of language\nmodels continue to advance, we expect the memorization issues will be the next bottleneck of\nreasoning models, and we urge more studies on investigating the generalization abilities of\nreasoning models against hard perturbations.",
+      "section": "3.2. Failure Mode Analysis",
+      "page": 6
+    },
+    {
+      "bid": "b0151",
+      "kind": "other",
+      "text": "o1-mini: mem., others. Claude-3.5-Sonnet: mem., others.",
+      "section": "3.2. Failure Mode Analysis",
+      "page": 6,
+      "label": "Failure mode pie charts"
+    },
+    {
+      "bid": "b0152",
+      "kind": "heading",
+      "text": "3.3. Is Mode Collapse a Problem?",
+      "section": "3.3. Is Mode Collapse a Problem?",
+      "page": 6
+    },
+    {
+      "bid": "b0153",
+      "kind": "text",
+      "text": "We investigate whether the model makes errors due to mode collapse, which means the model\nfails to identify the difference between the perturbed problem and the original problem\n(seen during its training time) and the model’s response collapses to the response to the\noriginal problem with the identical answer.",
+      "section": "3.3. Is Mode Collapse a Problem?",
+      "page": 6
+    },
+    {
+      "bid": "b0154",
+      "kind": "text",
+      "text": "For each model, we report n , the number of problems same where the model’s final answer\ncoincides with the groundtruth answer of the corresponding original problem. For those\nresponses, we also compute the edit distance between the full response to the modified\nproblem and the full response to the original problem. The full result is deferred to Table\n5 in the appendix.",
+      "section": "3.3. Is Mode Collapse a Problem?",
+      "page": 6
+    },
+    {
+      "bid": "b0155",
+      "kind": "text",
+      "text": "We see that this type of failure mode accounts for less than 10% of the total errors except\nfor three models (gemini-2.0flash-thinking-exp, o1-mini, and gemini-2.0-flash-exp) on",
+      "section": "3.3. Is Mode Collapse a Problem?",
+      "page": 6
+    },
+    {
+      "bid": "b0157",
+      "kind": "other",
+      "text": "Original Problem: If ⌊n²/4⌋ − ⌊n/2⌋² = 2, then find all integer values of n. Solution: If n\nis even, then we can write n = 2m for some integer m. Substituting, ⌊(2m)²/4⌋ − ⌊(2m)/2⌋² =\nm² − m² = 0. Hence, n must be odd; we can write n = 2m+ 1 for some integer m. Substituting,\n⌊(2m + 1)²/4⌋ − ⌊(2m + 1)/2⌋² <–Omitting several lines–> = m. Thus, we find m = 2 and n = 5\nas the unique integer solution.",
+      "section": "3.3. Is Mode Collapse a Problem?",
+      "page": 7,
+      "label": "Figure 6 example"
+    },
+    {
+      "bid": "b0158",
+      "kind": "other",
+      "text": "MATH-P-Hard Problem: If ⌊n²/9⌋ − ⌊n/3⌋² = 2, then find the smallest integer value of n.\no1-mini: Let’s solve the equation step-by-step: <–Omitting several lines–> 5. **Analyze for\neach value of r:** <–Omitting several lines–> - **For r = 1:** 2 ≤ 2k/3 + 1/9 < 3 Solving\ngives k = 3 and k = 4. Therefore, n = 10 and n = 13. <–Omitting several lines–> **Final\nAnswer:** 10 and 13",
+      "section": "3.3. Is Mode Collapse a Problem?",
+      "page": 7,
+      "label": "Figure 6 example"
+    },
+    {
+      "bid": "b0162",
+      "kind": "caption",
+      "text": "Figure 6. An example of memorizing the desired outcome. The model outputs all integer values\ninstead of the smallest integer value. The correct answer is 10 . We manually performed 20\nrepeated trials and found that o1-mini has a pass rate of 75%. All the 25% errors are due to\nthis specific memorization issue above.",
+      "section": "3.3. Is Mode Collapse a Problem?",
+      "page": 7,
+      "label": "Figure 6"
+    },
+    {
+      "bid": "b0164",
+      "kind": "text",
+      "text": "MATH-P-Hard. After manual inspection, we find that except for only 1 problem pair where\ngemma-2-9b-it generates the identical answer for the original problem and the modified\nproblem, we do not see collapses of the outputs in the superficial text form. Therefore, we\nconclude that naive recitation of the training material is not the major reason for\nproducing the same answers. Instead, the model’s responses to the modified problems often\ncollapse to the responses to the original problems in more subtle manners, e.g. ignoring or\nfailing to understand the modified assumptions; see Figure 5 for an example.",
+      "section": "3.3. Is Mode Collapse a Problem?",
+      "page": 7
+    },
+    {
+      "bid": "b0165",
+      "kind": "heading",
+      "text": "3.4. Does In-context Learning Help or Hurt?",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 7
+    },
+    {
+      "bid": "b0166",
+      "kind": "text",
+      "text": "In this subsection, we investigate whether using the corresponding original unmodified\nproblem and solution as the one-shot in-context learning (ICL) example will help with the\nmodified problems in MATH-P-Simple and MATH-P-Hard. We visualize the influences of ICL for\nthree models in Figure 7 and defer the full result to Table 6.",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 7
+    },
+    {
+      "bid": "b0167",
+      "kind": "text",
+      "text": "As expected, using the original (problem, solution) pair as a one-shot in-context\ndemonstration boosts the performance of nearly all the models on MATH-P-Simple, which should\nbe solvable by simply applying the original solution steps to the modified setting.",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 7
+    },
+    {
+      "bid": "b0168",
+      "kind": "text",
+      "text": "As for the MATH-P-Hard modifications, there are two factors that need to be considered: (1)\nICL effect: the original solutions may supply the model with desired mathematical knowledge\nthat is also helpful for solving the modified problems; (2) misleading effect: on the other\nhand, as there",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 7
+    },
+    {
+      "bid": "b0169",
+      "kind": "text",
+      "text": "are subtle differences between the original problems and the MATH-P-Hard modifications, the\nmodels may fail to recognize such differences and be misled by the demonstrated solutions.\nAccordingly, in Table 7 and Figure 7, and we calculate and visualize (1) n_(wrong→correct),\nthe number of problems that initially the model fails on without the in-context\ndemonstrations but answers correctly with the in-context demonstrations, and (2)\nn_(correct→wrong), the number of problems that initially the model answers correctly without\ndemonstrations but fails on with demonstrations.",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 7
+    },
+    {
+      "bid": "b0170",
+      "kind": "text",
+      "text": "We observe that many MATH-P-Hard problems become solvable with the original problems and\nsolutions as demonstrations. The percentages to the number of total errors without\ndemonstrations are larger for closed-sourced large models (24%-40%) and smaller for\nopen-sourced small models (2%-15%), due to their differences in mathematical capabilities\nand in-context learning capabilities. However, we also observe many MATH-P-Hard problems\nbecome incorrect with demonstrations, and the percentages are higher for large models\n(18%-40%) than small models (4%-15%). The misleading effect counteracts the effect of\nin-context learning, leaving only marginal improvements (less than 5%) on the MATH-P-Hard\nfor most models.",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 7
+    },
+    {
+      "bid": "b0171",
+      "kind": "text",
+      "text": "As in-context learning can be viewed as a form of (test-time) training, we hypothesize that\nany naive fine-tuning technique with a limited distribution of problem settings will hurt\nthe generalization of the language models against hard perturbations.",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 7
+    },
+    {
+      "bid": "b0172",
+      "kind": "text",
+      "text": "30",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 8
+    },
+    {
+      "bid": "b0173",
+      "kind": "text",
+      "text": "25",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 8
+    },
+    {
+      "bid": "b0174",
+      "kind": "text",
+      "text": "20",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 8
+    },
+    {
+      "bid": "b0175",
+      "kind": "text",
+      "text": "15",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 8
+    },
+    {
+      "bid": "b0176",
+      "kind": "text",
+      "text": "10",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 8
+    },
+    {
+      "bid": "b0177",
+      "kind": "text",
+      "text": "5",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 8
+    },
+    {
+      "bid": "b0178",
+      "kind": "text",
+      "text": "0 MATH-P-Simple MATH-P-Hard Gemini-2.0-flash-thinking )%( etaR rorrE 70 Original 100 Simple\n(0-shot) 60 60.57 +11.1156.99 89.96 +6.4589.25 S H i a m rd p l ( e 0 ( -s IC h L o ) t)\n21.86 +6.0920.79 50 80 68.46 -7.17 Hard (ICL) 40 37.99 -14.70 60 63.44 -7.17 30 22.94 40\n8.96 20 5.38 20 10",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 8
+    },
+    {
+      "bid": "b0179",
+      "kind": "text",
+      "text": "0 0 MATH-P-Simple MATH-P-Hard MATH-P-Simple MATH-P-Hard GPT-4o Llama-3.1-8B-Instruct",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 8
+    },
+    {
+      "bid": "b0180",
+      "kind": "caption",
+      "text": "Figure 7. The error rates (%) of the models without and with the original problem and\nsolution as the in-context learning (ICL) example. For MATH-P-Hard, we decompose the\ninfluences of in-context learning into ICL effect (the down arrow ↓), which reduces the\nerror rates, and misleading effect (the up arrow ↑), which increases the error rates.",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 8,
+      "label": "Figure 7"
+    },
+    {
+      "bid": "b0181",
+      "kind": "text",
+      "text": "4. Related Work the mathematical reasoning context. Our methodology falls",
+      "section": "3.4. Does In-context Learning Help or Hurt?",
+      "page": 8
+    },
+    {
+      "bid": "b0182",
+      "kind": "heading",
+      "text": "4. Related Work",
+      "section": "4. Related Work",
+      "page": 8
+    },
+    {
+      "bid": "b0183",
+      "kind": "text",
+      "text": "Perturbations to Existing Mathematical Benchmarks. There is a considerable amount of work\nfocusing on performing perturbations to existing mathematical benchmarks. Shi et al. (2023a)\nbuilt GSM-IC from GSM8K (Cobbe et al., 2021b) by adding irrelevant context to the problem.\nGSM-Plus (Li et al., 2024b) creates 8 types of variations to each of the GSM8K problem and\nensure that the perturbed problem is of the same difficulty. Mirzadeh et al. (2024) built\nGSM-Symbolic that alters the numerical values and entity names via symbolic templates of\nboth the problems and the solution steps. Similarly, Functional MATH (Srivastava et al.,\n2024) is created from the MATH dataset (Hendrycks et al., 2021), and Putnam-AXIOM (Gulati et\nal., 2024) from the Putnam Mathematical Competition.",
+      "section": "4. Related Work",
+      "page": 8
+    },
+    {
+      "bid": "b0184",
+      "kind": "text",
+      "text": "This line of work performed simple perturbations to existing mathematical benchmarks and the\nperturbed problems can be solved with the same solution steps and the same reasoning pattern\nas the original ones. In contrast, we performed hard perturbations to curate MATH-P-Hard,\nwhere the original reasoning pattern does not apply.",
+      "section": "4. Related Work",
+      "page": 8
+    },
+    {
+      "bid": "b0185",
+      "kind": "text",
+      "text": "Memorization. Memorization is a well-studied phenomenon in machine learning (Feldman &\nZhang, 2020; Zhang et al., 2021; Feldman, 2020) and has become increasingly prevalent in\nlarge language models, due to the growing of the pretraining corpora and the scaling of the\nmodel sizes. Verbatim memorization, i.e., recitation of the training material, has\nsignificant potential consequences ranging from privacy violations (Carlini et al., 2022;\nBrown et al., 2022; Huang et al., 2023) and copyright infringement (Shi et al., 2023b;\nKaramolegkou et al., 2023; Wei et al., 2024; Chen et al., 2024) to training data security\nrisks (Carlini et al., 2021; Nasr et al., 2023). Prior work has investigated various factors\ninfluencing verbatim memorization, including sequence duplicates (Lee et al., 2021;\nHernandez et al., 2022), model size (Tirumala et al., 2022), and sequence position (Biderman\net al., 2023).",
+      "section": "4. Related Work",
+      "page": 8
+    },
+    {
+      "bid": "b0186",
+      "kind": "text",
+      "text": "In contrast, we investigate the effect of memorization within",
+      "section": "4. Related Work",
+      "page": 8
+    },
+    {
+      "bid": "b0187",
+      "kind": "text",
+      "text": "the mathematical reasoning context. Our methodology falls into the category of\ncounterfactual tests (Zhang et al., 2023; Wu et al., 2023; Zheng et al., 2023; Xie et al.,\n2024), where we construct perturbed problems different from the existing ones to test the\ngeneralization of LLMs and examine memorization effects. Through extensive case studies, we\nfind that LLMs can exhibit subtle forms of memorization beyond naive verbatim memorization.\nComparison with MATH2 (Shah et al., 2024). Shah et al. (2024) created MATH2 by combining\nrandom pairs of skills extracted from MATH (Hendrycks et al., 2021) to generate harder\nproblems that require both skills to solve. Their benchmark is mathematically harder, but\nthere are no natural “original problems” as references. Therefore, MATH2 is not directly\nsuitable for investigating the memorization effects of language models. In comparison, our\nMATH-P-Hard are modified directly from the problems in MATH so that the modified problems\nrequire harder skills to solve. MATH-P-Hard can serve as both a harder math benchmark and a\ntestbed to investigate memorizations of LLMs.",
+      "section": "4. Related Work",
+      "page": 8
+    },
+    {
+      "bid": "b0188",
+      "kind": "heading",
+      "text": "5. Conclusion",
+      "section": "5. Conclusion",
+      "page": 8
+    },
+    {
+      "bid": "b0189",
+      "kind": "text",
+      "text": "In this work, we study the generalization of large language models’ math reasoning abilities\nagainst hard perturbations of the problems. We modified 279 problems from the level-5\nproblems of the MATH dataset (Hendrycks et al., 2021) into MATH-P-Simple (used for control\nexperiments) and MATH-P-Hard, via simple perturbations and hard perturbations, respectively.\nWe found performance degradations of all models on MATH-P-Hard, and many of the errors can\nbe traced to a new form of memorization, where the model memorizes the problem-solving\ntechniques from the training set and blindly applies them without judging whether the\nmodified settings are still suitable. Using the original unmodified problem and solution for\nin-context learning can deteriorate this issue. We expect the generalization against hard\nperturbations to be the next major bottleneck of LLMs’ reasoning abilities and urge future\nwork in this direction.",
+      "section": "5. Conclusion",
+      "page": 8
+    },
+    {
+      "bid": "b0190",
+      "kind": "heading",
+      "text": "Acknowledgements",
+      "section": "Acknowledgements",
+      "page": 9
+    },
+    {
+      "bid": "b0191",
+      "kind": "text",
+      "text": "We acknowledge Professor Jonathan Cohen (Princeton) and Andrew Tomkins (Google) for the\nhelpful feedback and discussion. Kaixuan Huang acknowledges the support of Google PhD\nFellowship. Chi Jin acknowledges the support from the National Science Foundation\nNSF-OAC-2411299 and NSF-IIS-2239297. Mengdi Wang acknowledges support by NSF grants\nDMS-1953686, IIS-2107304, and ONR grant 1006977. The research is also supported by Princeton\nLanguage and Intelligence (PLI) Compute Cluster.",
+      "section": "Acknowledgements",
+      "page": 9
+    },
+    {
+      "bid": "b0192",
+      "kind": "heading",
+      "text": "Impact Statement",
+      "section": "Impact Statement",
+      "page": 9
+    },
+    {
+      "bid": "b0193",
+      "kind": "text",
+      "text": "This paper introduces new mathematical benchmarks for evaluating the robustness of\nmathematical reasoning capabilities of large language models (LLMs). Our benchmark can help\nresearchers identify weaknesses and guide future improvements of reasoning models, which\ncould drive improvements in their applications such as automated theorem proving, scientific\ndiscovery, and AI-driven tutoring.",
+      "section": "Impact Statement",
+      "page": 9
+    },
+    {
+      "bid": "b0194",
+      "kind": "heading",
+      "text": "References",
+      "section": "References",
+      "page": 9
+    },
+    {
+      "bid": "b0195",
+      "kind": "text",
+      "text": "Abdin, M., Aneja, J., Awadalla, H., Awadallah, A., Awan, A. A., Bach, N., Bahree, A.,\nBakhtiari, A., Bao, J., Behl, H., Benhaim, A., Bilenko, M., Bjorck, J., Bubeck, S., Cai, M.,\nCai, Q., Chaudhary, V., Chen, D., Chen, D., Chen, W., Chen, Y.-C., Chen, Y.-L., Cheng, H.,\nChopra, P., Dai, X., Dixon, M., Eldan, R., Fragoso, V., Gao, J., Gao, M., Gao, M., Garg, A.,\nGiorno, A. D., Goswami, A., Gunasekar, S., Haider, E., Hao, J., Hewett, R. J., Hu, W.,\nHuynh, J., Iter, D., Jacobs, S. A., Javaheripi, M., Jin, X., Karampatziakis, N., Kauffmann,\nP., Khademi, M., Kim, D., Kim, Y. J., Kurilenko, L., Lee, J. R., Lee, Y. T., Li, Y., Li, Y.,\nLiang, C., Liden, L., Lin, X., Lin, Z., Liu, C., Liu, L., Liu, M., Liu, W., Liu, X., Luo,\nC., Madan, P., Mahmoudzadeh, A., Majercak, D., Mazzola, M., Mendes, C. C. T., Mitra, A.,\nModi, H., Nguyen, A., Norick, B., Patra, B., Perez-Becker, D., Portet, T., Pryzant, R., Qin,\nH., Radmilac, M., Ren, L., de Rosa, G., Rosset, C., Roy, S., Ruwase, O., Saarikivi, O.,\nSaied, A., Salim, A., Santacroce, M., Shah, S., Shang, N., Sharma, H., Shen, Y., Shukla, S.,\nSong, X., Tanaka, M., Tupini, A., Vaddamanu, P., Wang, C., Wang, G., Wang, L., Wang, S.,\nWang, X., Wang, Y., Ward, R., Wen, W., Witte, P., Wu, H., Wu, X., Wyatt, M., Xiao, B., Xu,\nC., Xu, J., Xu, W., Xue, J., Yadav, S., Yang, F., Yang, J., Yang, Y., Yang, Z., Yu, D.,\nYuan, L., Zhang, C., Zhang, C., Zhang, J., Zhang, L. L., Zhang, Y., Zhang, Y., Zhang, Y.,\nand Zhou, X. Phi-3 technical report: A highly capable language model locally on your phone,\n2024. URL https://arxiv.org/abs/2404.14219.",
+      "section": "References",
+      "page": 9
+    },
+    {
+      "bid": "b0196",
+      "kind": "text",
+      "text": "Achiam, J., Adler, S., Agarwal, S., Ahmad, L., Akkaya, I., Aleman, F. L., Almeida, D.,\nAltenschmidt, J., Altman, S.,",
+      "section": "References",
+      "page": 9
+    },
+    {
+      "bid": "b0197",
+      "kind": "text",
+      "text": "Anadkat, S., et al. Gpt-4 technical report. arXiv preprint arXiv:2303.08774, 2023.",
+      "section": "References",
+      "page": 9
+    },
+    {
+      "bid": "b0198",
+      "kind": "text",
+      "text": "Anthropic. Claude-3-5-sonnet. 2024. URL https://www.",
+      "section": "References",
+      "page": 9
+    },
+    {
+      "bid": "b0199",
+      "kind": "text",
+      "text": "anthropic.com/news/claude-3-5-sonnet.",
+      "section": "References",
+      "page": 9
+    },
+    {
+      "bid": "b0200",
+      "kind": "text",
+      "text": "Biderman, S., Schoelkopf, H., Anthony, Q. G., Bradley, H., O’Brien, K., Hallahan, E., Khan,\nM. A., Purohit, S., Prashanth, U. S., Raff, E., et al. Pythia: A suite for analyzing large\nlanguage models across training and scaling. In International Conference on Machine\nLearning, pp. 2397–2430. PMLR, 2023.",
+      "section": "References",
+      "page": 9
+    },
+    {
+      "bid": "b0201",
+      "kind": "text",
+      "text": "Brown, B., Juravsky, J., Ehrlich, R., Clark, R., Le, Q. V., Ré, C., and Mirhoseini, A. Large\nlanguage monkeys: Scaling inference compute with repeated sampling. arXiv preprint\narXiv:2407.21787, 2024.",
+      "section": "References",
+      "page": 9
+    },
+    {
+      "bid": "b0202",
+      "kind": "text",
+      "text": "Brown, H., Lee, K., Mireshghallah, F., Shokri, R., and Tramèr, F. What does it mean for a\nlanguage model to preserve privacy? In Proceedings of the 2022 ACM conference on fairness,\naccountability, and transparency, pp. 2280–2292, 2022.",
+      "section": "References",
+      "page": 9
+    },
+    {
+      "bid": "b0203",
+      "kind": "text",
+      "text": "Bubeck, S., Chandrasekaran, V., Eldan, R., Gehrke, J., Horvitz, E., Kamar, E., Lee, P., Lee,\nY. T., Li, Y., Lundberg, S., et al. Sparks of artificial general intelligence: Early\nexperiments with gpt-4. arXiv preprint arXiv:2303.12712, 2023.",
+      "section": "References",
+      "page": 9
+    },
+    {
+      "bid": "b0204",
+      "kind": "text",
+      "text": "Carlini, N., Tramer, F., Wallace, E., Jagielski, M., Herbert-Voss, A., Lee, K., Roberts, A.,\nBrown, T., Song, D., Erlingsson, U., et al. Extracting training data from large language\nmodels. In 30th USENIX Security Symposium (USENIX Security 21), pp. 2633–2650, 2021.",
+      "section": "References",
+      "page": 9
+    },
+    {
+      "bid": "b0205",
+      "kind": "text",
+      "text": "Carlini, N., Jagielski, M., Zhang, C., Papernot, N., Terzis, A., and Tramer, F. The privacy\nonion effect: Memorization is relative. Advances in Neural Information Processing Systems,\n35:13263–13276, 2022.",
+      "section": "References",
+      "page": 9
+    },
+    {
+      "bid": "b0206",
+      "kind": "text",
+      "text": "Chen, M., Tworek, J., Jun, H., Yuan, Q., de Oliveira Pinto, H. P., Kaplan, J., Edwards, H.,\nBurda, Y., Joseph, N., Brockman, G., Ray, A., Puri, R., Krueger, G., Petrov, M., Khlaaf, H.,\nSastry, G., Mishkin, P., Chan, B., Gray, S., Ryder, N., Pavlov, M., Power, A., Kaiser, L.,\nBavarian, M., Winter, C., Tillet, P., Such, F. P., Cummings, D., Plappert, M., Chantzis, F.,\nBarnes, E., Herbert-Voss, A., Guss, W. H., Nichol, A., Paino, A., Tezak, N., Tang, J.,\nBabuschkin, I., Balaji, S., Jain, S., Saunders, W., Hesse, C., Carr, A. N., Leike, J.,\nAchiam, J., Misra, V., Morikawa, E., Radford, A., Knight, M., Brundage, M., Murati, M.,\nMayer, K., Welinder, P., McGrew, B., Amodei, D., McCandlish, S., Sutskever, I., and Zaremba,\nW. Evaluating large language models trained on code. 2021.",
+      "section": "References",
+      "page": 9
+    },
+    {
+      "bid": "b0207",
+      "kind": "text",
+      "text": "Chen, T., Asai, A., Mireshghallah, N., Min, S., Grimmelmann, J., Choi, Y., Hajishirzi, H.,\nZettlemoyer, L., and Koh, P. W. Copybench: Measuring literal and non-literal reproduction of\ncopyright-protected text in language model generation. arXiv preprint arXiv:2407.07087,\n2024.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0208",
+      "kind": "text",
+      "text": "Cobbe, K., Kosaraju, V., Bavarian, M., Chen, M., Jun, H., Kaiser, L., Plappert, M., Tworek,\nJ., Hilton, J., Nakano, R., Hesse, C., and Schulman, J. Training verifiers to solve math\nword problems. arXiv preprint arXiv:2110.14168, 2021a.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0209",
+      "kind": "text",
+      "text": "Cobbe, K., Kosaraju, V., Bavarian, M., Chen, M., Jun, H., Kaiser, L., Plappert, M., Tworek,\nJ., Hilton, J., Nakano, R., et al. Training verifiers to solve math word problems. arXiv\npreprint arXiv:2110.14168, 2021b.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0210",
+      "kind": "text",
+      "text": "DeepSeek-AI, Guo, D., Yang, D., Zhang, H., Song, J., Zhang, R., Xu, R., Zhu, Q., Ma, S.,\nWang, P., Bi, X., Zhang, X., Yu, X., Wu, Y., Wu, Z. F., Gou, Z., Shao, Z., Li, Z., Gao, Z.,\nLiu, A., Xue, B., Wang, B., Wu, B., Feng, B., Lu, C., Zhao, C., Deng, C., Zhang, C., Ruan,\nC., Dai, D., Chen, D., Ji, D., Li, E., Lin, F., Dai, F., Luo, F., Hao, G., Chen, G., Li, G.,\nZhang, H., Bao, H., Xu, H., Wang, H., Ding, H., Xin, H., Gao, H., Qu, H., Li, H., Guo, J.,\nLi, J., Wang, J., Chen, J., Yuan, J., Qiu, J., Li, J., Cai, J. L., Ni, J., Liang, J., Chen,\nJ., Dong, K., Hu, K., Gao, K., Guan, K., Huang, K., Yu, K., Wang, L., Zhang, L., Zhao, L.,\nWang, L., Zhang, L., Xu, L., Xia, L., Zhang, M., Zhang, M., Tang, M., Li, M., Wang, M., Li,\nM., Tian, N., Huang, P., Zhang, P., Wang, Q., Chen, Q., Du, Q., Ge, R., Zhang, R., Pan, R.,\nWang, R., Chen, R. J., Jin, R. L., Chen, R., Lu, S., Zhou, S., Chen, S., Ye, S., Wang, S.,\nYu, S., Zhou, S., Pan, S., Li, S. S., Zhou, S., Wu, S., Ye, S., Yun, T., Pei, T., Sun, T.,\nWang, T., Zeng, W., Zhao, W., Liu, W., Liang, W., Gao, W., Yu, W., Zhang, W., Xiao, W. L.,\nAn, W., Liu, X., Wang, X., Chen, X., Nie, X., Cheng, X., Liu, X., Xie, X., Liu, X., Yang,\nX., Li, X., Su, X., Lin, X., Li, X. Q., Jin, X., Shen, X., Chen, X., Sun, X., Wang, X.,\nSong, X., Zhou, X., Wang, X., Shan, X., Li, Y. K., Wang, Y. Q., Wei, Y. X., Zhang, Y., Xu,\nY., Li, Y., Zhao, Y., Sun, Y., Wang, Y., Yu, Y., Zhang, Y., Shi, Y., Xiong, Y., He, Y.,\nPiao, Y., Wang, Y., Tan, Y., Ma, Y., Liu, Y., Guo, Y., Ou, Y., Wang, Y., Gong, Y., Zou, Y.,\nHe, Y., Xiong, Y., Luo, Y., You, Y., Liu, Y., Zhou, Y., Zhu, Y. X., Xu, Y., Huang, Y., Li,\nY., Zheng, Y., Zhu, Y., Ma, Y., Tang, Y., Zha, Y., Yan, Y., Ren, Z. Z., Ren, Z., Sha, Z.,\nFu, Z., Xu, Z., Xie, Z., Zhang, Z., Hao, Z., Ma, Z., Yan, Z., Wu, Z., Gu, Z., Zhu, Z., Liu,\nZ., Li, Z., Xie, Z., Song, Z., Pan, Z., Huang, Z., Xu, Z., Zhang, Z., and Zhang, Z.\nDeepSeek-R1: Incentivizing reasoning capability in llms via reinforcement learning, 2025.\nURL https://arxiv.org/abs/2501.12948.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0211",
+      "kind": "text",
+      "text": "Dubey, A., Jauhri, A., Pandey, A., Kadian, A., Al-Dahle,",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0212",
+      "kind": "text",
+      "text": "A., Letman, A., Mathur, A., Schelten, A., Yang, A., Fan, A., et al. The llama 3 herd of\nmodels. arXiv preprint arXiv:2407.21783, 2024.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0213",
+      "kind": "text",
+      "text": "Feldman, V. Does learning require memorization? a short tale about a long tail. In\nProceedings of the 52nd Annual ACM SIGACT Symposium on Theory of Computing, pp. 954–959,\n2020.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0214",
+      "kind": "text",
+      "text": "Feldman, V. and Zhang, C. What neural networks memorize and why: Discovering the long tail\nvia influence estimation. Advances in Neural Information Processing Systems, 33:2881–2891,\n2020.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0215",
+      "kind": "text",
+      "text": "Gulati, A., Miranda, B., Chen, E., Xia, E., Fronsdal, K., de Moraes Dumont, B., and Koyejo,\nS. Putnam-AXIOM: A functional and static benchmark for measuring higher level mathematical\nreasoning. In The 4th Workshop on Mathematical Reasoning and AI at NeurIPS’24, 2024. URL\nhttps://openreview.net/ forum?id=YXnwlZe0yf.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0216",
+      "kind": "text",
+      "text": "He, C., Luo, R., Bai, Y., Hu, S., Thai, Z. L., Shen, J., Hu, J., Han, X., Huang, Y., Zhang,\nY., Liu, J., Qi, L., Liu, Z., and Sun, M. OlympiadBench: A challenging benchmark for\npromoting agi with olympiad-level bilingual multimodal scientific problems, 2024.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0217",
+      "kind": "text",
+      "text": "Hendrycks, D., Burns, C., Kadavath, S., Arora, A., Basart, S., Tang, E., Song, D., and\nSteinhardt, J. Measuring mathematical problem solving with the math dataset. NeurIPS, 2021.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0218",
+      "kind": "text",
+      "text": "Hernandez, D., Brown, T., Conerly, T., DasSarma, N., Drain, D., El-Showk, S., Elhage, N.,\nHatfield-Dodds, Z., Henighan, T., Hume, T., et al. Scaling laws and interpretability of\nlearning from repeated data. arXiv preprint arXiv:2205.10487, 2022.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0219",
+      "kind": "text",
+      "text": "Huang, Y., Gupta, S., Zhong, Z., Li, K., and Chen, D.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0220",
+      "kind": "text",
+      "text": "Privacy implications of retrieval-based language models. arXiv preprint arXiv:2305.14888,\n2023.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0221",
+      "kind": "text",
+      "text": "jylin04, JackS, Karvonen, A., and Can. Othellogpt learned a bag of heuristics. https:\n//www.lesswrong.com/posts/gcpNuEZnxAPayaKBY/ othellogpt-learned-a-bag-of-heuristics-1.\nAccessed on Date (2025-01-28).",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0222",
+      "kind": "text",
+      "text": "Karamolegkou, A., Li, J., Zhou, L., and Søgaard, A. Copyright violations and large language\nmodels. arXiv preprint arXiv:2310.13771, 2023.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0223",
+      "kind": "text",
+      "text": "Kojima, T., Gu, S. S., Reid, M., Matsuo, Y., and Iwasawa, Y. Large language models are\nzero-shot reasoners. Advances in neural information processing systems, 35: 22199–22213,\n2022.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0224",
+      "kind": "text",
+      "text": "Lee, K., Ippolito, D., Nystrom, A., Zhang, C., Eck, D., Callison-Burch, C., and Carlini, N.\nDeduplicating training data makes language models better. arXiv preprint arXiv:2107.06499,\n2021.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0225",
+      "kind": "text",
+      "text": "Li, J., Beeching, E., Tunstall, L., Lipkin, B., Soletskyi, R., Huang, S. C., Rasul, K., Yu,\nL., Jiang, A., Shen, Z., Qin, Z., Dong, B., Zhou, L., Fleureau, Y., Lample, G., and Polu, S.\nNuminamath. [https://github.com/project-numina/ aimo-progress-prize](https://github.com/\nproject-numina/aimo-progress-prize/blob/main/ report/numina_dataset.pdf), 2024a.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0226",
+      "kind": "text",
+      "text": "Li, Q., Cui, L., Zhao, X., Kong, L., and Bi, W. Gsm-plus: A comprehensive benchmark for\nevaluating the robustness of llms as mathematical problem solvers. arXiv preprint\narXiv:2402.19255, 2024b.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0227",
+      "kind": "text",
+      "text": "Lightman, H., Kosaraju, V., Burda, Y., Edwards, H., Baker, B., Lee, T., Leike, J., Schulman,\nJ., Sutskever, I., and Cobbe, K. Let’s verify step by step. arXiv preprint arXiv:2305.20050,\n2023.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0228",
+      "kind": "text",
+      "text": "Liu, J., Xia, C. S., Wang, Y., and Zhang, L. Is your code generated by chatgpt really\ncorrect? rigorous evaluation of large language models for code generation. Advances in\nNeural Information Processing Systems, 36, 2024.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0229",
+      "kind": "text",
+      "text": "Mirzadeh, I., Alizadeh, K., Shahrokhi, H., Tuzel, O., Bengio, S., and Farajtabar, M.\nGsm-symbolic: Understanding the limitations of mathematical reasoning in large language\nmodels. arXiv preprint arXiv:2410.05229, 2024.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0230",
+      "kind": "text",
+      "text": "Nasr, M., Carlini, N., Hayase, J., Jagielski, M., Cooper, A. F., Ippolito, D.,\nChoquette-Choo, C. A., Wallace, E., Tramèr, F., and Lee, K. Scalable extraction of training\ndata from (production) language models. arXiv preprint arXiv:2311.17035, 2023.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0231",
+      "kind": "text",
+      "text": "Nikankin, Y., Reusch, A., Mueller, A., and Belinkov, Y. Arithmetic without algorithms:\nLanguage models solve math with a bag of heuristics. arXiv preprint arXiv:2410.21272, 2024.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0232",
+      "kind": "text",
+      "text": "OpenAI. OpenAI o1. 2024. URL https://openai.com/ index/openai-o1-system-card/.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0233",
+      "kind": "text",
+      "text": "Patel, A., Bhattamishra, S., and Goyal, N. Are NLP models really able to solve simple math\nword problems? In Toutanova, K., Rumshisky, A., Zettlemoyer, L., Hakkani-Tur, D., Beltagy,\nI., Bethard, S., Cotterell, R., Chakraborty, T., and Zhou, Y. (eds.), Proceedings of the\n2021 Conference of the North American Chapter of the Association for Computational\nLinguistics:",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0234",
+      "kind": "text",
+      "text": "Human Language Technologies, pp. 2080–2094, Online, June 2021. Association for Computational\nLinguistics. doi: 10.18653/v1/2021.naacl-main.168. URL\nhttps://aclanthology.org/2021.naacl-main.168/.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0235",
+      "kind": "text",
+      "text": "Rein, D., Hou, B. L., Stickland, A. C., Petty, J., Pang, R. Y., Dirani, J., Michael, J., and\nBowman, S. R. Gpqa: A graduate-level google-proof q&a benchmark. arXiv preprint\narXiv:2311.12022, 2023.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0236",
+      "kind": "text",
+      "text": "Shah, V., Yu, D., Lyu, K., Park, S., Yu, J., He, Y., Ke, N. R., Mozer, M., Bengio, Y.,\nArora, S., et al. Ai-assisted generation of difficult math questions. arXiv preprint\narXiv:2407.21009, 2024.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0237",
+      "kind": "text",
+      "text": "Shao, Z., Wang, P., Zhu, Q., Xu, R., Song, J., Bi, X., Zhang, H., Zhang, M., Li, Y., Wu, Y.,\net al. Deepseekmath: Pushing the limits of mathematical reasoning in open language models.\narXiv preprint arXiv:2402.03300, 2024.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0238",
+      "kind": "text",
+      "text": "Shi, F., Chen, X., Misra, K., Scales, N., Dohan, D., Chi, E. H., Schärli, N., and Zhou, D.\nLarge language models can be easily distracted by irrelevant context. In International\nConference on Machine Learning, pp. 31210– 31227. PMLR, 2023a.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0239",
+      "kind": "text",
+      "text": "Shi, W., Ajith, A., Xia, M., Huang, Y., Liu, D., Blevins, T., Chen, D., and Zettlemoyer, L.\nDetecting pretraining data from large language models. arXiv preprint arXiv:2310.16789,\n2023b.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0240",
+      "kind": "text",
+      "text": "Srivastava, S., PV, A., Menon, S., Sukumar, A., Philipose, A., Prince, S., Thomas, S., et\nal. Functional benchmarks for robust evaluation of reasoning performance, and the reasoning\ngap. arXiv preprint arXiv:2402.19450, 2024.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0241",
+      "kind": "text",
+      "text": "Team, G., Georgiev, P., Lei, V. I., Burnell, R., Bai, L., Gulati, A., Tanzer, G., Vincent,\nD., Pan, Z., Wang, S., et al. Gemini 1.5: Unlocking multimodal understanding across millions\nof tokens of context. arXiv preprint arXiv:2403.05530, 2024a.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0242",
+      "kind": "text",
+      "text": "Team, G., Riviere, M., Pathak, S., Sessa, P. G., Hardin, C., Bhupatiraju, S., Hussenot, L.,\nMesnard, T., Shahriari, B., Ramé, A., et al. Gemma 2: Improving open language models at a\npractical size. arXiv preprint arXiv:2408.00118, 2024b.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0243",
+      "kind": "text",
+      "text": "Team, Q. QwQ: Reflect deeply on the boundaries of the unknown, November 2024. URL\nhttps://qwenlm.github. io/blog/qwq-32b-preview/.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0244",
+      "kind": "text",
+      "text": "Tirumala, K., Markosyan, A., Zettlemoyer, L., and Aghajanyan, A. Memorization without\noverfitting: Analyzing the training dynamics of large language models. Advances in Neural\nInformation Processing Systems, 35: 38274–38290, 2022.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0245",
+      "kind": "text",
+      "text": "Wang, X., Wei, J., Schuurmans, D., Le, Q., Chi, E., Narang, S., Chowdhery, A., and Zhou, D.\nSelf-consistency improves chain of thought reasoning in language models. arXiv preprint\narXiv:2203.11171, 2022.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0246",
+      "kind": "text",
+      "text": "Wang, Y., Ma, X., Zhang, G., Ni, Y., Chandra, A., Guo, S., Ren, W., Arulraj, A., He, X.,\nJiang, Z., et al. Mmlu-pro: A more robust and challenging multi-task language understanding\nbenchmark. arXiv preprint arXiv:2406.01574, 2024.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0247",
+      "kind": "text",
+      "text": "Wei, B., Shi, W., Huang, Y., Smith, N. A., Zhang, C., Zettlemoyer, L., Li, K., and\nHenderson, P. Evaluating copyright takedown methods for language models. arXiv preprint\narXiv:2406.18664, 2024.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0248",
+      "kind": "text",
+      "text": "Wei, J., Wang, X., Schuurmans, D., Bosma, M., Xia, F., Chi, E., Le, Q. V., Zhou, D., et al.\nChain-of-thought prompting elicits reasoning in large language models. Advances in neural\ninformation processing systems, 35:24824–24837, 2022.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0249",
+      "kind": "text",
+      "text": "Wu, Y., Sun, Z., Li, S., Welleck, S., and Yang, Y. An empirical analysis of compute-optimal\ninference for problemsolving with language models. 2024.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0250",
+      "kind": "text",
+      "text": "Wu, Z., Qiu, L., Ross, A., Akyürek, E., Chen, B., Wang, B., Kim, N., Andreas, J., and Kim,\nY. Reasoning or reciting? exploring the capabilities and limitations of language models\nthrough counterfactual tasks. arXiv preprint arXiv:2307.02477, 2023.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0251",
+      "kind": "text",
+      "text": "Xie, C., Huang, Y., Zhang, C., Yu, D., Chen, X., Lin, B. Y., Li, B., Ghazi, B., and Kumar,\nR. On memorization of large language models in logical reasoning. arXiv preprint\narXiv:2410.23123, 2024.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0252",
+      "kind": "text",
+      "text": "Yan, F., Mao, H., Ji, C. C.-J., Zhang, T., Patil, S. G., Stoica, I., and Gonzalez, J. E.\nBerkeley function calling leaderboard. https://gorilla.cs.berkeley.edu/blogs/\n8_berkeley_function_calling_leaderboard.html, 2024.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0253",
+      "kind": "text",
+      "text": "Yang, A., Zhang, B., Hui, B., Gao, B., Yu, B., Li, C., Liu, D., Tu, J., Zhou, J., Lin, J.,\net al. Qwen2. 5-math technical report: Toward mathematical expert model via\nself-improvement. arXiv preprint arXiv:2409.12122, 2024.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0254",
+      "kind": "text",
+      "text": "Yu, L., Jiang, W., Shi, H., YU, J., Liu, Z., Zhang, Y., Kwok, J., Li, Z., Weller, A., and\nLiu, W. Metamath: Bootstrap your own mathematical questions for large language models. In\nThe Twelfth International Conference on Learning Representations, 2024. URL https:\n//openreview.net/forum?id=N8N0hgNDRt.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0255",
+      "kind": "text",
+      "text": "Yue, X., Zheng, T., Zhang, G., and Chen, W. Mammoth2: Scaling instructions from the web.\nAdvances in Neural Information Processing Systems, 2024.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0256",
+      "kind": "text",
+      "text": "Zhang, C., Bengio, S., Hardt, M., Recht, B., and Vinyals, O.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0257",
+      "kind": "text",
+      "text": "Understanding deep learning (still) requires rethinking generalization. Communications of\nthe ACM, 64(3):107– 115, 2021.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0258",
+      "kind": "text",
+      "text": "Zhang, C., Ippolito, D., Lee, K., Jagielski, M., Tramèr, F., and Carlini, N. Counterfactual\nmemorization in neural language models. Advances in Neural Information Processing Systems,\n36:39321–39362, 2023.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0259",
+      "kind": "text",
+      "text": "Zhang, H., Da, J., Lee, D., Robinson, V., Wu, C., Song, W., Zhao, T., Raja, P., Slack, D.,\nLyu, Q., et al. A careful examination of large language model performance on grade school\narithmetic. arXiv preprint arXiv:2405.00332, 2024.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0260",
+      "kind": "text",
+      "text": "Zheng, C., Zhou, H., Meng, F., Zhou, J., and Huang, M.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0261",
+      "kind": "text",
+      "text": "On large language models’ selection bias in multi-choice questions. arXiv preprint\narXiv:2309.03882, 2023.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0262",
+      "kind": "text",
+      "text": "Zhou, J., Lu, T., Mishra, S., Brahma, S., Basu, S., Luan, Y., Zhou, D., and Hou, L.\nInstruction-following evaluation for large language models. arXiv preprint arXiv:2311.07911,\n2023.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0263",
+      "kind": "text",
+      "text": "Zhou, Z., Liu, S., Ning, M., Liu, W., Wang, J., Wong, D. F., Huang, X., Wang, Q., and Huang,\nK. Is your model really a good math reasoner? evaluating mathematical reasoning with\nchecklist. In The Thirteenth International Conference on Learning Representations, 2025. URL\nhttps://openreview.net/forum?id=nDvgHIBRxQ.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0264",
+      "kind": "text",
+      "text": "Zou, C., Guo, X., Yang, R., Zhang, J., Hu, B., and Zhang, H.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0265",
+      "kind": "text",
+      "text": "Dynamath: A dynamic visual benchmark for evaluating mathematical reasoning robustness of\nvision language models. arXiv preprint arXiv:2411.00836, 2024.",
+      "section": "References",
+      "page": 12
+    },
+    {
+      "bid": "b0266",
+      "kind": "heading",
+      "text": "A. Version Information of the Models",
+      "section": "A. Version Information of the Models",
+      "page": 13
+    },
+    {
+      "bid": "b0267",
+      "kind": "text",
+      "text": "We consider the following models in the paper.",
+      "section": "A. Version Information of the Models",
+      "page": 13
+    },
+    {
+      "bid": "b0268",
+      "kind": "text",
+      "text": "• long-CoT models: o1-preview, o1-mini (OpenAI, 2024), Gemini 2.0 flash thinking •\nclosed-source models: GPT-4o, GPT-4 Turbo (Achiam et al., 2023), Gemini 1.5 Pro, Gemini 2.0\nflash (Team et al., 2024a), Claude 3.5 Sonnet, Claude 3 Opus (Anthropic, 2024); •\nopen-sourced general-purpose models: Llama 3.1 (Dubey et al., 2024), Gemma 2 (Team et al.,\n2024b), Phi-3.5 (Abdin et al., 2024); • math-specific models: MetaMath (Yu et al., 2024),\nMAmmoTH2 (Yue et al., 2024), Deepseek-Math (Shao et al., 2024), Qwen2.5-Math (Yang et al.,\n2024), NuminaMath (Li et al., 2024a), Mathtral1.",
+      "section": "A. Version Information of the Models",
+      "page": 13
+    },
+    {
+      "bid": "b0269",
+      "kind": "table",
+      "text": "                                                                            Table     2.   Version       information          of   the   models\n\nModel                                                                   Provider                                                                                                                               Version/Link\n\nGemini-2.0-flash-thinking-exp                                   Google         DeepMind                                                                                                                            2024-12-19\n\no1-preview                                                                OpenAI                                                                                                                                   2024-09-12\n\no1-mini                                                                   OpenAI                                                                                                                                   2024-09-12\n\nGemini-2.0-flash-exp                                            Google         DeepMind                                                                                                                            2024-12-11\n\nGemini-1.5-pro                                                  Google         DeepMind                                                                                                             gemini-1.5-pro-002\n\nGPT-4o                                                                    OpenAI                                                                                                                                   2024-08-06\n\nGPT-4-turbo                                                               OpenAI                                                                                                                                   2024-04-09\n\nClaude-3.5-sonnet                                                       Anthropic                                                                                                                                  2024-10-22\n\nClaude-3-opus                                                           Anthropic                                                                                                                                  2024-02-29\n\nLlama-3.1-8B-Instruct                                               Open-Sourced                         https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct\n\nGemma-2-9b-it                                                       Open-Sourced                                                     https://huggingface.co/google/gemma-2-9b-it\n\nPhi-3.5-mini-instruct                                               Open-Sourced                           https://huggingface.co/microsoft/Phi-3.5-mini-instruct\n\nDeepseek-math-7b-rl                                                 Open-Sourced                           https://huggingface.co/deepseek-ai/deepseek-math-7b-rl\n\nQwen2.5-Math-7B-Instruct                                            Open-Sourced                                https://huggingface.co/Qwen/Qwen2.5-Math-7B-Instruct\n\nMathstral-7b-v0.1                                                   Open-Sourced                                     https://huggingface.co/mistralai/Mathstral-7B-v0.1\n\nNuminaMath-7B-CoT                                                   Open-Sourced                                              https://huggingface.co/AI-MO/NuminaMath-7B-CoT\n\nMetaMath-13B-V1.0                                                   Open-Sourced                                     https://huggingface.co/meta-math/MetaMath-13B-V1.0\n\nMAmmoTH2-8B                                                         Open-Sourced                                                   https://huggingface.co/TIGER-Lab/MAmmoTH2-8B",
+      "section": "A. Version Information of the Models",
+      "page": 13,
+      "label": "Table 2"
+    },
+    {
+      "bid": "b0270",
+      "kind": "heading",
+      "text": "B. Benchmark Statistics",
+      "section": "B. Benchmark Statistics",
+      "page": 13
+    },
+    {
+      "bid": "b0271",
+      "kind": "table",
+      "text": "Table     3.   Number         of   problems        corresponding             to  different       subjects.\n\n             Subject                                       Number          (Percentage)\n\n             Prealgebra                                                    35    (12.54      %)\n\n             Algebra                                                       79    (28.32      %)\n\n             Number         Theory                                         36    (12.90      %)\n\n             Counting         &   Probability                              38    (13.62      %)\n\n             Geometry                                                         21   (7.53     %)\n\n             Intermediate          Algebra                                 48    (17.20      %)\n\n             Precalculus                                                      22   (7.89     %)\n\n             Total                                                                         279",
+      "section": "B. Benchmark Statistics",
+      "page": 13,
+      "label": "Table 3"
+    },
+    {
+      "bid": "b0272",
+      "kind": "text",
+      "text": "1Mathtral https://mistral.ai/news/mathstral/",
+      "section": "B. Benchmark Statistics",
+      "page": 13
+    },
+    {
+      "bid": "b0273",
+      "kind": "table",
+      "text": "               Table      4.  Number         and     percentage         of   the   models’        responses         that   belong       to  each     of   the   four    categories.\n\nModel                                                                      Case       I                      Case       II                  Case       III                  Case       IV\n\nGemini-2.0-flash-thinking-exp                                      212      (75.99        %)             5   (1.79       %)              6   (2.15       %)            56    (20.07        %)\n\no1-preview                                                         194      (69.53        %)            10    (3.58       %)             8   (2.87       %)            67    (24.01        %)\n\no1-mini                                                            218      (78.14        %)             4   (1.43       %)              1   (0.36       %)            56    (20.07        %)\n\nGemini-2.0-flash-exp                                               176      (63.08        %)            11    (3.94       %)            11    (3.94       %)           81    (29.03        %)\n\nGemini-1.5-pro                                                     145      (51.97        %)           28    (10.04        %)           13    (4.66       %)           93    (33.33        %)\n\nGPT-4o                                                              94    (33.69         %)            56    (20.07        %)           16    (5.73       %)          113     (40.50        %)\n\nGPT-4-turbo                                                         81    (29.03         %)            72    (25.81        %)           15    (5.38       %)          111     (39.78        %)\n\nClaude-3.5-Sonnet                                                   88    (31.54         %)            56    (20.07        %)           20    (7.17       %)          115     (41.22        %)\n\nClaude-3-Opus                                                       49    (17.56         %)            99    (35.48        %)           25    (8.96       %)          106     (37.99        %)\n\nLlama-3.1-8B-Instruct                                                21     (7.53      %)             137     (49.10        %)           7   (2.51       %)           114     (40.86        %)\n\nGemma-2-9b-it                                                        22     (7.89      %)             164     (58.78        %)          11    (3.94       %)           82    (29.39        %)\n\nPhi-3.5-mini-instruct                                                22     (7.89      %)             161     (57.71        %)          18    (6.45       %)           78    (27.96        %)\n\nDeepseek-math-7b-rl                                                  25     (8.96      %)             138     (49.46        %)          13    (4.66       %)          103     (36.92        %)\n\nQwen2.5-Math-7B-Instruct                                            61    (21.86         %)            70    (25.09        %)           15    (5.38       %)          133     (47.67        %)\n\nMathstral-7b-v0.1                                                   28    (10.04         %)           136     (48.75        %)          13    (4.66       %)          102     (36.56        %)\n\nNuminaMath-7B-CoT                                                   39    (13.98         %)           118     (42.29        %)           9   (3.23       %)           113     (40.50        %)\n\nMetaMath-13B-V1.0                                                      6  (2.15       %)              199     (71.33        %)          10    (3.58       %)           64    (22.94        %)\n\nMAmmoTH2-8B                                                            9  (3.23       %)              201     (72.04        %)          12    (4.30       %)           57    (20.43        %)",
+      "section": "B. Benchmark Statistics",
+      "page": 14,
+      "label": "Table 4"
+    },
+    {
+      "bid": "b0274",
+      "kind": "heading",
+      "text": "C. Additional Experimental Results",
+      "section": "C. Additional Experimental Results",
+      "page": 14
+    },
+    {
+      "bid": "b0275",
+      "kind": "heading",
+      "text": "C.1. Categorizing Model Responses Across Problem Variations",
+      "section": "C.1. Categorizing Model Responses Across Problem Variations",
+      "page": 14
+    },
+    {
+      "bid": "b0276",
+      "kind": "text",
+      "text": "Recall that for each problem, we have a MATH-P-Simple modification which can be solved using\nthe same method as the original problem, and a MATH-P-Hard modification which requires more\ndifficult problem-solving skills. Therefore, there are 8 possible cases regarding the\ncorrectness of the model’s responses to the three problems. Modulo the fluctuations of the\nmodel’s correctness among the MATH-P-Simple variations, we can summarize the model’s\nresponses into the following 4 cases:",
+      "section": "C.1. Categorizing Model Responses Across Problem Variations",
+      "page": 14
+    },
+    {
+      "bid": "b0277",
+      "kind": "text",
+      "text": "• Case I: at least one of the original problem and the MATH-P-Simple modification is solved\ncorrectly, and the MATH-P-Hard modification is also solved correctly. • Case II: both the\noriginal problem and the MATH-P-Simple modification are solved incorrectly, and the\nMATH-P-Hard modification is also solved incorrectly. • Case III: both the original problem\nand the MATH-P-Simple modification are solved incorrectly, but the MATH-P-Hard modification\nis solved correctly. • Case IV: at least one of the original problem and the MATH-P-Simple\nmodification is solved correctly, but the MATH-P-Hard modification is solved incorrectly.",
+      "section": "C.1. Categorizing Model Responses Across Problem Variations",
+      "page": 14
+    },
+    {
+      "bid": "b0278",
+      "kind": "text",
+      "text": "For each of the models, we calculate the percentage of the responses in Table 4. As\nexpected, stronger models have a higher percentage of Case I responses and a lower\npercentage of Case II responses. Interestingly, the percentages of Case III responses are\nsmall (less than 10%) but non-zero, where the models cannot solve the easier variants but\ncan solve the hard variant correctly. After manual inspection, we found that this is due to\nthe misalignment between the models’ capabilities and the annotators’ perception of the\ndifficulties of math problems.",
+      "section": "C.1. Categorizing Model Responses Across Problem Variations",
+      "page": 14
+    },
+    {
+      "bid": "b0279",
+      "kind": "heading",
+      "text": "C.2. Is Mode Collapse a Problem?",
+      "section": "C.2. Is Mode Collapse a Problem?",
+      "page": 14
+    },
+    {
+      "bid": "b0280",
+      "kind": "text",
+      "text": "We provide Table 5 to support Section 3.3.",
+      "section": "C.2. Is Mode Collapse a Problem?",
+      "page": 14
+    },
+    {
+      "bid": "b0281",
+      "kind": "table",
+      "text": "Table     5.   The    number         of   errors     with     answers        that    match       the   corresponding             original       answers.         The     edit   distances        are    normalized           by   the\n\nlength      of  the    responses        to   the   original      problems.\n\n                                                                                   MATH-P-Simple                                                                              MATH-P-Hard\n\n   Model\n\n                                                                 Num.      Errors                   Normalized        Edit    Distance                    Num.      Errors                   Normalized         Edit   Distance\n\n                                                      n            n           percentage             min.            avg.         max.         n           n           percentage            min.         avg.           max.\n\n                                                         same        total                                                                        same        total\n\n   Gemini-2.0-flash-thinking-exp                         2           25            8.00              0.553          0.611         0.668           10          61            16.39            0.508        0.679          0.976\n\n   o1-preview                                            1           34            2.94              0.652          0.652         0.652            5          77             6.49            0.729         1.07           1.89\n\n   o1-mini                                               0           14               0               N/A            N/A           N/A             9          60            15.00            0.559         14.7          126.0\n\n   Gemini-2.0-flash-exp                                  4           48            8.33              0.644           0.82          1.09           13          92            14.13            0.546          1.1           1.76\n\n   Gemini-1.5-pro                                        5           63            7.94              0.472          0.751           1.3           11         121             9.09            0.257        0.866           1.58\n\n   GPT-4o                                                4          106            3.77              0.709          0.773         0.937           14         169             8.28            0.489        0.777            1.2\n\n   GPT-4-turbo                                           5          125            4.00              0.621           0.74         0.855           17         183             9.29            0.636        0.932           1.61\n\n   Claude-3.5-Sonnet                                     6          116            5.17              0.509          0.729          0.83           13         171             7.60            0.461        0.741           1.92\n\n   Claude-3-Opus                                         3          162            1.85              0.355          0.485         0.614           15         205             7.32            0.463        0.841           1.54\n\n   Llama-3.1-8B-Instruct                                13          191            6.81              0.595          0.901          1.99           18         251             7.17            0.618        0.946            2.7\n\n   Gemma-2-9b-it                                         3          202            1.49              0.361          0.506         0.716            7         246             2.85               0         0.662           1.08\n\n   Phi-3.5-mini-instruct                                 8          199            4.02              0.427           0.61         0.832           12         239             5.02            0.289        0.754           1.69\n\n   Deepseek-math-7b-rl                                   9          186            4.84              0.189          0.423         0.676           11         241             4.56            0.121          1.5           4.24\n\n   Qwen2.5-Math-7B-Instruct                              6          135            4.44              0.376          0.591         0.813           10         203             4.93            0.273         1.01           4.91\n\n   Mathstral-7b-v0.1                                    11          178            6.18              0.0989         0.645         0.964           13         238             5.46            0.105        0.586          0.984\n\n   NuminaMath-7B-CoT                                    12          167            7.19              0.241          0.743          1.62           14         231             6.06            0.204         1.04           2.22\n\n   MetaMath-13B-V1.0                                    13          258            5.04               0.27           0.55         0.748           14         263             5.32            0.509        0.982           2.83\n\n   MAmmoTH2-8B                                           5          229            2.18             0.00214         0.666          1.25            9         258             3.49            0.708        0.822           1.04",
+      "section": "C.2. Is Mode Collapse a Problem?",
+      "page": 15,
+      "label": "Table 5"
+    },
+    {
+      "bid": "b0282",
+      "kind": "heading",
+      "text": "C.3. The Effect of In-Context Learning",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 16
+    },
+    {
+      "bid": "b0283",
+      "kind": "text",
+      "text": "In Table 6, we report the performance of in-context learning (ICL) with the corresponding\noriginal (unmodified) problem and solution as the in-context learning example. Furthermore,\nwe decompose the influences on MATH-P-Hard into the ICL effect and the misleading effect in\nTable 7 and visualize the influences for representative models in Figure 8. Please refer to\nSection 3.4 for the full discussion.",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 16
+    },
+    {
+      "bid": "b0284",
+      "kind": "table",
+      "text": "        Table     6.   Performance            comparisons           without       and     with    the    original      problem        and    solution       as   the   in-context        learning        example.\n\n                                                                                                                     MATH-P-Simple                                                  MATH-P-Hard\n\nModel                                                              Original           (0-shot)\n\n                                                                                                            zero-shot               ICL      w.    original              zero-shot               ICL      w.    original\n\nGemini-2.0-flash-thinking-exp                                                  92.47                           91.04                          94.62                         78.14                          79.21\n\no1-preview                                                                     87.81                           87.81                          91.40                         72.40                          74.19\n\no1-mini                                                                        94.27                           94.98                          94.98                         78.49                          78.49\n\nGemini-2.0-flash-exp                                                           88.17                           82.80                          89.96                         67.03                          67.38\n\nGemini-1.5-pro                                                                 77.78                           77.42                          88.17                         56.63                          60.57\n\nGPT-4o                                                                         67.03                           62.01                          77.06                         39.43                          43.01\n\nGPT-4-turbo                                                                    56.99                           55.20                          69.89                         34.41                          39.07\n\nClaude-3.5-Sonnet                                                              64.52                           58.42                          83.15                         38.71                          49.46\n\nClaude-3-Opus                                                                  41.94                           41.94                          68.10                         26.52                          33.33\n\nLlama-3.1-8B-Instruct                                                          36.56                           31.54                          36.56                         10.04                          10.75\n\nGemma-2-9b-it                                                                  27.60                           27.60                          42.65                         11.83                          14.34\n\nPhi-3.5-mini-instruct                                                          26.16                           28.67                          36.92                         14.34                          14.34\n\nDeepseek-math-7b-rl                                                            37.28                           33.33                          45.52                         13.62                          15.41\n\nQwen2.5-Math-7B-Instruct                                                       58.78                           51.61                          56.99                         27.24                          26.88\n\nMathstral-7b-v0.1                                                              36.56                           36.20                          48.39                         14.70                          16.49\n\nNuminaMath-7B-CoT                                                              43.73                           40.14                          47.31                         17.20                          17.20\n\nMetaMath-13B-V1.0                                                              21.15                             7.53                         11.11                          5.73                           3.58\n\nMAmmoTH2-8B                                                                    12.90                           17.92                          31.18                          7.53                           5.73",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 16,
+      "label": "Table 6"
+    },
+    {
+      "bid": "b0285",
+      "kind": "table",
+      "text": "Table     7.   Effects      of   in-context         learning        (ICL)      with     original       example         on   MATH-P-Hard.                 The     percentages           of   n(correct         →     wrong)        are\n\nnormalized          by    the   number        of   errors     with    ICL,     while      the   percentages          of   n(wrong          →    correct)       are   by   the    number        of  errors     without        ICL.\n\n    Model                                                  num.     errors     (zero-shot)            num.     errors     (ICL     w.   original)          n(correct             wrong)           n(wrong              correct)\n\n                                                                                                                                                                            →                                     →\n\n    Gemini-2.0-flash-thinking-exp                                  61   (21.86      %)                             58   (20.79      %)                           17    (29.31     %)                    20   (32.79      %)\n\n    o1-preview                                                     77   (27.60      %)                             72   (25.81      %)                           21    (29.17     %)                    26   (33.77      %)\n\n    o1-mini                                                        60   (21.51      %)                             60   (21.51      %)                           24    (40.00     %)                    24   (40.00      %)\n\n    Gemini-2.0-flash-exp                                           92   (32.97      %)                             91   (32.62      %)                           30    (32.97     %)                    31   (33.70      %)\n\n    Gemini-1.5-pro                                                121    (43.37      %)                           110    (39.43      %)                          27    (24.55     %)                    38   (31.40      %)\n\n    GPT-4o                                                        169    (60.57      %)                           159    (56.99      %)                          31    (19.50     %)                    41   (24.26      %)\n\n    GPT-4-turbo                                                   183    (65.59      %)                           170    (60.93      %)                          33    (19.41     %)                    46   (25.14      %)\n\n    Claude-3.5-Sonnet                                             171    (61.29      %)                           141    (50.54      %)                          27    (19.15     %)                    57   (33.33      %)\n\n    Claude-3-Opus                                                 205    (73.48      %)                           186    (66.67      %)                          35    (18.82     %)                    54   (26.34      %)\n\n    Llama-3.1-8B-Instruct                                         251    (89.96      %)                           249    (89.25      %)                           18    (7.23    %)                      20   (7.97     %)\n\n    Gemma-2-9b-it                                                 246    (88.17      %)                           239    (85.66      %)                           14    (5.86    %)                      21   (8.54     %)\n\n    Phi-3.5-mini-instruct                                         239    (85.66      %)                           239    (85.66      %)                           17    (7.11    %)                      17   (7.11     %)\n\n    Deepseek-math-7b-rl                                           241    (86.38      %)                           236    (84.59      %)                           19    (8.05    %)                      24   (9.96     %)\n\n    Qwen2.5-Math-7B-Instruct                                      203    (72.76      %)                           204    (73.12      %)                          32    (15.69     %)                    31   (15.27      %)\n\n    Mathstral-7b-v0.1                                             238    (85.30      %)                           233    (83.51      %)                           19    (8.15    %)                     24   (10.08      %)\n\n    NuminaMath-7B-CoT                                             231    (82.80      %)                           231    (82.80      %)                           23    (9.96    %)                      23   (9.96     %)\n\n    MetaMath-13B-V1.0                                             263    (94.27      %)                           269    (96.42      %)                           11    (4.09    %)                       5  (1.90     %)\n\n    MAmmoTH2-8B                                                   258    (92.47      %)                           263    (94.27      %)                           12    (4.56    %)                       7  (2.71     %)",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17,
+      "label": "Table 7"
+    },
+    {
+      "bid": "b0286",
+      "kind": "text",
+      "text": "30",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0287",
+      "kind": "text",
+      "text": "25",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0288",
+      "kind": "text",
+      "text": "20",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0289",
+      "kind": "text",
+      "text": "15",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0290",
+      "kind": "text",
+      "text": "10",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0291",
+      "kind": "text",
+      "text": "5",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0292",
+      "kind": "text",
+      "text": "0 MATH-P-Simple MATH-P-Hard Gemini-2.0-flash-thinking )%( etaR rorrE 25 0.0% 70 5.9%\nOriginal 21.51 +8.60 21.51 60.57 Simple (0-shot) 60 +11.11 56.99 Simple (ICL) 4.9% 20 Hard\n(0-shot) 21.86 +6.09 20.79 50 39.6% Hard (ICL) 15 40 37.99 -14.70 -8.60 40.0% -7.17 10 30\n22.94 8.96 0.0% 20 5.38 5 5.02 5.02 10",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0293",
+      "kind": "text",
+      "text": "0 0 MATH-P-Simple MATH-P-Hard MATH-P-Simple MATH-P-Hard o1-mini GPT-4o 70",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0294",
+      "kind": "text",
+      "text": "60",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0295",
+      "kind": "text",
+      "text": "50",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0296",
+      "kind": "text",
+      "text": "40",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0297",
+      "kind": "text",
+      "text": "30",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0298",
+      "kind": "text",
+      "text": "20",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0299",
+      "kind": "text",
+      "text": "10",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0300",
+      "kind": "text",
+      "text": "0 MATH-P-Simple MATH-P-Hard Claude-3.5-Sonnet )%( etaR rorrE 17.5% 100 0.8% 100 2.8% 61.29\n89.96 +6.45 89.25 88.17 +5.02 85.66 20.8% +9.68 50.54 80 7.3% -7.17 80 72.40 -7.53 59.5%\n68.46 41.58 60 63.44 60 57.35 -20.43",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0301",
+      "kind": "text",
+      "text": "40 40 16.85 20 20",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0302",
+      "kind": "text",
+      "text": "0 0 MATH-P-Simple MATH-P-Hard MATH-P-Simple MATH-P-Hard Llama-3.1-8B-Instruct Gemma-2-9b-it",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0303",
+      "kind": "text",
+      "text": "100",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0304",
+      "kind": "text",
+      "text": "80",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0305",
+      "kind": "text",
+      "text": "60",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0306",
+      "kind": "text",
+      "text": "40",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0307",
+      "kind": "text",
+      "text": "20",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0308",
+      "kind": "text",
+      "text": "0 MATH-P-Simple MATH-P-Hard Deepseek-math-7b-rl )%( etaR rorrE 2.1% 80 0.5% 86.38 +6.81\n84.59 72.76 +11.47 73.12 18.3% 66.67 -8.60 60 11.1% -11.11 54.48 48.39 43.01 40",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0309",
+      "kind": "text",
+      "text": "20",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0310",
+      "kind": "text",
+      "text": "0 MATH-P-Simple MATH-P-Hard Qwen2.5-Math-7B-Instruct",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17
+    },
+    {
+      "bid": "b0311",
+      "kind": "caption",
+      "text": "Figure 8. The error rates (%) of the models without and with the original problem and\nsolution as the in-context learning (ICL) example. For MATH-P-Hard, we decompose the\ninfluences of in-context learning into ICL effect (the down arrow ↓), which reduces the\nerror rates, and misleading effect (the up arrow ↑), which increases the error rates.",
+      "section": "C.3. The Effect of In-Context Learning",
+      "page": 17,
+      "label": "Figure 8"
+    },
+    {
+      "bid": "b0312",
+      "kind": "heading",
+      "text": "C.4. Ablation Study: In-Context Learning with the Original Example v.s. In-Context Learning\nwith a Random Example",
+      "section": "C.4. Ablation Study: In-Context Learning with the Original Example v.s. In-Context Learning with a Random Example",
+      "page": 18
+    },
+    {
+      "bid": "b0313",
+      "kind": "text",
+      "text": "In Table 8, we compare (1) the performance of one-shot in-context learning with the\ncorresponding original unmodified (problem, solution) with (2) the performance of ICL with a\nrandom problem and solution chosen from the same category as the query problem. We find that\nICL with the original problem and solution consistently outperforms ICL with a random\nexample except for only one case.",
+      "section": "C.4. Ablation Study: In-Context Learning with the Original Example v.s. In-Context Learning with a Random Example",
+      "page": 18
+    },
+    {
+      "bid": "b0314",
+      "kind": "table",
+      "text": "Table     8.   Performance            comparisons           without       and     with    the    original      problem        and    solution       as   the   in-context        learning        example.\n\n                                                                                    MATH-P-Simple                                                MATH-P-Hard\n\n                    Model\n\n                                                                        ICL    w.    original          ICL     (random)            ICL     w.    original          ICL     (random)\n\n                    o1-mini                                                     94.98                         92.83                         78.49                         75.99\n\n                    Gemini-1.5-pro                                              88.17                         75.99                         60.57                         51.97\n\n                    GPT-4o                                                      77.06                         63.08                         43.01                         37.28\n\n                    GPT-4-turbo                                                 69.89                         57.71                         39.07                         32.62\n\n                    Claude-3.5-Sonnet                                           83.15                         62.37                         49.46                         40.86\n\n                    Claude-3-Opus                                               68.10                         45.52                         33.33                         23.66\n\n                    Llama-3.1-8B-Instruct                                       36.56                         28.32                         10.75                          6.45\n\n                    Gemma-2-9b-it                                               42.65                         27.60                         14.34                         12.90\n\n                    Phi-3.5-mini-instruct                                       36.92                         20.07                         14.34                         10.39\n\n                    Deepseek-math-7b-rl                                         45.52                         34.41                         15.41                         13.26\n\n                    Qwen2.5-Math-7B-Instruct                                    56.99                         55.20                         26.88                         26.16\n\n                    Mathstral-7b-v0.1                                           48.39                         24.37                         16.49                          8.96\n\n                    NuminaMath-7B-CoT                                           47.31                         24.73                         17.20                         10.04\n\n                    MetaMath-13B-V1.0                                           11.11                          8.60                          3.58                          5.38\n\n                    MAmmoTH2-8B                                                 31.18                          3.94                          5.73                          2.15",
+      "section": "C.4. Ablation Study: In-Context Learning with the Original Example v.s. In-Context Learning with a Random Example",
+      "page": 18,
+      "label": "Table 8"
+    },
+    {
+      "bid": "b0315",
+      "kind": "heading",
+      "text": "C.5. Inference-time Scaling Behaviors",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0316",
+      "kind": "text",
+      "text": "In this subsection, we investigate the inference-time scaling behaviors of LLMs on our\nbenchmarks. We compute the pass@k metric following Chen et al. (2021). Specifically, for\neach problem, we generate N solutions independently, and compute the pass@k metric via the\nfollowing formula for each 1 ≤ k ≤ N:",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0317",
+      "kind": "other",
+      "text": "pass@k = E_problem[1 − binom(N − c, k) / binom(N, k)], where c is the number of correct\nanswers of the n runs.",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0318",
+      "kind": "text",
+      "text": "We also compute the performance of self-consistency (Wang et al., 2022), a.k.a., majority\nvoting, where for each k, we randomly sample k responses from the N runs and get the\nmajority-voted answer. We report the average and standard deviation among 5 random draws. We\nonly evaluate three models: o1-mini, Llama-3.1-8B-Instruct, and Qwen2.5-Math-7B-Instruct.\nFor Llama-3.1-8B-Instruct, and Qwen2.5-Math-7B-Instruct, we choose N = 64, while for o1-mini\nwe set N = 8. The results are plotted in Figure 9.",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0319",
+      "kind": "text",
+      "text": "80",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0320",
+      "kind": "text",
+      "text": "70",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0321",
+      "kind": "text",
+      "text": "60",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0322",
+      "kind": "text",
+      "text": "50",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0323",
+      "kind": "text",
+      "text": "40",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0324",
+      "kind": "text",
+      "text": "30",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0325",
+      "kind": "text",
+      "text": "20",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0326",
+      "kind": "text",
+      "text": "10 1 2 4 8 16 32 k )%( ycaruccA meta-llama-Llama-3.1-8B-Instruct Original (pass@K) 90\nMATH-P-Simple (pass@K) MATH-P-Hard (pass@K) 80 MATH-P-Simple (SC) M Or A i T g H in - a P l\n- H (S a C rd ) (SC) 70 60",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0327",
+      "kind": "text",
+      "text": "50",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0328",
+      "kind": "text",
+      "text": "40",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0329",
+      "kind": "text",
+      "text": "30",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0330",
+      "kind": "text",
+      "text": "1 2 4 8 16 32 k )%( ycaruccA Qwen-Qwen2.5-Math-7B-Instruct",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0331",
+      "kind": "text",
+      "text": "97.5 95.0 92.5 90.0 87.5 85.0 82.5 80.0",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0332",
+      "kind": "text",
+      "text": "1 2 4 8 k )%( ycaruccA o1-mini",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18
+    },
+    {
+      "bid": "b0333",
+      "kind": "caption",
+      "text": "Figure 9. The effect of scaling up inference-time compute. We report pass@k and\nself-consistency (SC) accuracies for different numbers of solutions k.",
+      "section": "C.5. Inference-time Scaling Behaviors",
+      "page": 18,
+      "label": "Figure 9"
+    }
+  ],
+  "source": {
+    "authors": [
+      "Kaixuan Huang",
+      "Jiacheng Guo",
+      "Zihao Li",
+      "Xiang Ji",
+      "Jiawei Ge",
+      "Wenzhe Li",
+      "Yingqing Guo",
+      "Tianle Cai",
+      "Hui Yuan",
+      "Runzhe Wang",
+      "Yue Wu",
+      "Ming Yin",
+      "Shange Tang",
+      "Yangsibo Huang",
+      "Chi Jin",
+      "Xinyun Chen",
+      "Chiyuan Zhang",
+      "Mengdi Wang"
+    ],
+    "year": 2025,
+    "url": "https://proceedings.mlr.press/v267/huang25k.html"
+  }
+}

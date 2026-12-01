@@ -1,0 +1,1944 @@
+{
+  "paper_id": "p27_tta",
+  "title": "Evaluation of Test-Time Adaptation Under Computational Time Constraints",
+  "blocks": [
+    {
+      "bid": "b0001",
+      "kind": "text",
+      "text": "Evaluation of Test-Time Adaptation Under Computational Time Constraints",
+      "section": "Front matter",
+      "page": 1
+    },
+    {
+      "bid": "b0002",
+      "kind": "text",
+      "text": "Motasem Alfarra 1 2 Hani Itani 1 Alejandro Pardo 1 Shyma Alhuwaider 1 Merey Ramazanova 1\nJuan C. Pe´rez 1 Zhipeng Cai 2 Matthias Mu¨ller 2 Bernard Ghanem 1",
+      "section": "Front matter",
+      "page": 1
+    },
+    {
+      "bid": "b0003",
+      "kind": "heading",
+      "text": "Abstract",
+      "section": "Abstract",
+      "page": 1
+    },
+    {
+      "bid": "b0004",
+      "kind": "text",
+      "text": "This paper proposes a novel online evaluation protocol for Test Time Adaptation (TTA)\nmethods, which penalizes slower methods by providing them with fewer samples for adaptation.\nTTA methods leverage unlabeled data at test time to adapt to distribution shifts. Although\nmany effective methods have been proposed, their impressive performance usually comes at the\ncost of significantly increased computation budgets. Current evaluation protocols overlook\nthe effect of this extra computation cost, affecting their real-world applicability. To\naddress this issue, we propose a more realistic evaluation protocol for TTA methods, where\ndata is received in an online fashion from a constant-speed data stream, thereby accounting\nfor the method’s adaptation speed. We apply our proposed protocol to benchmark several TTA\nmethods on multiple datasets and scenarios. Extensive experiments show that, when accounting\nfor inference speed, simple and fast approaches can outperform more sophisticated but slower\nmethods. For example, SHOT from 2020, outperforms the state-of-the-art method SAR from 2023\nin this setting. Our results reveal the importance of developing practical TTA methods that\nare both accurate and efficient1.",
+      "section": "Abstract",
+      "page": 1
+    },
+    {
+      "bid": "b0005",
+      "kind": "heading",
+      "text": "1. Introduction",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0006",
+      "kind": "text",
+      "text": "In recent years, Deep Neural Networks (DNNs) have demonstrated remarkable success in various\ntasks (He et al., 2016) thanks to their ability to learn from large datasets (Deng et al.,\n2009). However, a significant limitation of DNNs is their poor performance when tested on\nout-of-distribution",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0007",
+      "kind": "text",
+      "text": "1King Abdullah University of Science and Technology (KAUST), Thuwal, Saudi Arabia 2Intel\nLabs, Munich, Germany. Correspondence to: Motasem Alfarra <motasem.alfarra@kaust.edu.sa>.",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0008",
+      "kind": "text",
+      "text": "Proceedings of the 41st International Conference on Machine Learning, Vienna, Austria. PMLR\n235, 2024. Copyright 2024 by the author(s).",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0009",
+      "kind": "text",
+      "text": "1Code: github/MotasemAlfarra/Online-Test-Time-Adaptation",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0010",
+      "kind": "text",
+      "text": "75",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0011",
+      "kind": "text",
+      "text": "70",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0012",
+      "kind": "text",
+      "text": "65",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0013",
+      "kind": "text",
+      "text": "60",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0014",
+      "kind": "text",
+      "text": "55",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0015",
+      "kind": "text",
+      "text": "50",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0016",
+      "kind": "text",
+      "text": "45",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0017",
+      "kind": "text",
+      "text": "40 Current Evaluation Realistic Evaluation )%( etaR rorrE 71 NBadA 02 TOHS 12 TNET 32 RAS 71\nNBadA 02 TOHS 12 TNET 32 RAS",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0018",
+      "kind": "caption",
+      "text": "Figure 1: The trend of average error rate using offline evaluation vs our proposed online\nevaluation. In the offline setup, TTA methods demonstrate progress across time with a\ndecreasing average error rate, e.g. from 68.5% using AdaBN to 56.2% using SAR. We propose a\nrealistic evaluation protocol that accounts for the adaptation speed of TTA methods. Under\nthis protocol, fast methods (e.g. AdaBN) are unaffected, while slower (but more recent and\nsophisticated) methods (e.g. SAR) are penalized.",
+      "section": "1. Introduction",
+      "page": 1,
+      "label": "Figure 1"
+    },
+    {
+      "bid": "b0019",
+      "kind": "text",
+      "text": "data, which violates the i.i.d. assumption that the training and testing data are from the\nsame distribution (Hendrycks et al., 2021; Hendrycks & Dietterich, 2019; Kar et al., 2022).\nSuch failure cases are concerning, since distribution shifts are common in real-world\napplications, e.g., image corruptions (Hendrycks & Dietterich, 2019), changing weather\nconditions (Sakaridis et al., 2021), or security breaches (Goodfellow et al., 2014).",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0020",
+      "kind": "text",
+      "text": "Test Time Adaptation (TTA) (Saenko et al., 2010; Sun et al., 2020; Liu et al., 2021) has\ndemonstrated promising results for solving the above problem. TTA leverages the unlabeled\ndata that arrives at test time by adapting the forward pass of pre-trained DNNs according to\nsome proxy task (Liang et al., 2020; Lee et al., 2013). Though recent methods have made\nsignificant progress at improving accuracy under distribution shifts (Wang et al., 2020; Niu\net al., 2022; Gao et al., 2022), many of them incur high computational overhead. For\ninstance, some methods require self-supervised fine-tuning on the data (Chen et al., 2022),\nwhile others perform a diffusion process per input (Gao et al., 2022).",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0021",
+      "kind": "text",
+      "text": "The computational overhead of TTA methods decreases",
+      "section": "1. Introduction",
+      "page": 1
+    },
+    {
+      "bid": "b0022",
+      "kind": "text",
+      "text": "their inference speed, which is a critical property in many real-world applications that\nrequire the TTA method to produce predictions at the speed of the stream itself. This\nproperty, however, is overlooked in the current evaluation protocols for TTA methods. In\nparticular, these protocols assume a setting, which neglects how events constantly unfold\nregardless of the model’s speed, causing the model to miss incoming samples when it is busy\nprocessing previous ones. For TTA methods that adapt using test data, missing samples has a\ndirect effect on the method’s accuracy, as it will have fewer samples for adaptation. That\nis, the slower the TTA method, the fewer samples it can leverage for adapting to the\ndistribution shift. Thus, the current protocol for evaluating TTA methods is not suitable\nfor assessing their efficacy in real-world deployment.",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0023",
+      "kind": "text",
+      "text": "In this work, we propose a novel realistic evaluation protocol that factors in inference\nspeed to assess the real-world applicability of TTA methods. Our evaluation protocol is\nin-spired by Online Learning (Cai et al., 2021; Shalev-Shwartz et al., 2012) and mimics\nreal-world scenarios by exposing all TTA methods to a constant-speed stream of data. In this\nsetting, the performance of slow TTA methods is in-trinsically penalized, as the time spent\nadapting to a sample may lead to dropped samples that could have been useful for adaptation.\nSpecifically, our protocol dictates that if a method g is k times slower than the stream,\nthen it slow may only use every kth sample for adaptation. In contrast, a method g that is\nas fast as the stream is allowed to adapt fast to every sample. Figure 1 shows the effect of\nevaluating several methods under our proposed protocol, where slower methods (e.g., SAR\n(Niu14 et al., 2023)) are penalized and faster but simpler methods become better\nalternatives (e.g., SHOT (Liang et al., 2020) and AdaBN (Li et al., 2016)).",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0024",
+      "kind": "text",
+      "text": "We apply our proposed evaluation protocol to benchmark several TTA methods on multiple\ndatasets, and provide a fair assessment of their performance subject to the realistic\nconsequences of slower inference speeds. Our experimental results highlight the importance\nof developing TTA methods that adapt to distribution shifts with minimal impact on inference\nspeed. Our contributions are two-fold:",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0025",
+      "kind": "text",
+      "text": "1. We propose a realistic evaluation protocol for TTA methods that penalizes slower methods\nby providing them with fewer samples for adaptation. Our approach is effective at assessing\nTTA methods’ efficacy in scenarios where data arrives as a constant-speed stream.",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0026",
+      "kind": "text",
+      "text": "2. Following our proposed protocol, we provide a comprehensive experimental analysis of 15\nTTA methods evaluated on 3 large-scale datasets under 3 different evaluation scenarios.\nThese scenarios consider adaptation to a single domain and continual adaptation to several\ndomains. Our analysis shows that, when in-ference speed is accounted for, simple (but\nfaster) ap-",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0027",
+      "kind": "text",
+      "text": "proaches can benefit from adapting to more data, and thus outperform more sophisticated (but\nslower) methods. Figure 1 demonstrates this for four TTA methods. We hope our evaluation\nscheme inspires future TTA methods to consider inference speed as a critical dimension that\naffects their real-world performance.",
+      "section": "1. Introduction",
+      "page": 2
+    },
+    {
+      "bid": "b0028",
+      "kind": "heading",
+      "text": "2. Related Work",
+      "section": "2. Related Work",
+      "page": 2
+    },
+    {
+      "bid": "b0029",
+      "kind": "text",
+      "text": "Test Time Adaptation. The Test Time Adaptation (TTA) setup relaxes the “i.i.d” assumption\nbetween the training and testing distributions (Sun et al., 2020; Boudiaf et al., 2022).\nThis relaxation is usually attained through a lifelong learning scheme on all received\nunlabeled data (Chen et al., 2022; Gong et al.). Earlier approaches such as TTT (Sun et al.,\n2020) and TTT++ (Liu et al., 2021), among others (Torralba & Efros, 2011; Tzeng et al.,\n2017), include a self-supervised loss (Gidaris et al., 2018) during training, which can then\nprovide an error signal during adaptation. Despite their effectiveness, such approaches\nassume having control over how the model is trained.",
+      "section": "2. Related Work",
+      "page": 2
+    },
+    {
+      "bid": "b0030",
+      "kind": "text",
+      "text": "Fully Test Time Adaptation. Fully TTA methods are a subtype of TTA method that adapts at\ntest time by modifying the model’s parameters (Liang et al., 2020; Lee et al., 2013; Mirza\net al., 2022b; Mancini et al., 2018; Kojima et al., 2022) or its input (Gao et al., 2022) by\nusing the incoming unlabeled data. Fully TTA methods are practical, as they avoid\nassumptions on the training phase of a given model (Wang et al., 2020; Gao et al., 2022;\nIwasawa & Matsuo, 2021). The first of these approaches adjusts the statistics of the Batch\nNormalization (BN) layers (Mirza et al., 2022a; Schneider et al., 2020; Li et al., 2016).\nFor example, BN-adaptation (Schneider et al., 2020) leverages the statistics of the source\ndata as a prior and infers the statistics for every received sample. On the other hand,\nAdaBN (Li et al., 2016) discards the statistics of the source domain and uses the statistics\ncomputed on the target domain. In line with light TTA methods, LAME (Boudiaf et al., 2022)\nproposes to only adapt the model’s output by finding the latent assignments that optimize a\nmanifold-regularized likelihood of the data. In this work, we found that such efficient\nmethods preserve their accuracy under our proposed evaluation. While fully TTA methods have\nbeen studied in the context of adversarial domain shifts (Alfarra et al., 2022; Croce et\nal., 2022; Pe´rez et al., 2021), in this work we focus on the context of natural shifts such\nas realistic image corruptions (Hendrycks & Dietterich, 2019; Kar et al., 2022).",
+      "section": "2. Related Work",
+      "page": 2
+    },
+    {
+      "bid": "b0031",
+      "kind": "text",
+      "text": "Another line of work aims at adapting to distribution shifts by minimizing entropy. For\ninstance, SHOT (Liang et al., 2020) adapts the feature extractor to minimize the entropy of\nindividual predictions; while maximizing the entropy of the predicted classes. TENT (Wang et\nal., 2020) updates the learnable parameters of the BN layers to minimize the",
+      "section": "2. Related Work",
+      "page": 2
+    },
+    {
+      "bid": "b0032",
+      "kind": "text",
+      "text": "TTA method Adapted Sample Non-Adapted Sample",
+      "section": "2. Related Work",
+      "page": 3
+    },
+    {
+      "bid": "b0033",
+      "kind": "text",
+      "text": "noitaulave tnerruC . . . . . .",
+      "section": "2. Related Work",
+      "page": 3
+    },
+    {
+      "bid": "b0034",
+      "kind": "text",
+      "text": "noitaulave citsilaeR Model",
+      "section": "2. Related Work",
+      "page": 3
+    },
+    {
+      "bid": "b0035",
+      "kind": "text",
+      "text": ". . . . . .",
+      "section": "2. Related Work",
+      "page": 3
+    },
+    {
+      "bid": "b0036",
+      "kind": "caption",
+      "text": "Figure 2: Inference under the current and realistic evaluation protocols. The current\nevaluation setting (left) assumes that the incoming batches of stream S can wait until the\nadaptation process of a TTA method g finishes. This assumption is untenable in a real-time\ndeployment scenario. Our proposed realistic evaluation (right) simulates a more realistic\nscenario where S reveals data at a constant speed. In this setup, slower TTA methods will\nadapt to a smaller portion of the stream. The remaining part of the stream will be predicted\nwithout adaptation by employing the most recent adapted model. We refer to the most recent\nadapted model as f , with t denoting the time when the last sample was adapted to by g. When\ng θt+1 is still adapting to a sample, the incoming sample is fed to f to produce\npredictions.",
+      "section": "2. Related Work",
+      "page": 3,
+      "label": "Figure 2"
+    },
+    {
+      "bid": "b0037",
+      "kind": "text",
+      "text": "is still adapting to a sample, the incoming sample is fed to fθt",
+      "section": "2. Related Work",
+      "page": 3
+    },
+    {
+      "bid": "b0038",
+      "kind": "text",
+      "text": "entropy of predictions. EATA (Niu et al., 2022) combines TENT with an active selection of\nreliable and non-redundant samples from the target domain and an anti-forgetting loss\n(Kirkpatrick et al., 2017). Further, SAR (Niu14 et al., 2023) equips TENT with an active\nsampling scheme that filters samples with noisy gradients.",
+      "section": "2. Related Work",
+      "page": 3
+    },
+    {
+      "bid": "b0039",
+      "kind": "text",
+      "text": "Other works use data-augmentation at test time (Ashukha et al., 2020). For example, MEMO\n(Zhang et al., 2021) adapts model parameters to minimize the entropy over a sample and\nmultiple augmentations of it. CoTTA (Wang et al., 2022) uses augmentations to generate\nreliable pseudolabels and then peform distillation. Finally, DDA (Gao et al., 2022) proposes\nto leverage a diffusion model (Ho et al., 2020) to restore corrupted inputs back to the\nsource data distribution. These methods require multiple forward passes through the network\nor a diffusion model, leading to slower inference speeds.",
+      "section": "2. Related Work",
+      "page": 3
+    },
+    {
+      "bid": "b0040",
+      "kind": "heading",
+      "text": "3. Methodology",
+      "section": "3. Methodology",
+      "page": 3
+    },
+    {
+      "bid": "b0041",
+      "kind": "text",
+      "text": "In this section, we present our proposed Realistic TTA evaluation protocol. We first\ndescribe the current TTA evaluation protocol and its limitations Then, we introduce our\nRealistic TTA evaluation protocol, which addresses the shortcomings of the offline protocol.",
+      "section": "3. Methodology",
+      "page": 3
+    },
+    {
+      "bid": "b0042",
+      "kind": "heading",
+      "text": "3.1. Current Protocol",
+      "section": "3.1. Current Protocol",
+      "page": 3
+    },
+    {
+      "bid": "b0043",
+      "kind": "text",
+      "text": "TTA considers the practical setup, in which trained models are deployed in a target domain\nthat exhibits distribution shifts to which they must adapt. Let f : X → Y be a clasθ sifier,\nparameterized by θ, that predicts the label y ∈ Y for a given input x ∈ X . Before test\ntime, f is assumed to have θ",
+      "section": "3.1. Current Protocol",
+      "page": 3
+    },
+    {
+      "bid": "b0044",
+      "kind": "text",
+      "text": "to produce predictions. t+1",
+      "section": "3.1. Current Protocol",
+      "page": 3
+    },
+    {
+      "bid": "b0045",
+      "kind": "text",
+      "text": "been trained on the dataset D ⊂ X × Y. At test time, i.e.",
+      "section": "3.1. Current Protocol",
+      "page": 3
+    },
+    {
+      "bid": "b0046",
+      "kind": "text",
+      "text": "train when executing TTA, f is presented with a stream of data θ S, sampled from X , with\npotentially multiple distribution shifts w.r.t. D . Under this setup, a TTA method is a\ntrain function g(θ, x) that sequentially adapts the model’s parameters θ and/or the input x\nto enhance the performance under distributions shifts. Currently, TTA methods are evaluated\nin an offline setting.",
+      "section": "3.1. Current Protocol",
+      "page": 3
+    },
+    {
+      "bid": "b0047",
+      "kind": "text",
+      "text": "Formally, the Current TTA evaluation protocol simulates the interaction between the stream S\nand the TTA method g, at each time step t ∈ {0, 1, . . . , ∞}, as follows:",
+      "section": "3.1. Current Protocol",
+      "page": 3
+    },
+    {
+      "bid": "b0048",
+      "kind": "text",
+      "text": "Curr.1 S reveals a sample x .",
+      "section": "3.1. Current Protocol",
+      "page": 3
+    },
+    {
+      "bid": "b0049",
+      "kind": "text",
+      "text": "t",
+      "section": "3.1. Current Protocol",
+      "page": 3
+    },
+    {
+      "bid": "b0050",
+      "kind": "text",
+      "text": "Curr.2 g adapts x to xˆ , θ to θˆ , generates prediction yˆ , t t t t t and updates\nparameters θ = αθ + (1 − α)θˆ .2 t+1 t t",
+      "section": "3.1. Current Protocol",
+      "page": 3
+    },
+    {
+      "bid": "b0051",
+      "kind": "text",
+      "text": "Note that all existing TTA methods can be modeled using this framework. For example, TENT\n(Wang et al., 2020) adapts network parameters to minimize entropy with α = 0, while leaving\ninputs unchanged, i.e. xˆ = x and θ = θˆ .",
+      "section": "3.1. Current Protocol",
+      "page": 3
+    },
+    {
+      "bid": "b0052",
+      "kind": "text",
+      "text": "t t t+1 t DDA (Gao et al., 2022) adapts inputs via a diffusion process while preserving\nnetwork parameters with α = 1, i.e. xˆ = t xˆ and θ = θ . CoTTA (Wang et al., 2022) applies\nt t+1 t knowledge distillation, and updates network parameters with an exponential moving\naverage, i.e. setting 0 < α < 1.",
+      "section": "3.1. Current Protocol",
+      "page": 3
+    },
+    {
+      "bid": "b0053",
+      "kind": "text",
+      "text": "Shortcomings of the Current TTA protocol. In the current protocol, the performance of a TTA\nmethod g is measured by comparing the ground truth labels y with the predict tions after\nadaptation yˆ . An evaluation based only on this t measure implicitly assumes that the\nstream is not constant",
+      "section": "3.1. Current Protocol",
+      "page": 3
+    },
+    {
+      "bid": "b0054",
+      "kind": "text",
+      "text": "2Note that some methods abstain from adapting either x or θ .",
+      "section": "3.1. Current Protocol",
+      "page": 3
+    },
+    {
+      "bid": "b0055",
+      "kind": "text",
+      "text": "t t",
+      "section": "3.1. Current Protocol",
+      "page": 3
+    },
+    {
+      "bid": "b0056",
+      "kind": "text",
+      "text": "speed, but rather waits for g to adapt to x (Curr.2) before t revealing the next batch x\n(Curr.1). Figure 2 provides t+1 an illustration of this situation. This assumption results\nin the offline protocol favoring slower TTA methods, as the method’s performance is agnostic\nto its inference speed. However, in practical applications where the test data arrives at a\nconstant speed, the offline protocol is not suitable for assessing a method’s performance.\nNext, we propose a remedy for this shortcoming.",
+      "section": "3.1. Current Protocol",
+      "page": 4
+    },
+    {
+      "bid": "b0057",
+      "kind": "heading",
+      "text": "3.2. Realistic Online Evaluation Protocol",
+      "section": "3.2. Realistic Online Evaluation Protocol",
+      "page": 4
+    },
+    {
+      "bid": "b0058",
+      "kind": "text",
+      "text": "We propose a realistic evaluation of TTA methods that explicitly considers the relation\nbetween the speed of the method and the speed at which the stream reveals new data. This\nsetup is more realistic, as it intrinsically penalizes the performance of slower TTA\nmethods: long times spent in adaptation result in fewer samples to adapt to.",
+      "section": "3.2. Realistic Online Evaluation Protocol",
+      "page": 4
+    },
+    {
+      "bid": "b0059",
+      "kind": "text",
+      "text": "A crucial aspect of our realistic TTA protocol is accounting for the implications of\nsimulating a constant speed data stream S. For instance, consider a stream S that reveals\ndata at a constant rate r samples per second. If a method g adapts to samples at speed r,\nthen g will be able to fast fast adapt to every sample. On the other hand, if g adapts slow\nto samples at a speed r/2, then g slow will skip every other sample. We formalize the notion\nof the relation between the speed of the stream and the speed of a method g as the “relative\nadaptation speed of g”. This quantity, denoted by C(g) ∈ N, is simply the integer ratio of\nthe speed of S to the speed of g. For instance, in the previous example, C(g ) = 1, meaning\ng adjusts as fast as S reveals data, fast fast while C(g ) = 2, indicating S reveals its\nsecond batch slow while g is still adapting to the first one.",
+      "section": "3.2. Realistic Online Evaluation Protocol",
+      "page": 4
+    },
+    {
+      "bid": "b0060",
+      "kind": "text",
+      "text": "slow Without loss of generality, we assume that f runs in realθ time, i.e. that its speed is\nequal to r, and thus C(f ) = 1.",
+      "section": "3.2. Realistic Online Evaluation Protocol",
+      "page": 4
+    },
+    {
+      "bid": "b0061",
+      "kind": "text",
+      "text": "θ This assumption allows us to suppose that the samples that are not processed by g can be\nprocessed by f . Under θ this setup, we define our realistic protocol by introducing the\nrelative adaptation speed C(g) into the offline protocol. In particular, we simulate g’s\navailability by conditionally performing the adaptation step (Curr.2), depending on C(g). In\nthis manner, g is only permitted to adapt when its previous adaptation step has finished.\nFormally, the realistic TTA evaluation protocol simulates the interaction between the\nconstant speed stream S and the TTA method g, at each time step t ∈ {0, 1, . . . , ∞}, as\nfollows:",
+      "section": "3.2. Realistic Online Evaluation Protocol",
+      "page": 4
+    },
+    {
+      "bid": "b0062",
+      "kind": "text",
+      "text": "RTTA 1 S reveals a sample x .",
+      "section": "3.2. Realistic Online Evaluation Protocol",
+      "page": 4
+    },
+    {
+      "bid": "b0063",
+      "kind": "text",
+      "text": "t",
+      "section": "3.2. Realistic Online Evaluation Protocol",
+      "page": 4
+    },
+    {
+      "bid": "b0064",
+      "kind": "text",
+      "text": "RTTA 2 If (t mod C(g)) = 0, then g adapts x to xˆ , θ t t t to θˆ , generates a prediction\nyˆ , and updates pat t rameters via θ ← αθ + (1 − α)θˆ .",
+      "section": "3.2. Realistic Online Evaluation Protocol",
+      "page": 4
+    },
+    {
+      "bid": "b0065",
+      "kind": "text",
+      "text": "t+1 t t Otherwise, f generates a prediction yˆ .",
+      "section": "3.2. Realistic Online Evaluation Protocol",
+      "page": 4
+    },
+    {
+      "bid": "b0066",
+      "kind": "text",
+      "text": "θt t",
+      "section": "3.2. Realistic Online Evaluation Protocol",
+      "page": 4
+    },
+    {
+      "bid": "b0067",
+      "kind": "table",
+      "text": "Table       1:   Average           C(g(x        )).    We     report       the    average         relative\n\n                                               t\n\nadaptation           speed       C(g)      for    5  TTA       methods.           The     higher        C(g)\n\nis,   the    smaller        the    portion        of   data     to   which        g   adapts       is.\n\n        Method           AdaBN           TENT          TTAC-NQ                MEMO             DDA\n\n        C(g)                   1              3                12                  54           810",
+      "section": "3.2. Realistic Online Evaluation Protocol",
+      "page": 4,
+      "label": "Table 1"
+    },
+    {
+      "bid": "b0068",
+      "kind": "text",
+      "text": "Here, “mod” represents the modulo operation. The above protocol assesses the performance of\nTTA methods by factoring in their speed. As such, faster methods are granted more adaptation\nsteps and, conversely, slower methods are granted fewer (see Figure 2). Note that explicitly\nmodeling the relative adaptation speeds allows us to evaluate TTA methods under different\nadaptation speeds by setting C(g) to arbitrary values. For instance, note that our realistic\nprotocol recovers the original offline protocol by setting C(g) = 1 for all methods. Next,\nwe explain the calculation of C(g) for our realistic protocol.",
+      "section": "3.2. Realistic Online Evaluation Protocol",
+      "page": 4
+    },
+    {
+      "bid": "b0069",
+      "kind": "text",
+      "text": "Online computation of C(g). In practice, estimating the relative adaptation speed C(g) can\nbe a noisy process. The noise in this estimation essentially comes from two factors:\nhardware and input dependence. Hardware-induced noise applies to all methods, while input\ndependence applies to methods like ETA (Niu et al., 2022) which, upon receiving an input,\nmay optionally abstain from adapting to it. This noise means that C(g) potentially varies\nacross iterations.",
+      "section": "3.2. Realistic Online Evaluation Protocol",
+      "page": 4
+    },
+    {
+      "bid": "b0070",
+      "kind": "text",
+      "text": "Our protocol accounts for this variability by conducting an online computation of C(g) on\neach revealed input. That is, instead of using a fixed value of C(g) at each iteration t,\nour protocol rather uses C (g(x )). Formally, if t we let R (g(x)) denote the speed at which\ng processes x, then the relative adaptation speed of g at x is defined as C (g(x t )) =\n⌈r/R(g(x))⌉, where the ceiling function accounts for the stream’s discrete-time nature. Note\nthat since we assumed C(f ) = 1, then R (f (x)) = r. We report the θ θ empirical behavior of\nthis online computation of C (g(x )) t for various TTA methods in Table 1, and leave the\nrest of the methods and the computation details to the Appendix. Next, we leverage our\nRealistic TTA protocol to conduct a comprehensive empirical study of several TTA methods.",
+      "section": "3.2. Realistic Online Evaluation Protocol",
+      "page": 4
+    },
+    {
+      "bid": "b0071",
+      "kind": "heading",
+      "text": "4. Experiments",
+      "section": "4. Experiments",
+      "page": 4
+    },
+    {
+      "bid": "b0072",
+      "kind": "text",
+      "text": "We follow prior art (Wang et al., 2020; Niu14 et al., 2023; Gao et al., 2022) and focus on\nthe task of image classification. In all our experiments, we assume that f is a ResNetθ\n50-BN3 (He et al., 2016) trained on ImageNet (Deng et al., 2009) (pretrained weights\nobtained from torchvision). We further assume that the stream S reveals batches of size 3SAR\ndemonstrated the superiority of using batch independent normalization layers under batch\nsize of 1. We leave this ablation to the Appendix along with experiments on other\narchitectures.",
+      "section": "4. Experiments",
+      "page": 4
+    },
+    {
+      "bid": "b0073",
+      "kind": "table",
+      "text": "Table 2: Episodic Error Rate on ImageNet-C. We report the error rate of different TTA methods on ImageNet-C\n\nbenchmark under both the realistic and the current setup. A lower error rate indicates a better TTA method. The highlighted\n\nnumbers indicate a better performance per method across setups. Episodic means the model will adapt to one corruption at\n\na time. The model is reset back to the base model when moving to the next corruption. The current setup is merely the\n\nreproduction of every method. The first sub-table corresponds to methods that do not incur any or few extra computations,\n\ni.e. C(g) = 1. We show that methods generally perform worse in the realistic setup. The more computationally complex the\n\nTTA method is, the less data it will adapt to, and the worse is its performance.\n\nMethod\tRealistic\tNoise / gauss.\tNoise / shot\tNoise / impul.\tBlur / defoc.\tBlur / glass\tBlur / motion\tBlur / zoom\tWeather / snow\tWeather / frost\tWeather / fog\tWeather / brigh.\tDigital / contr.\tDigital / elast.\tDigital / pixel.\tDigital / jpeg\tAverage error rate (%)\tΔ (as reported)\n\nSource\t✓\t97.8\t97.1\t98.1\t82.1\t90.2\t85.2\t77.5\t83.1\t76.7\t75.6\t41.1\t94.6\t83.0\t79.4\t68.4\t82.0\t-\n\nAdaBN\t✓\t84.9\t84.3\t84.3\t85.0\t84.7\t73.6\t61.1\t65.8\t66.9\t52.1\t34.8\t83.3\t56.1\t51.1\t60.3\t68.5\t-\n\nLAME\t✓\t98.3\t97.6\t98.6\t82.4\t90.9\t86.1\t78.1\t84.5\t77.5\t77.3\t41.4\t94.8\t84.8\t80.0\t68.9\t82.7\t-\n\nBN\t✓\t84.6\t83.9\t83.8\t80.1\t80.2\t71.7\t60.4\t65.4\t65.2\t51.6\t34.6\t76.3\t54.4\t49.7\t59.2\t66.7\t-\n\nSHOT\t✗\t73.4\t70.2\t73.0\t76.6\t75.5\t59.8\t53.8\t54.2\t63.4\t44.7\t35.5\t79.3\t46.9\t43.2\t49.7\t59.9\t(-0.8)\n\nSHOT\t✓\t73.6\t69.0\t71.1\t74.6\t74.8\t60.0\t52.9\t54.1\t61.3\t44.1\t34.1\t77.8\t46.8\t43.1\t49.2\t59.1\n\nTENT\t✗\t71.3\t69.4\t70.2\t72.0\t72.9\t58.7\t50.7\t52.8\t58.8\t42.7\t32.7\t73.3\t45.5\t41.5\t47.7\t57.3\t(+4.3)\n\nTENT\t✓\t75.7\t78.3\t75.2\t76.3\t77.3\t64.6\t55.6\t57.3\t61.4\t45.9\t33.5\t77.1\t50.1\t44.2\t51.4\t61.6\n\nSAR\t✗\t69.5\t69.7\t69.0\t71.2\t71.7\t58.1\t50.5\t52.9\t57.9\t42.7\t32.7\t62.9\t45.5\t41.6\t47.8\t56.2\t(+7.2)\n\nSAR\t✓\t79.4\t78.5\t78.1\t79.9\t79.3\t67.5\t56.1\t60.5\t63.1\t47.4\t34.0\t75.3\t51.7\t46.6\t53.8\t63.4\n\nCoTTA\t✗\t78.4\t77.8\t77.2\t80.5\t79.1\t64.0\t53.3\t57.8\t60.7\t44.1\t32.9\t73.1\t48.6\t42.3\t52.6\t61.5\t(+6.5)\n\nCoTTA\t✓\t82.9\t81.6\t81.9\t87.4\t85.6\t75.6\t61.1\t63.1\t64.9\t49.9\t34.8\t91.2\t54.0\t48.8\t56.6\t68.0\n\nTTAC-NQ\t✗\t71.3\t70.3\t70.8\t82.1\t77.4\t63.9\t53.9\t49.9\t55.5\t43.9\t32.8\t81.4\t43.7\t41.1\t46.7\t59.0\t(+7.5)\n\nTTAC-NQ\t✓\t79.4\t75.7\t78.9\t86.6\t86.2\t77.1\t61.8\t58.8\t62.4\t51.5\t34.4\t88.5\t52.1\t49.1\t55.5\t66.5\n\nEATA\t✗\t65.5\t62.4\t63.5\t66.6\t67.2\t52.0\t47.3\t48.2\t54.1\t39.9\t32.1\t55.0\t42.3\t39.2\t44.8\t52.0\t(+3.6)\n\nEATA\t✓\t69.3\t67.1\t69.2\t71.1\t71.7\t57.5\t49.9\t51.9\t57.4\t42.4\t32.6\t60.7\t45.1\t41.4\t47.4\t55.6\n\nMEMO\t✗\t92.5\t91.3\t91.0\t84.0\t87.0\t79.3\t72.4\t74.6\t71.3\t67.9\t39.0\t89.0\t76.2\t67.0\t62.4\t76.3\t(+5.6)\n\nMEMO\t✓\t97.7\t97.0\t98.0\t82.1\t90.1\t85.1\t77.4\t83.0\t76.6\t75.4\t41.0\t94.5\t82.9\t79.2\t68.2\t81.9\n\nDDA\t✗\t58.6\t57.8\t59.0\t87.0\t81.6\t76.6\t65.9\t67.9\t66.7\t64.0\t40.0\t92.2\t52.2\t46.6\t49.9\t64.4\t(+17.6)\n\nDDA\t✓\t97.8\t97.0\t98.1\t82.1\t90.2\t85.2\t77.5\t83.1\t76.7\t75.6\t41.1\t94.6\t83.0\t79.4\t68.3\t82.0",
+      "section": "4.1. Episodic Evaluation of TTA",
+      "page": 5,
+      "label": "Table 2"
+    },
+    {
+      "bid": "b0074",
+      "kind": "text",
+      "text": "644, except for MEMO (Zhang et al., 2021), which predicts on single images to incentivize\nprediction consistency over an input and its augmentations. Regarding datasets, we follow\nearlier works (Wang et al., 2020; Niu14 et al., 2023; Niu et al., 2022; Gao et al., 2022;\nZhang et al., 2021), and thus evaluate on the ImageNet-C dataset (Hendrycks & Dietterich,\n2019) with a corruption level of 5 for all 15 corruptions. We further extend our evaluation\nand consider CIFAR10-C, ImageNet-R (Hendrycks et al., 2021), and the more recent\nImageNet-3DCC (Kar et al., 2022), which leverages depth estimates to construct more\nspatially-consistent corruptions.",
+      "section": "4. Experiments",
+      "page": 5
+    },
+    {
+      "bid": "b0075",
+      "kind": "text",
+      "text": "Our experiments compare the performance of the baseline model f (without test time\nadaptation) against 15 θ state-of-the-art TTA methods published in top-tier venues (e.g.,\nCVPR, NeurIPS, and ICLR) between 2017 and 2023. In particular, we consider: BN (Schneider et\nal., 2020) and AdaBN (Li et al., 2016), which adjust the statistics of the batch\nnormalization layers; SHOT (Liang et al., 2020) and SHOT-IM (Liang et al., 2020), which\nfine-tune the feature extractor to maximize mutual information; entropy minimization\napproaches such as TENT (Wang et al., 2020),",
+      "section": "4. Experiments",
+      "page": 5
+    },
+    {
+      "bid": "b0076",
+      "kind": "text",
+      "text": "4This batch size is recommended by most baselines (Wang et al., 2020; Niu et al., 2022)",
+      "section": "4. Experiments",
+      "page": 5
+    },
+    {
+      "bid": "b0077",
+      "kind": "text",
+      "text": "ETA (Niu et al., 2022) (a more efficient version of TENT), and SAR (Niu14 et al., 2023),\nwhich trains the learnable parameters of the batch normalization layers; distillation\napproaches, such as CoTTA (Wang et al., 2022), Pseudo Labeling (PL) (Lee et al., 2013), and\nthe very recent and efficient LAME (Boudiaf et al., 2022); EATA (Niu et al., 2022) and TTAC\n(Su et al., 2022) that assume access to the source training data; data-dependent approaches\nsuch as MEMO (Zhang et al., 2021) and the diffusion-based method DDA (Gao et al., 2022). For\nall methods, we use their official implementation with their recommended hyperparameters. We\nreport our experimental results on a subset of 12 baselines, while leaving ETA, SHOT-IM, and\nPL to the appendix due to space constraints and their similarity to SHOT and EATA.",
+      "section": "4. Experiments",
+      "page": 5
+    },
+    {
+      "bid": "b0078",
+      "kind": "text",
+      "text": "As mentioned in Section 3.2 , our protocol performs an online computation of the relative\nadaptation speed of g. In particular, for each batch revealed by the stream, we compute C\n(g(x)). Then, if C(g(x )) = k, all the samples i {x , x , . . . , x } are processed by f\nwithout adapi+1 i+2 i+k θi tation. Otherwise, if C(g(x )) = 1, then these samples are i\nprocessed by g. For methods that accumulate parameter updates such as TENT (Wang et al.,\n2020), f is the most θi recent updated model g(f ). We report all our main reθi−1 sults as\nthe average across three seeds, and leave the detailed",
+      "section": "4. Experiments",
+      "page": 5
+    },
+    {
+      "bid": "b0079",
+      "kind": "text",
+      "text": "SHOT TENT TTAC-NQ SAR EATA COTTA",
+      "section": "4. Experiments",
+      "page": 6
+    },
+    {
+      "bid": "b0080",
+      "kind": "text",
+      "text": "100 90 80 70 60 50 40 30 bri g h p . i x e g l. a us m s. oti o z n o o m gl as i s m p ul j\n. p e g d ef o c e . l ast s . h ot fr ost s n o w f o g c o nt c r. l e a n )%( etaR rorrE\n100 90 80 70 60 50 40 30 bri g h p . i x e g l. a us m s. oti o z n o o m gl as i s m p ul j\n. p e g d ef o c e . l ast s . h ot fr ost s n o w f o g c o nt c r. l e a n (a) Current\nContinual TTA.",
+      "section": "4. Experiments",
+      "page": 6
+    },
+    {
+      "bid": "b0081",
+      "kind": "text",
+      "text": ")%( etaR rorrE",
+      "section": "4. Experiments",
+      "page": 6
+    },
+    {
+      "bid": "b0082",
+      "kind": "text",
+      "text": "(b) Realistic Continual TTA.",
+      "section": "4. Experiments",
+      "page": 6
+    },
+    {
+      "bid": "b0083",
+      "kind": "caption",
+      "text": "Figure 3: Continual Error Rate on ImageNet-C. We report the continual error rate of several\nTTA methods on ImageNet-C benchmark under both realistic and current setups. A lower error\nrate indicates a better TTA method. Continual evaluation means the corruptions are presented\nin a sequence without resetting the model in between. We choose the same order as presented\nalong the x-axis; starting with brightness and ending with clean validation set. In the\ncurrent setup, we observe an increasing trend for SHOT, TENT, and TTAC-NQ. This is\nhypothesized to be due to overfitting on the early distribution shifts. This behavior is\nmitigated in the realistic setup due to adapting to fewer batches. EATA and SAR perform\nequally well in both realistic and current continual setups due to sample rejection. We\nreport the standard deviation across 3 seeds.",
+      "section": "4. Experiments",
+      "page": 6,
+      "label": "Figure 3"
+    },
+    {
+      "bid": "b0085",
+      "kind": "text",
+      "text": "analysis to the Appendix. Throughout the experiments, we refer to our realistic evaluation\nprotocol as “realistic/online”, and refer to the current protocol as “current/offline”.\nNext, we evaluate all methods on four different scenarios: (i) when domain shifts happen in\nan episodic manner, (ii) when domain shifts happen continually, i.e. one after the other,\n(iii) when the stream speed varies, (iii) when domain shifts happen continually with label\ncorrelation; practical evaluation (Yuan et al., 2023) ,and (v) when the baseline f is\nunavailable for evaluating the samples skipped by the θ TTA method g (left for the\nappendix).",
+      "section": "4. Experiments",
+      "page": 6
+    },
+    {
+      "bid": "b0086",
+      "kind": "heading",
+      "text": "4.1. Episodic Evaluation of TTA",
+      "section": "4.1. Episodic Evaluation of TTA",
+      "page": 6
+    },
+    {
+      "bid": "b0087",
+      "kind": "text",
+      "text": "First, we consider an episodic evaluation of domain shifts, whereby S contains a single\ndomain (e.g. one corruption) from ImageNet-C. We analyze this simple and most common setup\nto assess the performance of TTA methods under real-time evaluation. We report the error\nrates on all corruptions in Table 2 and the average error rate across corruptions. We\nsummarize the insights as follows:",
+      "section": "4.1. Episodic Evaluation of TTA",
+      "page": 6
+    },
+    {
+      "bid": "b0088",
+      "kind": "text",
+      "text": "(i) The performance of TTA methods often degrades significantly under the realistic setup.\nMost methods induce a significant computational overhead, which prevents them from adapting\nto every sample from the test stream. For example, the error rate increases by 7.5% for\nTTAC-NQ and 4.3% for TENT, where C(g_TTAC-NQ) = 12 and C(g_TENT) = 3 (see Table 1). That is,\nTENT adapts to one-third of the batches revealed by the stream, while TTAC-NQ adapts to one\nevery twelve batches.",
+      "section": "4.1. Episodic Evaluation of TTA",
+      "page": 6
+    },
+    {
+      "bid": "b0091",
+      "kind": "text",
+      "text": "(ii) Very efficient methods, with C(g) = 1, such as LAME and BN, do not lose in performance.\nEvaluating such methods in offline or realistic setups is inconsequential, as their\nadaptation incurs negligible additional computation (since they adapt during the forward\npass (Li et al., 2016; Schneider et al., 2020) or by adjusting the logits (Boudiaf et al.,\n2022) at a speed that pales in comparison to that of the stream). Interestingly, in our\nrealistic evaluation, the simple BN (published in 2020) with an average error rate of 66.7%\noutperforms more recent and advanced methods such as SAR (published in 2023) by 1.7%.\nFurthermore, AdaBN (published in 2017) significantly outperforms the very recent\ndiffusion-based DDA by a notable 13%.",
+      "section": "4.1. Episodic Evaluation of TTA",
+      "page": 6
+    },
+    {
+      "bid": "b0092",
+      "kind": "text",
+      "text": "(iii) Data-dependent approaches, such as MEMO and DDA, are extremely inefficient. Despite\nthe independence of MEMO and DDA on batch size, they incur a massive computational burden.\nFor instance, C(g_MEMO) = 54 and C(g_DDA) = 810. Thus, both methods will be busy adapting\nfor considerable portions of the stream, leaving most predictions to the non-adapted\nclassifier. This phenomenon is the reason behind the reported performance of these methods\nbeing so close to that of f_θ (i.e. around 82%). This result calls for future research to\nfocus on increasing the efficiency of data-dependent adaptation methods.",
+      "section": "4.1. Episodic Evaluation of TTA",
+      "page": 6
+    },
+    {
+      "bid": "b0093",
+      "kind": "text",
+      "text": "(iv) Sample rejection-oriented methods can perform well under the realistic protocol. EATA\nadapts efficiently due to its fast sample rejection algorithm, which relies solely on",
+      "section": "4.1. Episodic Evaluation of TTA",
+      "page": 6
+    },
+    {
+      "bid": "b0094",
+      "kind": "text",
+      "text": "the forward pass to admit samples for adaptation. EATA’s low error rate of 55.6%, combined\nwith a small performance drop of less than 4%, positions it as the top performer under the\nrealistic evaluation protocol on ImageNet-C. On the other hand, SAR does not benefit from\nsample rejection. SAR’s performance drop of 7.5% is due to its dependence on gradients for\nsample rejection, which reduces its speed.",
+      "section": "4.1. Episodic Evaluation of TTA",
+      "page": 7
+    },
+    {
+      "bid": "b0095",
+      "kind": "text",
+      "text": "(v) SHOT benefits from the realistic protocol. Interestingly, we found that SHOT (and\nSHOT-IM in the Appendix), a fine-tuning-based approach, benefits from our realistic\nevaluation. In particular, we found that SHOT’s error rate decreases by 2% on fog corruption\nand by 0.8% on average. This observation could suggest that SHOT could potentially improve\nperformance by disposing of fine-tuning on every batch. It is also worth mentioning that,\nunder our realistic evaluation, SHOT (introduced in 2020) outperforms all methods except\nEATA.",
+      "section": "4.1. Episodic Evaluation of TTA",
+      "page": 7
+    },
+    {
+      "bid": "b0096",
+      "kind": "text",
+      "text": "(vi) Performance changes are consistent across corruptions. Note that all methods that are\nsomewhat efficient can improve the source model across all corruptions, in both the offline\nand realistic setups. Furthermore, the performance changes when comparing the offline and\nrealistic setups are consistent across all corruptions. This finding suggests that the\nperformance of these methods is independent of the domain shift being considered. We further\ntest this hypothesis by benchmarking these methods on two other datasets with other types of\ndomain shifts in Section 4.4.",
+      "section": "4.1. Episodic Evaluation of TTA",
+      "page": 7
+    },
+    {
+      "bid": "b0097",
+      "kind": "heading",
+      "text": "4.2. Continual Evaluation of TTA",
+      "section": "4.2. Continual Evaluation of TTA",
+      "page": 7
+    },
+    {
+      "bid": "b0098",
+      "kind": "text",
+      "text": "Next, we analyze the more challenging continual setup, following (Wang et al., 2022; Niu et\nal., 2022). In particular, we construct the stream S by concatenating all corruptions from\nImageNet-C. That is, we adapt TTA methods continually on all corruptions followed by the\nclean validation set, without ever resetting the network weights. We introduce the notion of\nrealistic adaptation to the continual setup to study the effects of a constant stream speed\non the benchmark. We report results in Figure 3 for both the offline and realistic\nprotocols, where the horizontal-axis shows how corruptions are ordered in the stream. We\nlimit the experiments in this section to six TTA methods (SHOT, TENT, TTAC-NQ, COTTA, EATA,\nand SAR), and leave the remaining details for the Appendix. We observe:",
+      "section": "4.2. Continual Evaluation of TTA",
+      "page": 7
+    },
+    {
+      "bid": "b0099",
+      "kind": "text",
+      "text": "(i) Methods that do not perform sample rejection (SHOT, TENT, TTAC) scale poorly in the\noffline-continual setup. This phenomenon can be attributed to these methods overfitting to\nearly distributions. However, methods that do perform sample rejection (SAR and EATA) do not\noverfit as easily to corruptions, and can thus adapt to the rest of the stream. Even worse,\nsuch methods tend to even significantly degrade the performance on clean data.",
+      "section": "4.2. Continual Evaluation of TTA",
+      "page": 7
+    },
+    {
+      "bid": "b0100",
+      "kind": "text",
+      "text": "67",
+      "section": "4.2. Continual Evaluation of TTA",
+      "page": 7
+    },
+    {
+      "bid": "b0101",
+      "kind": "text",
+      "text": "64",
+      "section": "4.2. Continual Evaluation of TTA",
+      "page": 7
+    },
+    {
+      "bid": "b0102",
+      "kind": "text",
+      "text": "61",
+      "section": "4.2. Continual Evaluation of TTA",
+      "page": 7
+    },
+    {
+      "bid": "b0103",
+      "kind": "text",
+      "text": "58",
+      "section": "4.2. Continual Evaluation of TTA",
+      "page": 7
+    },
+    {
+      "bid": "b0104",
+      "kind": "text",
+      "text": "55",
+      "section": "4.2. Continual Evaluation of TTA",
+      "page": 7
+    },
+    {
+      "bid": "b0105",
+      "kind": "text",
+      "text": "52 1/16 1/8 1/4 1/2 1 η )%( etaR rorrE SHOT TENT TTAC-NQ SAR EATA",
+      "section": "4.2. Continual Evaluation of TTA",
+      "page": 7
+    },
+    {
+      "bid": "b0106",
+      "kind": "caption",
+      "text": "Figure 4: Average Error Rate on ImageNet-C Under Slower Stream Speeds. We report the average\nerror rate for several TTA methods on ImageNet-C under slower stream speeds. In our proposed\nrealistic model evaluation, the stream speed r is normalized by the time needed for a\nforward pass using the base model. We evaluate different TTA methods under a stream with\nspeed ηr with η ∈ (0, 1]. An η = 1/16 means the stream is 16 times slower than the forward\npass of the base model. We report the standard deviation across 3 different random seeds.\nDifferent TTA methods degrade differently when varying η.",
+      "section": "4.2. Continual Evaluation of TTA",
+      "page": 7,
+      "label": "Figure 4"
+    },
+    {
+      "bid": "b0107",
+      "kind": "text",
+      "text": "(ii) In the realistic-continual setup, methods that do not perform sample rejection benefit\nfrom skipping adaptation on some batches, and become competitive with the methods that\nperform sample rejection. That is, while skipping parts of the stream deteriorated the\nperformance of such methods in the episodic evaluation , this skipping actually helped in\npreventing these methods from over-fitting in the continual setup.",
+      "section": "4.2. Continual Evaluation of TTA",
+      "page": 7
+    },
+    {
+      "bid": "b0108",
+      "kind": "heading",
+      "text": "4.3. Stream Speed Analysis",
+      "section": "4.3. Stream Speed Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0109",
+      "kind": "text",
+      "text": "In the previous experiments, we normalized the stream speed to be the same as that of f ’s\nforward pass. That is, θ we assumed that the rate r at which S reveals new batches is equal\nto R (f (x)). However, some applications may enjoy θ a slower stream, giving TTA methods\nmore time to adapt to samples. To explore this scenario, we vary the speed at which the\nstream reveals new data. In particular, let the new stream rate be η r with η ∈ (0, 1].\nHence, as η → 0, the stream slows down and allows methods to adapt to all samples.\nConversely, as η → 1, the stream speeds up, and at η = 1 we recover our realistic evaluation\nprotocol.",
+      "section": "4.3. Stream Speed Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0110",
+      "kind": "text",
+      "text": "We experiment with the stream speed by setting η ∈ {1/16, 1/8, 1/4, 1/2, 1}, and evaluate\nfive representative TTA methods (SHOT, TENT, TTAC-NQ, SAR, and EATA) in the episodic setup .\nFigure 4 summarizes our results by reporting the average error rate across all corruptions.\nWe next list our observations:",
+      "section": "4.3. Stream Speed Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0111",
+      "kind": "text",
+      "text": "(i) The performance of TTA methods varies widely. For",
+      "section": "4.3. Stream Speed Analysis",
+      "page": 7
+    },
+    {
+      "bid": "b0112",
+      "kind": "table",
+      "text": "Table      3:   Episodic           Error       Rate       on    ImageNet-C                with     ViT.      We     report       the   error      rate    of   three     baselines          (Source,        Tent,      SAR)        on\n\nthe    15    different        corruptions           on    ImageNet-C              when       the    backbone           is  ViT      architecture           pretrained          on    ImageNet.            We     observe         that\n\nwhile       generally          better      backbones            yield     smaller         error     rate,     expensive           methods          perform         worse        under       our    realistic        evaluation.\n\nThe     more       expensive           the    method          is  (e.g.     SAR       compared            to   Tent),      the    more       performance               reduction          it suffers.\n\n                                              Noise                                       Blur                                        Weather                                      Digital\n\n   Method         Realistic                                                                                                                                                                                     Avg.          ∆\n\n                                  gauss.       shot      impul.        defoc.      glass      motion        zoom        snow       frost      fog      brigh.       contr.     elast.      pixel.     jpeg\n\n   Source              ✓           90.5        93.3        91.8         71.0       76.6         66.1         72.9       84.1       73.5      52.8       45.3        55.9        69.5       55.5       52.2       70.1          -\n\n                       ✗           69.9        95.9        68.9         55.8       62.0         52.3         57.9        57.2      53.6      41.8       28.9        40.7        59.1       39.7       42.0       55.0\n\n   Tent                                                                                                                                                                                                                     (-6.1)\n\n                       ✓           80.7        88.9        81.0         63.0       69.5         58.3         64.9       65.8       59.7      47.7       33.2        47.3        64.6       45.1       46.4       61.1\n\n                       ✗           55.5        56.9        55.1         47.5       50.4         44.3         48.7       42.4       47.3      33.6       25.4        35.6        44.8       33.5       36.4       43.8\n\n   SAR                                                                                                                                                                                                                     (-10.7)\n\n                       ✓           70.0        72.5        69.4         56.6       63.4         54.0         60.0       56.4       53.5      43.0       30.5        43.3        58.7       41.5       43.8       54.5",
+      "section": "4.4. Results on Other Benchmarks and Architectures",
+      "page": 8,
+      "label": "Table 3"
+    },
+    {
+      "bid": "b0113",
+      "kind": "text",
+      "text": "example, TTAC-NQ starts degrading faster (at η = 1/16) due to its slow adaptation speed. For\nother methods, the η at which they degrade varies. For instance, while TENT has a higher\nerror rate than SAR in slow streams (η ≤ 1/8), TENT outperforms SAR in the regime of faster\nstreams η ≤ 1/4. Interestingly, SHOT (Liang et al., 2020) ranks the worst at η ≤ 1/8, then\nranks second when η ≥ 1/2, becoming a viable alternative. At last, the order of different\nmethods significantly changes depending on the speed of the stream. For example, SAR changes\nfrom being second best at η ≤ 1/8 to third at η = 1/4 and then to fifth (i.e. second worst)\nat η ≥ 1/2.",
+      "section": "4.3. Stream Speed Analysis",
+      "page": 8
+    },
+    {
+      "bid": "b0114",
+      "kind": "text",
+      "text": "(ii) EATA provides a good trade-off between speed and performance. In fact, EATA gives the\nbest overall performance (lowest error rate) independent of the stream’s speed. This virtue\nis attributable to EATA’s combination of good performance and adaptation speed based on\nefficient sample rejection. Results on other datasets are in the Appendix.",
+      "section": "4.3. Stream Speed Analysis",
+      "page": 8
+    },
+    {
+      "bid": "b0115",
+      "kind": "heading",
+      "text": "4.4. Results on Other Benchmarks and Architectures",
+      "section": "4.4. Results on Other Benchmarks and Architectures",
+      "page": 8
+    },
+    {
+      "bid": "b0116",
+      "kind": "text",
+      "text": "We extend our evaluation protocol to cover ImageNet-3DCC (Kar et al., 2022) and ImageNet-R\n(Hendrycks et al., 2021) datasets and ResNet-18 (results in the appendix) and ViT\n(Kolesnikov et al., 2021) architectures. ImageNet-R contains rendition versions of ImageNet\nspanning 200 classes. ImageNet-3DCC constructs more spatially-consistent corruptions than\nImageNet-C by leveraging depth estimates. For ViT, we conduct episodic evaluation on\nImageNet-C in a similar setup to Section 4.1 and report the results in Table 3 for the\nnon-adapted model, Tent, and SAR. For ImageNet-R and ImageNet-3DCC, we fix the architecture\nto ResNet-50 and experiment on the entire datasets and set the severity level to 5 in\nImageNet-3DCC. Due to the space constraint, we limit our experiments to the episodic\nevaluation, and leave other results and analyses to the Appendix. We evaluate the\neffectiveness of 10 TTA methods in Table 4, where we report the average error rate across\nall corruptions.",
+      "section": "4.4. Results on Other Benchmarks and Architectures",
+      "page": 8
+    },
+    {
+      "bid": "b0118",
+      "kind": "table",
+      "text": "Table         4:      Average            Error          Rate        on      ImageNet-R                  and\n\nImageNet-3DCC.                        We     report       the    average         error      rate    of    dif-\n\nferent       TTA       methods          on    ImageNet-R               and     ImageNet-3DCC\n\nunder        both      the    realistic        and     current        setups.        A    lower        error\n\nrate     indicates         a   better      TTA       method.          The      highlighted            num-\n\nbers     indicate        a   better     performance              per    method         across       setups.\n\nWe      observe          that    methods           generally           perform          worse        in   the\n\nmore       realistic       realistic       setup.      The      conclusions            are   consistent\n\nwith      what      we     observed          on    ImageNet-C               (Table       2).\n\n                                  ImageNet-R                               ImageNet-3DCC\n\n   Method\n\n                       Current        Realistic            ∆        Current        Realistic            ∆\n\n   Source                 63.8            63.8              -          73.9            73.9              -\n\n   AdaBN                  60.6            60.6             0           72.1            72.1             0\n\n   BN                     60.0            60.0             0           70.5            70.5             0\n\n   LAME                   60.5            60.5             0           72.1            72.1             0\n\n   SHOT                   70.3            62.6         (+7.7)          69.2            67.0         (+2.2)\n\n   TENT                   58.1            59.1          (-1.0)         64.5            66.8          (-2.3)\n\n   SAR                    57.5            59.6          (-2.1)         63.5            71.4          (-7.9)\n\n   CoTTA                  57.3            61.5          (-4.5)         66.4            75.6          (-9.2)\n\n   EATA                   55.7            57.1          (-1.4)         60.9            63.1          (-2.2)\n\n   TTAC-NQ                59.2            60.8          (-1.6)         65.7            73.6          (-7.9)",
+      "section": "4.4. Results on Other Benchmarks and Architectures",
+      "page": 8,
+      "label": "Table 4"
+    },
+    {
+      "bid": "b0119",
+      "kind": "text",
+      "text": "We observe that our results are consistent across all considered datasets and architectures.\nSimilar to our results in Table 2, the more computationally involved SAR degrades more than\nTent when leveraging ViT architecture. Regarding other datasets, we find that simple methods\nthat adapt during the forward pass are unaffected by the realistic setup. All the other\nmethods, except SHOT, experience degradation in their results on both datasets. We observe\nagain that, on these two datasets, while SHOT actually benefits from the realistic\nevaluation, EATA remains the best alternative on both ImageNet-R and ImageNet-3DCC.",
+      "section": "4.4. Results on Other Benchmarks and Architectures",
+      "page": 8
+    },
+    {
+      "bid": "b0120",
+      "kind": "heading",
+      "text": "4.5. Evaluation under Practical TTA",
+      "section": "4.5. Evaluation under Practical TTA",
+      "page": 8
+    },
+    {
+      "bid": "b0121",
+      "kind": "text",
+      "text": "Recently, (Yuan et al., 2023) extended the continual test-time adaptation evaluation to\ninclude label-imbalances; known as Practical Test-Time Adaptation (PTTA) setup. In this\nsetting, the stream not only reveals a continual sequence of distribution shifts, but also\nthe revealed batches",
+      "section": "4.5. Evaluation under Practical TTA",
+      "page": 8
+    },
+    {
+      "bid": "b0122",
+      "kind": "table",
+      "text": "Table       5:   Episodic          Error        Rate       on    CIFAR10-C                 under         Practical          Evaluation             (Yuan         et   al.,   2023).        We     report       the    error     rate\n\nof   two      baselines         (Source,          RoTTA           (Yuan       et   al.,   2023))        on    the    15    different         corruptions            on    CIFAR10-C               when        the    backbone\n\nis   ResNet-18.             We      observe         that     under       our     computational               constrained             evaluation,           the     only      method         tailored        to   this     setting;\n\nRoTTA,           performs          worse        than     the    non-adapted              baseline.\n\n                                              Noise                                      Blur                                        Weather                                       Digital\n\n   Method         Realistic                                                                                                                                                                                     Avg.          ∆\n\n                                  gauss.       shot      impul.       defoc.      glass      motion        zoom        snow       frost       fog      brigh.      contr.      elast.     pixel.      jpeg\n\n   Source              ✓           72.3        65.7       72.9         46.9        54.3        34.8         42.0        25.1       41.3      26.0        9.3        46.7        26.6       58.5       30.3       43.5          -\n\n                       ✗           36.9        34.9       45.8         16.6        44.2        19.9        16.53        21.6       22.4      18.8        9.8        20.6        28.4       27.1       34.5       26.5\n\n   RoTTA                                                                                                                                                                                                                   (-22.5)\n\n                       ✓           55.0        54.4       63.2         43.3        62.3        43.7         43.5        44.8       47.7      43.4       35.3        41.8        54.0       47.7       54.6       49.0",
+      "section": "4.5. Evaluation under Practical TTA",
+      "page": 9,
+      "label": "Table 5"
+    },
+    {
+      "bid": "b0123",
+      "kind": "text",
+      "text": "have significant label imbalances. To combat this combined challenge, the work of (Yuan et\nal., 2023) proposed to leverage a balanced memory bank for adaptation. In this section, we\nextend our computational constrained evaluation to the PTTA setup and compare RoTTA (Yuan et\nal., 2023) with a non-adapted model on CIFAR10-C benchmark.",
+      "section": "4.5. Evaluation under Practical TTA",
+      "page": 9
+    },
+    {
+      "bid": "b0124",
+      "kind": "text",
+      "text": "Table 5 summarizes the results. We observe that while RoTTA indeed reduces the error rate\nunder the PTTA setup on CIFAR10-C (17% below the non-adapted model), our realistic\nevaluation uncovers its computational limitation. We found that RoTTA’s error rate increases\nby over 22% surpassing the error rate of the non-adapted model. Note that RoTTA stores\nsamples from the stream in a memory bank then adapts the model on sampled samples from the\nmemory bank. Thus, the slower the adaptation of RoTTA, the less diverse the samples in the\nmemory bank, hindering its adaptation.",
+      "section": "4.5. Evaluation under Practical TTA",
+      "page": 9
+    },
+    {
+      "bid": "b0125",
+      "kind": "heading",
+      "text": "4.6. Effect of Hyper-parameter Tuning",
+      "section": "4.6. Effect of Hyper-parameter Tuning",
+      "page": 9
+    },
+    {
+      "bid": "b0126",
+      "kind": "text",
+      "text": "The performance of different TTA methods heavily depends on their hyper-parameter settings\n(Zhao et al., 2023). Here, we assess the impact of our proposed evaluation on TTA methods\nwhen tuning their hyperparameters. For that regard, we conduct hyper parameter search for\nTent (as a fundamental baseline) and experiment with different learning rates (the only\nhyper-parameter for Tent).",
+      "section": "4.6. Effect of Hyper-parameter Tuning",
+      "page": 9
+    },
+    {
+      "bid": "b0127",
+      "kind": "text",
+      "text": "Table 6 summarizes the results under episodic evaluation for 4 different corruptions on\nImageNet-C. We observe that while conducting hyper-parameter search indeed improves the\nperformance of TENT, its error rate increases under our realistic evaluation across all\nhyperparameters. That is, while conducting hyper-parameter search might indeed result in a\nbetter performance for TTA methods, the insights obtained through our proposed evaluation\nscheme remains consistent: more efficient TTA methods will have a smaller performance drop\nunder the realistic evaluation.",
+      "section": "4.6. Effect of Hyper-parameter Tuning",
+      "page": 9
+    },
+    {
+      "bid": "b0128",
+      "kind": "heading",
+      "text": "5. Conclusions",
+      "section": "5. Conclusions",
+      "page": 9
+    },
+    {
+      "bid": "b0129",
+      "kind": "text",
+      "text": "In this work, we find that the performance of Test Time Adaptation (TTA) methods can vary\ndepending on the con-",
+      "section": "5. Conclusions",
+      "page": 9
+    },
+    {
+      "bid": "b0130",
+      "kind": "table",
+      "text": "Table       6:   Effect       of   our      evaluation            under        hyperparameter\n\ntuning.           We     report       the     error      rate     for    Tent      under       different\n\nlearning         rates     under       both      the    current       and     our     proposed          real-\n\nistic    evaluation.           While        carefully         tuning       the    learning        rate     for\n\nTent      results      in   a  better      performance,              our     realistic       evaluation\n\ncauses        a  performance               drop     under       all   learning         rates.\n\n    lr                Realistic        gauss.       motion          fog      pixel.       Avg.         ∆\n\n                            ✗\n\n                                         74.1         63.3         44.7       43.5        56.4\n\n    1  ×   10−4                                                                                      (-4.4)\n\n                           ✓\n\n                                         79.7         69.0         47.8       46.8        60.8\n\n                            ✗\n\n                                         71.1         59.7         43.1       41.9        53.9\n\n    2  ×   10−4                                                                                      (-4.7)\n\n                           ✓\n\n                                         77.6         66.1         46.0       45.0        58.7\n\n                            ✗\n\n                                         69.6         58.1         42.4       41.1        52.8\n\n    3  ×   10−4                                                                                      (-4.2)\n\n                           ✓\n\n                                         74.9         64.0         45.0       44.0        57.0\n\n                            ✗\n\n                                         68.8         57.1         42.0       40.8        52.2\n\n    4  ×   10−4                                                                                      (-3.7)\n\n                           ✓\n\n                                         73.7         62.3         44.5       43.2        55.9",
+      "section": "4.6. Effect of Hyper-parameter Tuning",
+      "page": 9,
+      "label": "Table 6"
+    },
+    {
+      "bid": "b0131",
+      "kind": "text",
+      "text": "text in which they are used. In the episodic evaluation, the efficiency of the method is the\nmost important factor, with more efficient methods like AdaBN and BN showing consistent\nperformance, while data-dependent approaches suffer. Sample rejection methods generally\nperform well, and fine-tuning approaches such as SHOT can even improve when adapting to\nfewer samples. In the continual evaluation, methods that do not perform sample rejection\nscale poorly in the offline-continual setup but benefit from skipping adaptation on some\nbatches in the realistic-continual setup. Furthermore, our stream speed analysis shows that\nthe performance of TTA methods can vary widely at different speeds. Our findings are\nconsistent across corruptions and multiple datasets. They can help researchers and\npractitioners to better understand the strengths and weaknesses of different TTA methods,\nand to choose the most appropriate method for their specific use case.",
+      "section": "5. Conclusions",
+      "page": 9
+    },
+    {
+      "bid": "b0132",
+      "kind": "heading",
+      "text": "Acknowledgements",
+      "section": "Acknowledgements",
+      "page": 9
+    },
+    {
+      "bid": "b0133",
+      "kind": "text",
+      "text": "This work was partially done during a research internship of the first author at Intel Labs.\nThis work was supported by the King Abdullah University of Science and Technology (KAUST)\nOffice of Sponsored Research (OSR) under Award No. OSR-CRG2021-4648. We would like to thank\nYasir Ghunaim and Mattia Soldan for the helpful discussion.",
+      "section": "Acknowledgements",
+      "page": 9
+    },
+    {
+      "bid": "b0134",
+      "kind": "heading",
+      "text": "Impact Statement",
+      "section": "Impact Statement",
+      "page": 10
+    },
+    {
+      "bid": "b0135",
+      "kind": "text",
+      "text": "Our work advances Machine Learning by proposing a realistic evaluation protocol for Test\nTime Adaptation methods, prioritizing computational efficiency. This approach promotes the\ndevelopment of AI systems that are both accessible in resource-limited settings and\nenvironmentally sustainable, by favoring simpler, faster methods. Such advancements\ncontribute to more inclusive and responsible AI deployment, aligning with ethical goals of\nbroadening access and reducing environmental impacts",
+      "section": "Impact Statement",
+      "page": 10
+    },
+    {
+      "bid": "b0136",
+      "kind": "heading",
+      "text": "References",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0137",
+      "kind": "text",
+      "text": "Alfarra, M., Pe´rez, J. C., Thabet, A., Bibi, A., Torr, P. H., and Ghanem, B. Combating\nadversaries with anti-adversaries. In Proceedings of the AAAI Conference on Artificial\nIn-telligence, volume 36, pp. 5992–6000, 2022.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0138",
+      "kind": "text",
+      "text": "Ashukha, A., Lyzhov, A., Molchanov, D., and Vetrov, D.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0139",
+      "kind": "text",
+      "text": "Pitfalls of in-domain uncertainty estimation and ensembling in deep learning. arXiv preprint\narXiv:2002.06470, 2020.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0140",
+      "kind": "text",
+      "text": "Boudiaf, M., Mueller, R., Ben Ayed, I., and Bertinetto, L.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0141",
+      "kind": "text",
+      "text": "Parameter-free online test-time adaptation. In Proceedings of the IEEE/CVF Conference on\nComputer Vision and Pattern Recognition, pp. 8344–8353, 2022.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0142",
+      "kind": "text",
+      "text": "Cai, Z., Sener, O., and Koltun, V. Online continual learning with natural distribution\nshifts: An empirical study with visual data. In Proceedings of the IEEE/CVF International\nConference on Computer Vision, pp. 8281–8290, 2021.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0143",
+      "kind": "text",
+      "text": "Chen, D., Wang, D., Darrell, T., and Ebrahimi, S. Contrastive test-time adaptation. In\nProceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pp.\n295–305, 2022.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0144",
+      "kind": "text",
+      "text": "Croce, F., Gowal, S., Brunner, T., Shelhamer, E., Hein, M., and Cemgil, T. Evaluating the\nadversarial robustness of adaptive test-time defenses. In International Conference on\nMachine Learning, pp. 4421–4435. PMLR, 2022.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0145",
+      "kind": "text",
+      "text": "Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K., and Fei-Fei, L. Imagenet: A large-scale\nhierarchical image database. In 2009 IEEE conference on computer vision and pattern\nrecognition, pp. 248–255. Ieee, 2009.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0146",
+      "kind": "text",
+      "text": "Gao, J., Zhang, J., Liu, X., Darrell, T., Shelhamer, E., and Wang, D. Back to the source:\nDiffusion-driven test-time adaptation. arXiv preprint arXiv:2207.03442, 2022.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0147",
+      "kind": "text",
+      "text": "Gidaris, S., Singh, P., and Komodakis, N. Unsupervised representation learning by predicting\nimage rotations. arXiv preprint arXiv:1803.07728, 2018.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0148",
+      "kind": "text",
+      "text": "Gong, T., Jeong, J., Kim, T., Kim, Y., Shin, J., and Lee, S.-J. Note: Robust continual\ntest-time adaptation against temporal correlation. In Advances in Neural Information\nProcessing Systems.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0149",
+      "kind": "text",
+      "text": "Goodfellow, I. J., Shlens, J., and Szegedy, C. Explaining and harnessing adversarial\nexamples. arXiv preprint arXiv:1412.6572, 2014.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0150",
+      "kind": "text",
+      "text": "He, K., Zhang, X., Ren, S., and Sun, J. Deep residual learning for image recognition. In\nProceedings of the IEEE conference on computer vision and pattern recognition, pp. 770–778,\n2016.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0151",
+      "kind": "text",
+      "text": "Hendrycks, D. and Dietterich, T. Benchmarking neural network robustness to common\ncorruptions and perturbations. Proceedings of the International Conference on Learning\nRepresentations, 2019.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0152",
+      "kind": "text",
+      "text": "Hendrycks, D., Basart, S., Mu, N., Kadavath, S., Wang, F., Dorundo, E., Desai, R., Zhu, T.,\nParajuli, S., Guo, M., Song, D., Steinhardt, J., and Gilmer, J. The many faces of\nrobustness: A critical analysis of out-of-distribution generalization. ICCV, 2021.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0153",
+      "kind": "text",
+      "text": "Ho, J., Jain, A., and Abbeel, P. Denoising diffusion probabilistic models. Advances in\nNeural Information Processing Systems, 33:6840–6851, 2020.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0154",
+      "kind": "text",
+      "text": "Iwasawa, Y. and Matsuo, Y. Test-time classifier adjustment module for model-agnostic domain\ngeneralization. Advances in Neural Information Processing Systems, 34: 2427–2440, 2021.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0155",
+      "kind": "text",
+      "text": "Kar, O. F., Yeo, T., Atanov, A., and Zamir, A. 3d common corruptions and data augmentation.\nIn Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pp.\n18963–18974, 2022.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0156",
+      "kind": "text",
+      "text": "Kirkpatrick, J., Pascanu, R., Rabinowitz, N., Veness, J., Desjardins, G., Rusu, A. A.,\nMilan, K., Quan, J., Ramalho, T., Grabska-Barwinska, A., et al. Overcoming catastrophic\nforgetting in neural networks. Proceedings of the national academy of sciences,\n114(13):3521–3526, 2017.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0157",
+      "kind": "text",
+      "text": "Kojima, T., Matsuo, Y., and Iwasawa, Y. Robustifying vision transformer without retraining\nfrom scratch by test-time class-conditional feature alignment. arXiv preprint\narXiv:2206.13951, 2022.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0158",
+      "kind": "text",
+      "text": "Kolesnikov, A., Dosovitskiy, A., Weissenborn, D., Heigold, G., Uszkoreit, J., Beyer, L.,\nMinderer, M., Dehghani, M., Houlsby, N., Gelly, S., Unterthiner, T., and Zhai, X. An image\nis worth 16x16 words: Transformers for image recognition at scale. 2021.",
+      "section": "References",
+      "page": 10
+    },
+    {
+      "bid": "b0159",
+      "kind": "text",
+      "text": "Lee, D.-H. et al. Pseudo-label: The simple and efficient semi-supervised learning method for\ndeep neural networks. In Workshop on challenges in representation learning, ICML, volume 3,\npp. 896, 2013.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0160",
+      "kind": "text",
+      "text": "Li, Y., Wang, N., Shi, J., Liu, J., and Hou, X. Revisiting batch normalization for practical\ndomain adaptation. arXiv preprint arXiv:1603.04779, 2016.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0161",
+      "kind": "text",
+      "text": "Liang, J., Hu, D., and Feng, J. Do we really need to access the source data? source\nhypothesis transfer for unsupervised domain adaptation. In International Conference on\nMachine Learning, pp. 6028–6039. PMLR, 2020.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0162",
+      "kind": "text",
+      "text": "Liu, Y., Kothari, P., Van Delft, B., Bellot-Gurlet, B., Mordan, T., and Alahi, A. Ttt++:\nWhen does self-supervised test-time training fail or thrive? Advances in Neural Information\nProcessing Systems, 34:21808–21820, 2021.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0163",
+      "kind": "text",
+      "text": "Mancini, M., Karaoguz, H., Ricci, E., Jensfelt, P., and Caputo, B. Kitting in the wild\nthrough online domain adaptation. In 2018 IEEE/RSJ International Conference on Intelligent\nRobots and Systems (IROS), pp. 1103–1109. IEEE, 2018.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0164",
+      "kind": "text",
+      "text": "Mirza, M. J., Micorek, J., Possegger, H., and Bischof, H. The norm must go on: dynamic\nunsupervised domain adaptation by normalization. In Proceedings of the IEEE/CVF Conference\non Computer Vision and Pattern Recognition, pp. 14765–14775, 2022a.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0165",
+      "kind": "text",
+      "text": "Mirza, M. J., Soneira, P. J., Lin, W., Kozinski, M., Possegger, H., and Bischof, H. Actmad:\nActivation matching to align distributions for test-time-training, 2022b. URL\nhttps://arxiv.org/abs/2211.12870.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0166",
+      "kind": "text",
+      "text": "Niu, S., Wu, J., Zhang, Y., Chen, Y., Zheng, S., Zhao, P., and Tan, M. Efficient test-time\nmodel adaptation without forgetting. In International conference on machine learning, pp.\n16888–16905. PMLR, 2022.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0167",
+      "kind": "text",
+      "text": "Niu14, S., Wu, J., Zhang, Y., Wen, Z., Chen, Y., Zhao, P., and Tan15, M. Towards stable\ntest-time adaptation in dynamic wild world. International Conference on Learning\nRepresentations, 2023.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0168",
+      "kind": "text",
+      "text": "Pe´rez, J. C., Alfarra, M., Jeanneret, G., Rueda, L., Thabet, A., Ghanem, B., and Arbela´ez,\nP. Enhancing adversarial robustness via test-time transformation ensembling. In Proceedings\nof the IEEE/CVF International Conference on Computer Vision, pp. 81–91, 2021.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0169",
+      "kind": "text",
+      "text": "Saenko, K., Kulis, B., Fritz, M., and Darrell, T. Adapting visual category models to new\ndomains. In Computer Vision–ECCV 2010: 11th European Conference on Computer Vision,\nHeraklion, Crete, Greece, September 5-11, 2010, Proceedings, Part IV 11, pp. 213–226.\nSpringer, 2010.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0170",
+      "kind": "text",
+      "text": "Sakaridis, C., Dai, D., and Van Gool, L. Acdc: The adverse conditions dataset with\ncorrespondences for semantic driving scene understanding. In Proceedings of the IEEE/CVF\nInternational Conference on Computer Vision, pp. 10765–10775, 2021.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0171",
+      "kind": "text",
+      "text": "Schneider, S., Rusak, E., Eck, L., Bringmann, O., Brendel, W., and Bethge, M. Improving\nrobustness against common corruptions by covariate shift adaptation. Advances in Neural\nInformation Processing Systems, 2020.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0172",
+      "kind": "text",
+      "text": "Shalev-Shwartz, S. et al. Online learning and online convex optimization. Foundations and\nTrends® in Machine Learning, 4(2):107–194, 2012.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0173",
+      "kind": "text",
+      "text": "Su, Y., Xu, X., and Jia, K. Revisiting realistic test-time training: Sequential inference\nand adaptation by anchored clustering. arXiv preprint arXiv:2206.02721, 2022.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0174",
+      "kind": "text",
+      "text": "Sun, Y., Wang, X., Liu, Z., Miller, J., Efros, A., and Hardt, M. Test-time training with\nself-supervision for generalization under distribution shifts. In International conference\non machine learning, pp. 9229–9248. PMLR, 2020.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0175",
+      "kind": "text",
+      "text": "Torralba, A. and Efros, A. A. Unbiased look at dataset bias.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0176",
+      "kind": "text",
+      "text": "In CVPR 2011, pp. 1521–1528. IEEE, 2011.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0177",
+      "kind": "text",
+      "text": "Tzeng, E., Hoffman, J., Saenko, K., and Darrell, T. Adversarial discriminative domain\nadaptation. In Proceedings of the IEEE conference on computer vision and pattern\nrecognition, pp. 7167–7176, 2017.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0178",
+      "kind": "text",
+      "text": "Wang, D., Shelhamer, E., Liu, S., Olshausen, B., and Darrell, T. Tent: Fully test-time\nadaptation by entropy minimization. arXiv preprint arXiv:2006.10726, 2020.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0179",
+      "kind": "text",
+      "text": "Wang, Q., Fink, O., Van Gool, L., and Dai, D. Continual test-time domain adaptation. In\nProceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pp.\n7201–7211, 2022.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0180",
+      "kind": "text",
+      "text": "Yuan, L., Xie, B., and Li, S. Robust test-time adaptation in dynamic scenarios. In\nProceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pp.\n15922–15932, 2023.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0181",
+      "kind": "text",
+      "text": "Zhang, M., Levine, S., and Finn, C. Memo: Test time robustness via adaptation and\naugmentation. arXiv preprint arXiv:2110.09506, 2021.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0182",
+      "kind": "text",
+      "text": "Zhao, H., Liu, Y., Alahi, A., and Lin, T. On pitfalls of test-time adaptation. International\nConference on MAchine Learning, 2023.",
+      "section": "References",
+      "page": 11
+    },
+    {
+      "bid": "b0183",
+      "kind": "heading",
+      "text": "A. Methodology",
+      "section": "A. Methodology",
+      "page": 12
+    },
+    {
+      "bid": "b0184",
+      "kind": "heading",
+      "text": "A.1. Online Computation of C(g)",
+      "section": "A.1. Online Computation of C(g)",
+      "page": 12
+    },
+    {
+      "bid": "b0185",
+      "kind": "text",
+      "text": "Section 3.2 discussed the online evaluation protocol of TTA methods. Here, we give more\ndetails on the calculation of C(g), the relative adaptation speed of g, during our online\nevaluation. First, we set R (g(x)) as the time recording function for g to perform a forward\npass for a single batch. To ensure a reliable time calculation, we execute\ntorch.cuda.synchronize() before starting the timer and before ending it. This ensures all\nGPU operations are finished for the moment time is computed. To alleviate hardware\ndependence, we also calculate R(f (x)) for each θ evaluation step computing the relative\nadaptation complexity. It is worth mentioning that C(g) for SHOT, EATA, SAR, and COTTA are\n[3, 3, 8, 103] on average, respectively.",
+      "section": "A.1. Online Computation of C(g)",
+      "page": 12
+    },
+    {
+      "bid": "b0186",
+      "kind": "heading",
+      "text": "B. Experiments",
+      "section": "B. Experiments",
+      "page": 12
+    },
+    {
+      "bid": "b0187",
+      "kind": "heading",
+      "text": "B.1. Episodic Evaluation of TTA",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 12
+    },
+    {
+      "bid": "b0188",
+      "kind": "text",
+      "text": "SHOT, PL, and ETA For completeness, we report the results on 3 baselines: Pseudo Label (Lee\net al., 2013), SHOT-IM (Liang et al., 2020), and ETA (Niu et al., 2022) in Table 7. We\nfollow the same setup as in the main paper. Our results are consistent with the findings of\nSection 4.1 and Table 2. In particular, SHOT-IM improves its performance under the online\nevaluation, similar to SHOT. Further, the performance of ETA and PL degrades under the\nonline evaluation due to the additional computational burden. Nevertheless, ETA is similar\nto EATA in providing the best tradeoff between additional computational requirements and\nperformance improvements.",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 12
+    },
+    {
+      "bid": "b0189",
+      "kind": "text",
+      "text": "SAR with GN We equip our results to include ResNet50 with Group Normalization (GN) layers,\nfollowing (Niu14",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 12
+    },
+    {
+      "bid": "b0190",
+      "kind": "caption",
+      "text": "Figure 5: C(g) computation across iterations. We report our online calculations for the\nrelative adaptation speed of g, C(g), for SAR, SHOT, EATA, and TENT throughout a full\nevaluation episode. We observe that, overall, C(g) has a stable behavior throughout\nevaluation iterations.",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 12,
+      "label": "Figure 5"
+    },
+    {
+      "bid": "b0191",
+      "kind": "text",
+      "text": "et al., 2023). We report the results in Table 7, where we observe that: (i) Under a\nrelatively large batch size (64), ResNet50 with GN underperforms ResNet50 with Batch\nNormalization. In fact, the average error rate for SAR in-creases from 56.2% to 65.8%. (ii)\nThe online evaluation penalizes SAR in both architecture choices with a performance\ndegradation of 3.6% under the GN-based ResNet. Finally, it is worth mentioning that SAR with\nGN layers attains a similar performance under a batch size of 1.",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 12
+    },
+    {
+      "bid": "b0192",
+      "kind": "text",
+      "text": "Ablating Batch Sizes In the experiments section, we fixed the batch size to 64 following the\nrecommendations of earlier works (Wang et al., 2020; Niu et al., 2022). Here, we investigate\nthe effect of our proposed online evaluation under different choices of batch sizes. To that\nend, we vary the batch size in {1, 16, 32, 128}, and report the results in Figure 6. We draw\nthe following observations:",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 12
+    },
+    {
+      "bid": "b0193",
+      "kind": "table",
+      "text": "Table       7:     Episodic           Error        Rate       on    ImageNet-C.                 We      report       the    error      rate    of   different         TTA        methods          on    the     ImageNet-C\n\nbenchmark              under       both      the    online        and     offline       setups.        A   lower        error     rate     indicates         a   better      TTA       method.           The     highlighted\n\nnumbers           indicate        a   better      performance              per     method         across       setups.        Episodic          means         the    model        will     adapt      to   one     corruption\n\nat   a  time.      The      model        is   reset     back      to   the    base      model        when        moving          to   the    next     corruption.            The      offline      setup       is  merely         the\n\nreproduction              of    every       method.          We      show        that    methods           generally           perform         worse        in    the    more       realistic        online       setup.        The\n\nmore       computationally                 complex           the    TTA       method         is,   the    less    data     it  will     adapt      to,    and     the    worse       its   performance.               SAR-GN\n\nrepresents          SAR        when       deployed           on    ResNet50            with     Group         Normalization               (GN)       layers,       following           (Niu14        et   al.,   2023).\n\n                                              Noise                                       Blur                                        Weather                                      Digital\n\n   Method            Online                                                                                                                                                                                      Avg.         ∆\n\n                                   gauss.      shot      impul.       defoc.       glass      motion        zoom       snow        frost      fog      brigh.      contr.      elast.      pixel.     jpeg\n\n                         ✗          73.1       69.8        72.0         76.9       75.9         58.5        52.7        53.3       62.2      43.8       34.6        82.6        46.0       42.3       48.9       59.5\n\n   SHOT-IM                                                                                                                                                                                                                   (-0.3)\n\n                        ✓           71.1       68.6        70.7         73.2       73.6         59.1        51.9        52.8       60.5      43.7       33.6        77.3        45.7       42.1       48.6       58.2\n\n                         ✗          92.2       92.2        92.8         97.0       89.8         57.7        49.6        50.7       57.1      41.5       32.6        91.1        44.3       40.3       46.6       65.0\n\n   PL                                                                                                                                                                                                                       (+0.3)\n\n                        ✓           90.6       86.3        83.6         93.2       89.7         63.0        51.7        55.0       59.3      43.8       32.9        92.3        47.3       42.4       49.3       65.3\n\n                         ✗          64.9       62.7        63.6         66.4       66.3         52.4        47.3        48.2       54.1      40.2       32.2        54.8        42.3       39.2       44.7       52.0\n\n   ETA                                                                                                                                                                                                                      (+3.6)\n\n                        ✓           70.2       67.0        69.6         71.5       71.5         56.9        50.2        51.9       57.0      42.0       32.5        60.5        44.6       40.8       47.1       55.6\n\n                         ✗          71.8       69.0        70.3         81.5       81.0         69.6        69.5        57.1       56.6      94.3       29.2        56.0        84.8       51.4       44.7       65.8\n\n   SAR-GN                                                                                                                                                                                                                   (+3.6)\n\n                        ✓           82.0       80.2        82.1         80.2       88.6         78.5        75.1        59.6       53.9      66.9       30.7        63.3        81.3       71.3       47.5       69.4",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 12,
+      "label": "Table 7"
+    },
+    {
+      "bid": "b0194",
+      "kind": "text",
+      "text": "100",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0195",
+      "kind": "text",
+      "text": "90",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0196",
+      "kind": "text",
+      "text": "80",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0197",
+      "kind": "text",
+      "text": "70",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0198",
+      "kind": "text",
+      "text": "60",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0199",
+      "kind": "text",
+      "text": "50 1 16 32 128 Batch Size )%( etaR rorrE .gvA ADABN BN-ADAPTATION COTTA 100 100 OFFLINE\nOFFLINE OFFLINE ONLINE 90 ONLINE 90 ONLINE 80 80",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0200",
+      "kind": "text",
+      "text": "70 70",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0201",
+      "kind": "text",
+      "text": "60 60",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0202",
+      "kind": "text",
+      "text": "50 50 1 16 32 128 1 16 32 128 Batch Size Batch Size",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0203",
+      "kind": "text",
+      "text": "100",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0204",
+      "kind": "text",
+      "text": "90",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0205",
+      "kind": "text",
+      "text": "80",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0206",
+      "kind": "text",
+      "text": "70",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0207",
+      "kind": "text",
+      "text": "60",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0208",
+      "kind": "text",
+      "text": "50 1 16 32 128 Batch Size )%( etaR rorrE .gvA EATA ETA LAME 100 100 OFFLINE OFFLINE OFFLINE\nONLINE 90 ONLINE 90 ONLINE 80 80 70 70",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0209",
+      "kind": "text",
+      "text": "60 60",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0210",
+      "kind": "text",
+      "text": "50 50 1 16 32 128 1 16 32 128 Batch Size Batch Size",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0211",
+      "kind": "text",
+      "text": "100",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0212",
+      "kind": "text",
+      "text": "90",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0213",
+      "kind": "text",
+      "text": "80",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0214",
+      "kind": "text",
+      "text": "70",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0215",
+      "kind": "text",
+      "text": "60",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0216",
+      "kind": "text",
+      "text": "50 1 16 32 128 Batch Size )%( etaR rorrE .gvA PL SAR SHOT 100 100 OFFLINE OFFLINE OFFLINE\nONLINE 90 ONLINE 90 ONLINE",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0217",
+      "kind": "text",
+      "text": "80 80",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0218",
+      "kind": "text",
+      "text": "70 70",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0219",
+      "kind": "text",
+      "text": "60 60",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0220",
+      "kind": "text",
+      "text": "50 50 1 16 32 128 1 16 32 128 Batch Size Batch Size",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0221",
+      "kind": "text",
+      "text": "100",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0222",
+      "kind": "text",
+      "text": "90",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0223",
+      "kind": "text",
+      "text": "80",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0224",
+      "kind": "text",
+      "text": "70",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0225",
+      "kind": "text",
+      "text": "60",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0226",
+      "kind": "text",
+      "text": "50 1 16 32 128 Batch Size )%( etaR rorrE .gvA SHOTIM TENT TTAC-NQ 100 100 OFFLINE OFFLINE\nOFFLINE ONLINE 90 ONLINE 90 ONLINE",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0227",
+      "kind": "text",
+      "text": "80 80",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0228",
+      "kind": "text",
+      "text": "70 70",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0229",
+      "kind": "text",
+      "text": "60 60",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0230",
+      "kind": "text",
+      "text": "50 50 1 16 32 128 1 16 32 128 Batch Size Batch Size",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0231",
+      "kind": "caption",
+      "text": "Figure 6: Batch Size Analysis current vs. realistic setups for every method. We assess the\nperformance variation of 12 different TTA methods under varying batch sizes. We experiment\nwith batch sizes in {1, 16, 32, 128}. We do not include the baseline, MEMO, and DDA, since\nthey are data-dependent approaches and are unaffected by batch size. All TTA methods, except\nLAME, are severely affected by smaller batch sizes. Nonetheless, the realistic evaluation\ndegrades the performance of all methods, except SHOT and SHOT-IM.",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13,
+      "label": "Figure 6"
+    },
+    {
+      "bid": "b0232",
+      "kind": "text",
+      "text": "(i) Online evaluation improves the performance of SHOT Consistency with 3 random seeds. For\nall of our experand SHOT-IM. This result is consistent with the earlier iments, we run each\nexperiment with 3 random seeds. In",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0233",
+      "kind": "text",
+      "text": "and SHOT-IM. This result is consistent with the earlier observations in Table 2. Note that\nPL shares a similar trend as well.",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0234",
+      "kind": "text",
+      "text": "(ii) The performance of TTA methods degrades when switching from offline to online\nevaluation, regardless of the batch size. This result is highlighted in COTTA, ETA, EATA,\nSAR, TENT, and TTAC-NQ.",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0235",
+      "kind": "text",
+      "text": "(iii) Performance of TTA methods vastly varies when varying the batch size. This result is\nconsistent with earlier findings in the literature (Gao et al., 2022; Niu14 et al., 2023),\nwhere most TTA methods fail with small batch sizes.",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0236",
+      "kind": "text",
+      "text": "At last, and to ease comparison across methods, we summarize all the plots for all methods\nin Figure 7.",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0237",
+      "kind": "text",
+      "text": "iments, we run each experiment with 3 random seeds. In most of our results, we found out\nthat the standard deviation of performance across runs is very small. Our results in Figures\n3 and 4 demonstrate this variation in the shaded area for 5 different TTA methods.",
+      "section": "B.1. Episodic Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0238",
+      "kind": "heading",
+      "text": "B.2. Continual Evaluation of TTA",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0239",
+      "kind": "text",
+      "text": "We further explore another setup for the continual evaluation of TTA. In particular, we\nfollow (Wang et al., 2022) in concatenating all corruptions in ImageNet-C with 11 different\norders. We then report the average performance of each method across all runs and\ncorruptions in Table 8. We run each experiment with 3 random seeds, and report our results\nwith standard deviations. For the remaining implementation",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 13
+    },
+    {
+      "bid": "b0240",
+      "kind": "text",
+      "text": "100",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 14
+    },
+    {
+      "bid": "b0241",
+      "kind": "text",
+      "text": "90",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 14
+    },
+    {
+      "bid": "b0242",
+      "kind": "text",
+      "text": "80",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 14
+    },
+    {
+      "bid": "b0243",
+      "kind": "text",
+      "text": "70",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 14
+    },
+    {
+      "bid": "b0244",
+      "kind": "text",
+      "text": "60",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 14
+    },
+    {
+      "bid": "b0245",
+      "kind": "text",
+      "text": "50 1 16 32 128 Batch Size )%( etaR rorrE .gvA OFFLINE ONLINE 100",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 14
+    },
+    {
+      "bid": "b0246",
+      "kind": "text",
+      "text": "90",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 14
+    },
+    {
+      "bid": "b0247",
+      "kind": "text",
+      "text": "80",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 14
+    },
+    {
+      "bid": "b0248",
+      "kind": "text",
+      "text": "70",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 14
+    },
+    {
+      "bid": "b0249",
+      "kind": "text",
+      "text": "60",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 14
+    },
+    {
+      "bid": "b0250",
+      "kind": "text",
+      "text": "50 1 16 32 128 Batch Size ADABN COTTA ETA PL SHOT TENT BN-ADAPTATION EATA LAME SAR SHOTIM\nTTAC-NQ",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 14
+    },
+    {
+      "bid": "b0251",
+      "kind": "caption",
+      "text": "Figure 7: Summary of batch size analysis: current vs. realistic setups. Left: Current\nevaluation, i.e.,Section 3.1. Right: Realistic evaluation,i.e.,Section 3.2. While EATA\nachieves the lowest error rate under batch sizes ≥ 32, SHOT becomes a very competitive\nbaseline, outperforming EATA, at a batch size of 128.",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 14,
+      "label": "Figure 7"
+    },
+    {
+      "bid": "b0252",
+      "kind": "table",
+      "text": "Table       8:    Continual             Error         Rate      on     ImageNet-C.                 We     report       the    average         continual          error      rate     for   11     different        corruption\n\norders,       with      3  different        seeds,       under      both      the    offline      and     online       setups       with     a  corruption           severity        level     of   5.   Continual           refers\n\nto   continually            adapting         after     each      corruption            without        resetting.          This     metric        indicates         the    model’s         capability          to   learn      from\n\nprevious         corruptions.             The     offline       setup      refers      to   the    performance              of   the    model        in   a  continual          learning        scheme,          whereas          the\n\nonline       setup       refers      to   the    performance              of   the    model         in   a  continual          learning         scheme,          under       our    more       realistic        online       setup.\n\nWe     show        that    the    more       complex           a  method          is,   the    fewer       samples          it  adapts       to,   achieving           better       performance              in   a  continual\n\nlearning         scheme.\n\n       Avg.      Error      (%)             COTTA                        ETA                       TENT                        SAR                      EATA                       SHOT                    TTAC-NQ\n\n       Offline                           65.3      ±    5.9        56.4      ±    2.3        84.6      ±    16.0          59.8     ±    3.0         56.4     ±    2.3         88.4     ±    11.4          81.8      ±   11.4\n\n       Online                            69.3      ±    2.8        57.7      ±    2.0          65.6     ±    5.0          60.4     ±    1.8         57.7     ±    1.9          78.2     ±    7.7           65.1      ±    3.8",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 14,
+      "label": "Table 8"
+    },
+    {
+      "bid": "b0253",
+      "kind": "text",
+      "text": "details, we follow our setup in main paper. We observe that, similar to our conclusions in\nSection 4.2, online evaluation helps methods that do not perform sample rejection\n(e.g.,TENT). Nonetheless, both ETA and EATA provide the best trade-off between performance\nand additional computational burden.",
+      "section": "B.2. Continual Evaluation of TTA",
+      "page": 14
+    },
+    {
+      "bid": "b0254",
+      "kind": "heading",
+      "text": "B.3. Stream Speed Analysis",
+      "section": "B.3. Stream Speed Analysis",
+      "page": 14
+    },
+    {
+      "bid": "b0255",
+      "kind": "text",
+      "text": "For completeness, we extend our stream speed analysis in Section 4.3 to cover the\nImageNet-3DCC dataset. We preserve our experimental setup by varying the stream speed\naccording to ηr, with η ∈ {1/16, 1/8, 1/4, 1/2, 1. Figure 8 summarizes our results for SHOT,\nTENT, TTAC-NQ, EATA, and SAR. We observe similar trends to the ones in Figure 4, where the\nperformance of different TTA methods varies widely under different stream speeds. The large\nrelative adaptation speed of TTAC-NQ degrades its performance under even slow streams\n(e.g.,η = 1/8), while SHOT reduces its error rate under faster streams. Furthermore, EATA is",
+      "section": "B.3. Stream Speed Analysis",
+      "page": 14
+    },
+    {
+      "bid": "b0256",
+      "kind": "text",
+      "text": "consistently outperforming all other considered approaches under different stream speeds.",
+      "section": "B.3. Stream Speed Analysis",
+      "page": 14
+    },
+    {
+      "bid": "b0257",
+      "kind": "heading",
+      "text": "B.4. Evaluation on Other Benchmarks",
+      "section": "B.4. Evaluation on Other Benchmarks",
+      "page": 14
+    },
+    {
+      "bid": "b0258",
+      "kind": "text",
+      "text": "We report the error rates on all corruptions of ImageNet-3DCC (Kar et al., 2022), along with\nthe overall average error rate, in Table 9. The conclusions we draw for ImageNet-3DCC (Kar\net al., 2022) are very similar to the ones observed on ImageNet-C (Hendrycks & Dietterich,\n2019) (in Section 4.1). We observe that efficient methods, with C(g) = 1, such as LAME and\nBN, maintain performance. Furthermore, the performance of some TTA methods (Wang et al.,\n2020; Niu14 et al., 2023; Niu et al., 2022; Wang et al., 2022) degrades in the online setup,\nwhile others that use pseudo labeling (Lee et al., 2013; Liang et al., 2020) actually\nimprove. This degradation seems to be directly proportional to the amount of data a method\nmisses according to its C(g).",
+      "section": "B.4. Evaluation on Other Benchmarks",
+      "page": 14
+    },
+    {
+      "bid": "b0259",
+      "kind": "table",
+      "text": "Table 9: Episodic Error Rate on ImageNet-3DCommonCorruptions. We report the error rate of different TTA methods\n\non ImageNet-3DCC (Kar et al., 2022) benchmark under both the realistic and offline setups. A lower error rate indicates a\n\nbetter TTA method. The highlighted numbers indicate a better performance per method across setups. Episodic means the\n\nmodel will adapt to one corruption at a time. The model is reset back to the base model when moving to the next corruption.\n\nThe offline setup corresponds to reproducing the reported performance of every method. The first sub-table corresponds to\n\nmethods that incur none or few additional computations, i.e.,C(g) = 1. We show that methods generally perform worse in\n\nthe more realistic setup. The more computationally complex the TTA method is, the fewer data it will adapt to, and the\n\nworse its performance.\n\nMethod\tRealistic\tDepth of field / Near focus\tDepth of field / Far focus\tNoise / Color quant.\tNoise / ISO noise\tLighting / Low light\tLighting / Flash\tWeather / Fog 3D\tVideo / Bit error\tVideo / H.265 ABR\tVideo / H.265 CRF\tCamera motion / XY-mot. blur\tCamera motion / Z-mot. blur\tAverage error rate (%)\tΔ (as reported)\n\nSource\t✓\t46.9\t55.6\t82.5\t94.0\t71.7\t78.7\t75.3\t88.6\t70.6\t65.4\t82.0\t75.3\t73.9\t-\n\nAdaBN\t✓\t45.2\t55.0\t71.8\t76.8\t64.1\t80.8\t75.0\t91.8\t80.9\t76.7\t79.1\t67.5\t72.1\t-\n\nLAME\t✓\t45.3\t55.0\t71.9\t76.9\t64.1\t80.8\t75.1\t91.8\t80.9\t76.8\t79.2\t67.6\t72.1\t-\n\nBN\t✓\t43.9\t54.3\t72.3\t76.6\t60.9\t80.1\t72.4\t90.9\t78.7\t73.8\t76.9\t65.6\t70.5\t-\n\nPL\t✗\t39.8\t49.8\t65.5\t72.6\t48.9\t79.0\t66.1\t97.5\t92.1\t86.2\t88.7\t57.6\t70.3\t(-1.6)\n\nPL\t✓\t41.0\t51.3\t66.5\t71.5\t52.8\t77.4\t68.1\t95.6\t86.0\t78.7\t77.0\t59.2\t68.7\n\nSHOT\t✗\t43.0\t53.6\t67.1\t64.2\t51.9\t81.1\t73.2\t97.2\t83.5\t77.8\t77.3\t60.1\t69.2\t(-2.2)\n\nSHOT\t✓\t41.7\t51.4\t64.4\t63.8\t51.6\t77.5\t71.6\t95.1\t79.9\t74.6\t73.7\t58.5\t67.0\n\nSHOT-IM\t✗\t42.2\t52.7\t66.6\t63.7\t51.0\t81.0\t72.1\t97.0\t83.3\t77.6\t75.6\t59.2\t68.5\t(-1.9)\n\nSHOT-IM\t✓\t41.2\t51.2\t64.4\t63.3\t51.3\t77.5\t70.9\t94.9\t79.4\t74.1\t72.3\t58.3\t66.6\n\nTENT\t✗\t39.9\t49.6\t62.4\t62.2\t50.7\t75.6\t68.5\t91.6\t75.7\t70.2\t70.4\t57.0\t64.5\t(+2.3)\n\nTENT\t✓\t41.7\t51.4\t65.5\t67.2\t54.7\t77.4\t70.1\t90.7\t76.8\t71.9\t74.0\t60.8\t66.8\n\nSAR\t✗\t40.3\t50.0\t62.0\t61.2\t50.6\t73.8\t65.8\t90.1\t73.9\t68.8\t69.1\t56.8\t63.5\t(+6.9)\n\nSAR\t✓\t44.9\t54.7\t71.1\t75.4\t62.6\t80.3\t73.8\t91.7\t80.5\t76.1\t78.6\t66.9\t71.4\n\nETA\t✗\t38.7\t47.9\t59.1\t56.7\t46.8\t71.0\t62.1\t90.6\t72.8\t67.3\t64.7\t52.9\t60.9\t(+2.3)\n\nETA\t✓\t39.7\t49.3\t61.6\t60.7\t50.0\t73.5\t65.2\t90.3\t74.4\t69.1\t68.8\t55.9\t63.2\n\nCoTTA\t✗\t40.8\t50.9\t66.3\t68.3\t54.6\t77.2\t68.0\t90.2\t76.4\t71.1\t73.1\t60.4\t66.4\t(+9.2)\n\nCoTTA\t✓\t55.4\t63.1\t74.1\t77.0\t64.7\t83.4\t78.1\t93.7\t84.0\t80.3\t81.7\t71.9\t75.6\n\nTTAC-NQ\t✗\t40.7\t50.5\t61.0\t61.1\t51.5\t72.8\t66.6\t93.8\t81.1\t74.7\t75.7\t59.1\t65.7\t(+7.9)\n\nTTAC-NQ\t✓\t49.9\t57.0\t69.3\t72.3\t58.9\t79.8\t76.3\t95.8\t86.5\t83.0\t84.6\t69.8\t73.6\n\nEATA\t✗\t38.6\t47.8\t59.2\t56.6\t46.9\t71.2\t62.2\t90.9\t72.5\t67.4\t64.6\t52.9\t60.9\t(+2.2)\n\nEATA\t✓\t39.8\t49.3\t61.6\t60.5\t49.9\t73.5\t64.8\t90.6\t73.7\t69.1\t68.6\t55.7\t63.1",
+      "section": "B.4. Evaluation on Other Benchmarks",
+      "page": 15,
+      "label": "Table 9"
+    },
+    {
+      "bid": "b0260",
+      "kind": "heading",
+      "text": "C. Single Model Evaluation Scheme",
+      "section": "C. Single Model Evaluation Scheme",
+      "page": 15
+    },
+    {
+      "bid": "b0261",
+      "kind": "text",
+      "text": "In Section 3.2, we assume f can generate predictions θt whenever g is occupied with adapting\nto a batch. This setup assumes the capacity to concurrently deploy two models. However, this\nassumption might be unfair to methods with C(g) = 1, since it allows expensive methods to\nskip batches without large penalties. We thus also study the case where only one model can\nbe deployed.",
+      "section": "C. Single Model Evaluation Scheme",
+      "page": 15
+    },
+    {
+      "bid": "b0262",
+      "kind": "text",
+      "text": "Studying this setup requires establishing a policy on how samples missed by the TTA method g\nare treated. That is, when g is busy adapting, all skipped samples still must be predicted\nwithout access to f . Depending on the applicaθt tion, this prediction could leverage prior\nknowledge about the problem e.g. temporal correlation across samples, or the bias of the\ndistribution. In our setup, we consider the most strict scenario in which, whenever g is\nbusy, a random classifier generates predictions for the incoming samples. This naive design\nchoice results from our evaluation on ImageNet-based datasets, which contain images whose\nclasses display no bias nor temporal correlation. We conduct episodic evaluation, similar to\nSection 4.1, on ImageNet-C dataset. We average the error rates per corruption category (e.g.\naveraging error rates for gaussian, shot, and impulse noises) and present the results of\nthis study in Table 10. We draw the following observation.",
+      "section": "C. Single Model Evaluation Scheme",
+      "page": 15
+    },
+    {
+      "bid": "b0263",
+      "kind": "text",
+      "text": "Single model evaluation strongly favors methods with C(g) = 1. We observe that all models\nthat are slower than the stream are heavily penalized to the point that using the original\npre-trained model becomes a better alternative. However, methods that can be as fast as the\nstream, like AdaBN or BN, become the best alternative due to their speed. This result\nencourages more research toward developing efficient TTA methods that have negligible\nadditional computational overhead.",
+      "section": "C. Single Model Evaluation Scheme",
+      "page": 15
+    },
+    {
+      "bid": "b0264",
+      "kind": "heading",
+      "text": "D. Results on ResNet18",
+      "section": "D. Results on ResNet18",
+      "page": 15
+    },
+    {
+      "bid": "b0265",
+      "kind": "text",
+      "text": "In our experiments in the main paper, we focused on the standard ResNet18-architecture,\nfollowing the common practice in the literature. Here, and for completeness, we extend our\nresults to cover the smaller and more efficient ResNet18 architecture. Teble 11 summarizes\nthe episodic evaluation of 6 TTA methods on ImageNet-C dataset. Similar to our conclusions\nin the episodic evaluation section in the main paper, more expensive adaptation methods\ndegrade more under our realistic evaluation scheme.",
+      "section": "D. Results on ResNet18",
+      "page": 15
+    },
+    {
+      "bid": "b0266",
+      "kind": "table",
+      "text": "Table      10:      Per     Corruption              Category            Average          Error        Rate\n\nUsing        Single        Model         Evaluation              on     ImageNet-C.                We      re-\n\nport     the     average         error      rate     per    corruption            category          of   dif-\n\nferent      TTA       methods          under       single      model        realistic       evaluation\n\nmode        on    ImageNet-C.               Single       model        mode        assumes          the    de-\n\nployment           of  a  single       model       g   instead       of   two    under       a  constant\n\nspeed       stream       S.    We      assume        the    most       extreme         scenario,         that\n\nis  if  a  model        g   is  occupied          adapting         to   a  batch,      the    incoming\n\nbatch      is   fed    to   a  random          classifier.        We     observe         that    the    best\n\nTTA       methods           to   use    in   this     scenario         are    AdaBN           (Li    et   al.,\n\n2016)       and     BN      (Schneider            et  al.,   2020),        which       simply        adapt\n\nthe    BN      statistics.\n\n   Method                Realistic         Noise         Blur       Weather           Digital         Avg.\n\n                              ✓\n\n   Source                                   97.7         83.8           69.1            81.4          82.0\n\n                              ✓\n\n   AdaBN                                    84.5         76.1           54.9            62.7          68.5\n\n                              ✓\n\n   BN                                       84.1         73.1           54.2            59.9          66.7\n\n                              ✓\n\n   SHOT                                     92.6         91.3           87.0            88.5          89.7\n\n                              ✓\n\n   TENT                                     91.9         89.4           83.0            85.0          87.0\n\n                              ✓\n\n   SAR                                      95.6         94.0           90.1            91.3          92.6\n\n                              ✓\n\n   EATA                                     89.4         87.6           82.0            83.2          85.3\n\n                              ✓\n\n   TTAC-NQ                                  96.6         96.9           96.3            96.4          96.5",
+      "section": "D. Results on ResNet18",
+      "page": 16,
+      "label": "Table 10"
+    },
+    {
+      "bid": "b0267",
+      "kind": "table",
+      "text": "Table       11:    Evaluating            different         TTA       methods           with     ResNet-\n\n18    architecture           on    ImageNet-C.              We      report      the    average        error\n\nrate     across       all   different         types       of   corruptions            (lower        is   bet-\n\nter).      TTA       methods           generally           perform          worse        in   the     more\n\nrealistic       setup.      The      more       computationally                complex          the    TTA\n\nmethod         is,   the    less    data     it  will     adapt      to,   and     the    worse        is  its\n\nperformance.\n\n     Method              Basic           BN           SHOT             Tent         EATA            SAR\n\n     Current              85.4          70.1           64.4            64.9          59.7            63.8\n\n    Realistic             85.4          70.1           64.5            68.3          63.2            69.5\n\n        Diff                 -             -             0.1            3.4           3.5             5.7",
+      "section": "D. Results on ResNet18",
+      "page": 16,
+      "label": "Table 11"
+    },
+    {
+      "bid": "b0268",
+      "kind": "text",
+      "text": "74",
+      "section": "D. Results on ResNet18",
+      "page": 16
+    },
+    {
+      "bid": "b0269",
+      "kind": "text",
+      "text": "72",
+      "section": "D. Results on ResNet18",
+      "page": 16
+    },
+    {
+      "bid": "b0270",
+      "kind": "text",
+      "text": "70",
+      "section": "D. Results on ResNet18",
+      "page": 16
+    },
+    {
+      "bid": "b0271",
+      "kind": "text",
+      "text": "68",
+      "section": "D. Results on ResNet18",
+      "page": 16
+    },
+    {
+      "bid": "b0272",
+      "kind": "text",
+      "text": "66",
+      "section": "D. Results on ResNet18",
+      "page": 16
+    },
+    {
+      "bid": "b0273",
+      "kind": "text",
+      "text": "64",
+      "section": "D. Results on ResNet18",
+      "page": 16
+    },
+    {
+      "bid": "b0274",
+      "kind": "text",
+      "text": "62",
+      "section": "D. Results on ResNet18",
+      "page": 16
+    },
+    {
+      "bid": "b0275",
+      "kind": "text",
+      "text": "1/16 1/8 1/4 1/2 1 η )%( etaR rorrE SHOT TENT TTAC-NQ SAR EATA",
+      "section": "D. Results on ResNet18",
+      "page": 16
+    },
+    {
+      "bid": "b0276",
+      "kind": "caption",
+      "text": "Figure 8: Average Error Rate on ImageNet-3DCC Under Slower Stream Speeds. We report the\naverage error rate for several TTA methods on ImageNet-3DCC under slower stream speeds. In\nour proposed online model evaluation, the stream speed r is normalized by the time needed\nfor a forward pass using the base model. We evaluate different TTA methods under a stream\nwith speed ηr with η ∈ (0, 1]. An η = 1/16 means the stream is 16 times slower than the\nforward pass of the base model. We report the standard deviation across 3 random seeds.\nDifferent TTA methods degrade differently when varying η.",
+      "section": "D. Results on ResNet18",
+      "page": 16,
+      "label": "Figure 8"
+    }
+  ],
+  "source": {
+    "authors": [
+      "Motasem Alfarra",
+      "Hani Itani",
+      "Alejandro Pardo",
+      "Shyma Yaser Alhuwaider",
+      "Merey Ramazanova",
+      "Juan Camilo Perez",
+      "Zhipeng Cai",
+      "Matthias Müller",
+      "Bernard Ghanem"
+    ],
+    "year": 2024,
+    "url": "https://proceedings.mlr.press/v235/alfarra24a.html"
+  }
+}

@@ -63,7 +63,7 @@ python scripts/prepare_papers.py
 
 Формат `.jsonl`: один JSON-объект в одной строке, UTF-8. Все строки, относящиеся к одному утверждению, имеют один `instance_id`. `article_path` указывает на путь от корня проекта. Для реальных статей заполните `data/papers/`, а материалы для сдачи — `data/submission/`. Не копируйте синтетические примеры как реальные результаты.
 
-В `data/examples/` лежат синтетические данные для демонстрации форматов. Готовые входы, метаданные и ручная разметка лежат в `data/submission/`. Результаты последующих этапов команда будет сохранять там же. Данные эксперимента на устойчивость будут в `data/robustness/`.
+В `data/examples/` лежат синтетические данные для демонстрации форматов. В `data/submission/` собраны входы, метаданные, ручная разметка, ответы моделей, взаимная проверка и согласованный эталон. Данные и журнал теста устойчивости находятся в [data/robustness](data/robustness/README.md).
 
 ## Запуск baseline и агента
 
@@ -84,3 +84,15 @@ python scripts/validate.py --kind prediction --path outputs/agent_smoke.jsonl --
 Для прогона на корпусе передайте `--input data/submission/inputs.jsonl` и новый путь в `outputs/`. Для отчёта сохраняйте отдельный лог каждого прогона. По умолчанию это `logs/<имя файла без .jsonl>.<метод>.jsonl`. Путь можно задать через `--log`. В логе агента остаются параметры, ранги и ID кандидатов, предварительный и итоговый ответы, причина изменений, а также время и usage отдельных API-вызовов. При повторе используйте новые пути для результата и лога: существующие результаты защищены от перезаписи.
 
 Не коммитьте API-ключи, секреты и полные тексты статей без права на распространение.
+
+## Результаты и проверка комплекта
+
+[Статья PDF](reports/sciaudit_article.pdf) · [Аналитический отчёт](reports/report.md) · [Метрики и расходы](data/experiments/final_evaluation/metrics.csv) · [Логи v2](data/experiments/agent_versions/table_aware_v2/stages.jsonl) · [Прогон Codex](data/experiments/codex_cli/README.md).
+
+Пересчёт по сохранённым ответам работает локально после установки зависимостей.
+
+```bash
+python scripts/score_experiments.py
+python scripts/score_robustness.py
+python scripts/check_submission.py --require-complete
+```
