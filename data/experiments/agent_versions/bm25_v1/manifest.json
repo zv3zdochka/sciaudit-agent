@@ -1,0 +1,100 @@
+{
+  "model": "deepseek/deepseek-v4-flash",
+  "provider": "StreamLake",
+  "reasoning_effort": "low",
+  "top_k": 12,
+  "max_context_chars": 250000,
+  "sha256": {
+    "data/submission/inputs.jsonl": "d48c2545705730a41b59b3f632a95431f60aff6e1767088faa31aa3096708dfd",
+    "run.py": "fe68111f834e14e96572f2d5e85cac4017a9b79b906e5debea098269471a5df4",
+    "src/agent.py": "298f829978a82fb8aeb52aa0efcece709f88f8aa4aec6a5f9cc51a38c94eaa30",
+    "src/baseline.py": "cbc0ab7ddeb603c4963b7c6f95345ac15f77e933debd48d949f752dc1e03c92e",
+    "src/paper_loader.py": "c12fa3989c3beb76a373e00ebc849ec451927a0616fa5d3f4a2867dee32d41c4",
+    "src/retrieval.py": "6bd823c8756758a7a8801272cfaf4697febb9980b68c7e09c49b57f2f9a18aa0",
+    "src/routerai.py": "ad74763343b51804e32bcf733827b5080b2f647b1a7701f26c9c954620a388d5",
+    "src/validation.py": "d8886529abf93baf2b5a447c349ed3fd5c48627cd815759fa76de183630ca7ae",
+    "data/papers/p05_cub.json": "ab599f700a1b1c9fefc37bb7511ff54bddd1a787c9d142b6de3436d0babc8cc6",
+    "data/papers/p16_car_bench.json": "6f419249939e1184e628d66107a587ebc5799956c4d8f5d964ed0a5dedddd367",
+    "data/papers/p27_tta.json": "44c0186d153b14234c91fffe44e50ad6fe986d8df5a2d28959e1f139940c016d",
+    "data/papers/p35_math_perturb.json": "5cab71863b98df4e283eea40877bc858ecc24570da2c3336587bf806e2df0752",
+    "data/papers/p48_climb.json": "ccbb94e958da99e388a1be274193d08f3f726310372ac37052047d134cbdcf0b",
+    "data/papers/p50_flaw.json": "8ee87a1e35d19bbcd32f88b18e0523296891cbc94c9cde934536c7abe0027cfa",
+    "schemas/claim_input.schema.json": "244255988e9b4d30bd6b5324d482292a8a2c08b3cfb6e9f34844f3f44b2f527f",
+    "schemas/paper.schema.json": "e656c76659e996e6f505f39b687610354a8c2f61a25322c55deaa318d84a96a1",
+    "schemas/prediction.schema.json": "9eee36003502beea2e587dff93c69f92828e406a44630a295f22d853cc2660c6",
+    "schemas/review.schema.json": "fcd1196c8f0a93cc703ba4ec332f28bad572d729f35fabeaa1c844a1ab4b2b1e",
+    "schemas/student_annotation.schema.json": "abd4518e489f838992489a7525dd0a845346b4af1413fab6c5dbd2fa7cb18d28"
+  },
+  "counts_by_paper": {
+    "p05_cub": 6,
+    "p16_car_bench": 6,
+    "p27_tta": 6,
+    "p35_math_perturb": 6,
+    "p48_climb": 6,
+    "p50_flaw": 6
+  },
+  "all": {
+    "rows": 36,
+    "verdict_matches_reviewed": {
+      "baseline": 36,
+      "draft": 32,
+      "agent": 32
+    },
+    "bid_matches_reviewed": {
+      "baseline": 59,
+      "retrieval": 54,
+      "draft": 47,
+      "agent": 47
+    },
+    "reviewed_bids": 68,
+    "agent_verdict_distribution": {
+      "warranted": 34,
+      "insufficient": 2
+    },
+    "self_check_field_changes": {
+      "rationale_short": 16,
+      "predicted_eids": 1
+    },
+    "agent_refs": 66,
+    "self_check_format": {
+      "wrapped": 29,
+      "prediction_only": 7
+    },
+    "cost_rub": 1.532300813346139,
+    "total_tokens": 351345,
+    "median_request_seconds_per_claim": 22.185000000000002
+  },
+  "control": {
+    "rows": 6,
+    "verdict_matches_reviewed": {
+      "baseline": 6,
+      "draft": 6,
+      "agent": 6
+    },
+    "bid_matches_reviewed": {
+      "baseline": 7,
+      "retrieval": 7,
+      "draft": 7,
+      "agent": 7
+    },
+    "reviewed_bids": 9,
+    "agent_verdict_distribution": {
+      "warranted": 6
+    },
+    "self_check_field_changes": {
+      "rationale_short": 2
+    },
+    "agent_refs": 13,
+    "self_check_format": {
+      "prediction_only": 1,
+      "wrapped": 5
+    },
+    "cost_rub": 0.2246327288054304,
+    "total_tokens": 50924,
+    "median_request_seconds_per_claim": 19.890500000000003
+  },
+  "additional_failed_attempts": 1,
+  "additional_successful_api_requests_in_failed_attempts": 3,
+  "additional_cost_reported_rub": 0.031052086248892802,
+  "comparison_reference": "data/submission/llm_corrected.jsonl (provisional)"
+}
