@@ -1,0 +1,107 @@
+{
+  "cli": "0.147.0",
+  "model": "gpt-5.6-sol",
+  "reasoning_effort": "medium",
+  "transport": "Codex CLI using a ChatGPT account",
+  "batching": "one independent session per article, six claims per session",
+  "usage": {
+    "input_tokens": 479007,
+    "cached_input_tokens": 289280,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 11719,
+    "reasoning_output_tokens": 5631,
+    "tokens": 490726
+  },
+  "batches": [
+    {
+      "paper_id": "p05_cub",
+      "claims": 6,
+      "shell_calls": 4,
+      "usage": {
+        "input_tokens": 109083,
+        "cached_input_tokens": 76160,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3003,
+        "reasoning_output_tokens": 1832
+      },
+      "elapsed_seconds": 71.181
+    },
+    {
+      "paper_id": "p16_car_bench",
+      "claims": 6,
+      "shell_calls": 2,
+      "usage": {
+        "input_tokens": 49270,
+        "cached_input_tokens": 26624,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1158,
+        "reasoning_output_tokens": 244
+      },
+      "elapsed_seconds": 36.771
+    },
+    {
+      "paper_id": "p27_tta",
+      "claims": 6,
+      "shell_calls": 4,
+      "usage": {
+        "input_tokens": 87548,
+        "cached_input_tokens": 52864,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1714,
+        "reasoning_output_tokens": 583
+      },
+      "elapsed_seconds": 53.188
+    },
+    {
+      "paper_id": "p35_math_perturb",
+      "claims": 6,
+      "shell_calls": 3,
+      "usage": {
+        "input_tokens": 72884,
+        "cached_input_tokens": 47488,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1686,
+        "reasoning_output_tokens": 646
+      },
+      "elapsed_seconds": 40.754
+    },
+    {
+      "paper_id": "p48_climb",
+      "claims": 6,
+      "shell_calls": 3,
+      "usage": {
+        "input_tokens": 101367,
+        "cached_input_tokens": 54784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1439,
+        "reasoning_output_tokens": 443
+      },
+      "elapsed_seconds": 36.834
+    },
+    {
+      "paper_id": "p50_flaw",
+      "claims": 6,
+      "shell_calls": 2,
+      "usage": {
+        "input_tokens": 58855,
+        "cached_input_tokens": 31360,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2719,
+        "reasoning_output_tokens": 1883
+      }
+    }
+  ],
+  "estimated_cost_usd": 1.109,
+  "rates_per_million_usd": {
+    "uncached_input": 4.0,
+    "cached_input": 0.4,
+    "cache_write_input": 5.0,
+    "output": 20.0
+  },
+  "pricing_source": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+  "billing_note": "API-equivalent at the documented short-context reference rates; actual ChatGPT subscription debit unavailable.",
+  "failed_smoke_probes": [
+    "gpt-6.1-sol: model unavailable",
+    "gpt-6.2-sol: model unavailable"
+  ]
+}

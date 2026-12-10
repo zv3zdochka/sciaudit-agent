@@ -1,0 +1,18 @@
+{
+  "claim_paraphrase": {
+    "pairs": 8,
+    "verdict_unchanged": 8,
+    "evidence_set_unchanged": 3,
+    "original_correct": 8,
+    "variant_correct": 8,
+    "semantic_equivalence_checked": 8
+  },
+  "article_format": {
+    "pairs": 8,
+    "verdict_unchanged": 8,
+    "evidence_set_unchanged": 5,
+    "original_correct": 8,
+    "variant_correct": 8,
+    "semantic_equivalence_checked": 8
+  }
+}
